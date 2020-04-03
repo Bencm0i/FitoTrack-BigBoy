@@ -26,6 +26,7 @@ import android.os.Handler;
 
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
+import de.tadris.fitness.activity.interval.HydrateIntervalsActivity;
 
 public class LauncherActivity extends Activity {
 

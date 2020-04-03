@@ -35,6 +35,7 @@ import com.github.clans.fab.FloatingActionMenu;
 
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
+import de.tadris.fitness.activity.interval.HydrateIntervalsActivity;
 import de.tadris.fitness.data.Workout;
 import de.tadris.fitness.data.WorkoutType;
 import de.tadris.fitness.util.DialogUtils;
@@ -71,6 +72,13 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
         });
 
         findViewById(R.id.workoutListRecordRunning).setOnClickListener(v -> startRecording(WorkoutType.RUNNING));
+        findViewById(R.id.workoutListRecordRunning).setOnLongClickListener(v -> {
+            menu.close(true);
+            RecordWorkoutActivity.ACTIVITY= WorkoutType.RUNNING;
+            final Intent intent= new Intent(this, HydrateIntervalsActivity.class);
+            new Handler().postDelayed(() -> startActivity(intent), 300);
+            return false;
+        });
         findViewById(R.id.workoutListRecordHiking).setOnClickListener(v -> startRecording(WorkoutType.HIKING));
         findViewById(R.id.workoutListRecordCycling).setOnClickListener(v -> startRecording(WorkoutType.CYCLING));
         findViewById(R.id.workoutListEnter).setOnClickListener(v -> startEnterWorkoutActivity());

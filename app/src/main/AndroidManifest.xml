@@ -40,6 +40,10 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         tools:ignore="GoogleAppIndexingWarning">
+        <activity
+            android:name=".activity.interval.HydrateIntervalsActivity"
+            android:label="@string/title_activity_hydrate_intervals"
+            android:theme="@style/AppTheme.NoActionBar"></activity>
         <activity android:name=".activity.VoiceAnnouncementsSettingsActivity" />
         <activity android:name=".activity.SettingsActivity" />
         <activity android:name=".activity.EnterWorkoutActivity"/>

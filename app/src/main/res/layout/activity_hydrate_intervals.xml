@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activity.interval.HydrateIntervalsActivity">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/interval_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.github.clans.fab.FloatingActionButton
+        android:id="@+id/workoutListRecordRunning"
+        android:layout_width="154dp"
+        android:layout_height="125dp"
+        android:layout_gravity="bottom|end"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_arrow_forward_black_24dp"
+        app:fab_colorNormal="@color/colorAccentDark"
+        app:fab_colorPressed="@color/colorPrimaryDarkRunning"
+        app:fab_label="@string/workoutTypeRunning"
+        app:fab_size="normal" />
+
+    <com.github.clans.fab.FloatingActionButton
+        android:id="@+id/buttonAddInterval"
+        android:layout_width="331dp"
+        android:layout_height="650dp"
+        android:layout_gravity="top|end"
+        android:src="@drawable/fab_add"
+        app:fab_colorNormal="@color/colorAccent"
+        app:fab_colorPressed="@color/colorPrimaryDarkRunning"
+        app:fab_label="@string/add_interval"
+        app:fab_size="normal" />
+
+
+</FrameLayout>

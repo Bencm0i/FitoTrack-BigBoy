@@ -176,11 +176,19 @@
     <string name="hintRestart">Please restart the app to apply changes</string>
     <string name="noComment">No comment</string>
 
+    <string name="title_activity_hydrate_intervals">Set Intervals</string>
+
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <!-- Strings used for fragments for navigation -->
+    <string name="interval_name">Name:</string>
+    <string name="length_in_minutes">Duration (minutes):</string>
+    <string name="add_interval">Add Interval</string>
+    <string name="workoutDaySeven">Day 7 Run</string>
     <string-array name="pref_announcement_mode">
         <item>Always</item>
         <item>Only on headphones</item>
     </string-array>
-
     <string-array name="pref_map_layers">
         <item>Mapnik\nDefault OSM Mapstyle</item>
         <item>Humanitarian\nClean map but sometimes not available</item>
@@ -192,7 +200,6 @@
         <item>Light</item>
         <item>Dark</item>
     </string-array>
-
     <string-array name="pref_unit_systems">
         <item>Metric</item>
         <item>Metric with m/s</item>

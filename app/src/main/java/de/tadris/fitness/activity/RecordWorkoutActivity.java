@@ -116,8 +116,10 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
         voiceAnnouncements = new VoiceAnnouncements(this, this);
         intervalTextToSpeech = new IntervalTextToSpeech(this, this);
 
-        ArrayList<Interval> intervals = new ArrayList<>();
-        intervalAnnouncement = new IntervalAnnouncement(intervals, intervalTextToSpeech);
+        ArrayList<Interval> intervals = getIntent().getParcelableArrayListExtra("intervals");
+        if (intervals != null) {
+            intervalAnnouncement = new IntervalAnnouncement(intervals, intervalTextToSpeech);
+        }
 
         infoViews[0]= new InfoViewHolder(findViewById(R.id.recordInfo1Title), findViewById(R.id.recordInfo1Value));
         infoViews[1]= new InfoViewHolder(findViewById(R.id.recordInfo2Title), findViewById(R.id.recordInfo2Value));
@@ -211,7 +213,9 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
         }
 
         voiceAnnouncements.check(recorder);
-        intervalAnnouncement.speak(recorder);
+        if (intervalAnnouncement != null) {
+            intervalAnnouncement.speak(recorder);
+        }
 
 
     }
