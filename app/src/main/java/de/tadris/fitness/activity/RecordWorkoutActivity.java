@@ -61,6 +61,9 @@ import de.tadris.fitness.recording.PressureService;
 import de.tadris.fitness.recording.WorkoutRecorder;
 import de.tadris.fitness.recording.announcement.AnnouncementGPSStatus;
 import de.tadris.fitness.recording.announcement.VoiceAnnouncements;
+import de.tadris.fitness.recording.announcement.interval.Interval;
+import de.tadris.fitness.recording.announcement.interval.IntervalAnnouncement;
+import de.tadris.fitness.recording.announcement.interval.IntervalTextToSpeech;
 import de.tadris.fitness.util.unit.UnitUtils;
 
 public class RecordWorkoutActivity extends FitoTrackActivity implements LocationListener.LocationChangeListener, WorkoutRecorder.WorkoutRecorderListener, VoiceAnnouncements.VoiceAnnouncementCallback {
@@ -86,6 +89,8 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
     private boolean saved= false;
 
     private VoiceAnnouncements voiceAnnouncements;
+    private IntervalAnnouncement intervalAnnouncement;
+    private IntervalTextToSpeech intervalTextToSpeech;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -109,6 +114,10 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
         recorder.start();
 
         voiceAnnouncements = new VoiceAnnouncements(this, this);
+        intervalTextToSpeech = new IntervalTextToSpeech(this, this);
+
+        ArrayList<Interval> intervals = new ArrayList<>();
+        intervalAnnouncement = new IntervalAnnouncement(intervals, intervalTextToSpeech);
 
         infoViews[0]= new InfoViewHolder(findViewById(R.id.recordInfo1Title), findViewById(R.id.recordInfo1Value));
         infoViews[1]= new InfoViewHolder(findViewById(R.id.recordInfo2Title), findViewById(R.id.recordInfo2Value));
@@ -202,6 +211,8 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
         }
 
         voiceAnnouncements.check(recorder);
+        intervalAnnouncement.speak(recorder);
+
 
     }
 
