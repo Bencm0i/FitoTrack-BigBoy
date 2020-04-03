@@ -1,13 +1,12 @@
 package de.tadris.fitness.recording.announcement.interval;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import de.tadris.fitness.recording.WorkoutRecorder;
 
 public class IntervalAnnouncement {
 
-    private List<Interval> intervals = new ArrayList<>();
+    private List<Interval> intervals;
 
     private Interval currentInterval;
 
