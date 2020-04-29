@@ -31,6 +31,12 @@
         android:key="intervals"
         android:summary="@string/manageIntervalsSummary"
         android:title="@string/intervalTraining" />
+
+    <Preference
+        android:key="autoTimeoutConfig"
+        android:summary="@string/manageAutoTimeoutSummary"
+        android:title="@string/intervalAutoTimeoutTraining" />
+
     <SwitchPreference
         android:defaultValue="true"
         android:key="intervalsIncludePause"

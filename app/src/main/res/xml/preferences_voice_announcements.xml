@@ -67,6 +67,11 @@
             android:defaultValue="false"
             android:key="announcement_ascent"
             android:title="@string/workoutAscent" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="announcement_currentTime"
+            android:title="@string/currentTime" />
     </PreferenceCategory>
 
 </PreferenceScreen>

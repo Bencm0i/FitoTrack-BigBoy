@@ -114,8 +114,9 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
 
     private void startRecording(WorkoutType activity) {
         menu.close(true);
-        RecordWorkoutActivity.ACTIVITY= activity;
         final Intent intent= new Intent(this, RecordWorkoutActivity.class);
+        intent.setAction(RecordWorkoutActivity.LAUNCH_ACTION);
+        intent.putExtra(RecordWorkoutActivity.WORKOUT_TYPE_EXTRA, activity);
         startActivity(intent);
     }
 

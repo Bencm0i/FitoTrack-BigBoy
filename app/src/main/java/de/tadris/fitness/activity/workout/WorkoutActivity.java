@@ -51,6 +51,7 @@ import org.mapsforge.map.layer.overlay.FixedPixelCircle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
@@ -85,8 +86,8 @@ public abstract class WorkoutActivity extends InformationActivity {
     CombinedChart heightDiagram;
 
     void initBeforeContent() {
-        workout= selectedWorkout;
-        samples= Arrays.asList(Instance.getInstance(this).db.workoutDao().getAllSamplesOfWorkout(workout.id));
+        workout = selectedWorkout;
+        samples = Arrays.asList(Instance.getInstance(this).db.workoutDao().getAllSamplesOfWorkout(workout.id));
         if (workout.intervalSetUsedId != 0) {
             usedIntervalSet = Instance.getInstance(this).db.intervalDao().getSet(workout.intervalSetUsedId);
             intervals = Instance.getInstance(this).db.intervalDao().getAllIntervalsOfSet(usedIntervalSet.id);
@@ -100,11 +101,11 @@ public abstract class WorkoutActivity extends InformationActivity {
         }
         setTitle(workout.getWorkoutType().title);
 
-        theme= getTheme();
+        theme = getTheme();
     }
 
     private void addDiagram(SampleConverter converter) {
-        root.addView(getDiagram(converter), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, fullScreenItems ? ViewGroup.LayoutParams.MATCH_PARENT : getWindowManager().getDefaultDisplay().getWidth()*3/4));
+        root.addView(getDiagram(converter), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, fullScreenItems ? ViewGroup.LayoutParams.MATCH_PARENT : getWindowManager().getDefaultDisplay().getWidth() * 3 / 4));
     }
 
     boolean diagramsInteractive = false;
@@ -129,7 +130,7 @@ public abstract class WorkoutActivity extends InformationActivity {
         dataSet.setLineWidth(4);
         dataSet.setMode(LineDataSet.Mode.HORIZONTAL_BEZIER);
 
-        Description description= new Description();
+        Description description = new Description();
         description.setText(converter.getDescription());
 
         LineData lineData = new LineData(dataSet);
@@ -186,7 +187,7 @@ public abstract class WorkoutActivity extends InformationActivity {
         chart.setScaleXEnabled(diagramsInteractive);
         chart.setScaleYEnabled(false);
         chart.setDescription(description);
-        if(diagramsInteractive){
+        if (diagramsInteractive) {
             chart.setOnChartValueSelectedListener(new OnChartValueSelectedListener() {
                 @Override
                 public void onValueSelected(Entry e, Highlight h) {
@@ -194,12 +195,13 @@ public abstract class WorkoutActivity extends InformationActivity {
                     WorkoutSample sample = findSample(e);
                     if (sample != null) {
                         onDiagramValueSelected(sample.toLatLong());
+                        description.setText(converter.getSampleDescription(sample));
                     }
                 }
 
                 @Override
                 public void onNothingSelected() {
-                    if(highlightingCircle != null){
+                    if (highlightingCircle != null) {
                         map.getLayerManager().getLayers().remove(highlightingCircle);
                     }
                 }
@@ -220,22 +222,29 @@ public abstract class WorkoutActivity extends InformationActivity {
     }
 
     private void onDiagramValueSelected(LatLong latLong) {
-        Paint p= AndroidGraphicFactory.INSTANCE.createPaint();
+        Paint p = AndroidGraphicFactory.INSTANCE.createPaint();
         p.setColor(0xff693cff);
-        highlightingCircle= new FixedPixelCircle(latLong, 20, p, null);
+        highlightingCircle = new FixedPixelCircle(latLong, 20, p, null);
         map.addLayer(highlightingCircle);
 
-        if(!map.getBoundingBox().contains(latLong)){
+        if (!map.getBoundingBox().contains(latLong)) {
             map.getModel().mapViewPosition.animateTo(latLong);
         }
     }
 
-    interface SampleConverter{
+    interface SampleConverter {
         void onCreate();
+
         float getValue(WorkoutSample sample);
+
         String getName();
+
         String getDescription();
+
+        String getSampleDescription(WorkoutSample sample);
+
         boolean isIntervalSetVisible();
+
         void afterAdd(CombinedChart chart);
     }
 
@@ -247,10 +256,11 @@ public abstract class WorkoutActivity extends InformationActivity {
         }
     }
 
-    void addHeightDiagram(){
+    void addHeightDiagram() {
         addDiagram(new SampleConverter() {
             @Override
-            public void onCreate() { }
+            public void onCreate() {
+            }
 
             @Override
             public float getValue(WorkoutSample sample) {
@@ -268,18 +278,23 @@ public abstract class WorkoutActivity extends InformationActivity {
             }
 
             @Override
+            public String getSampleDescription(WorkoutSample sample) {
+                return (sample.relativeTime / 1000 / 60) + "min - " + String.format(Locale.getDefault(), "%.0f", getValue(sample)) + distanceUnitUtils.getDistanceUnitSystem().getShortDistanceUnit();
+            }
+
+            @Override
             public boolean isIntervalSetVisible() {
                 return false;
             }
 
             @Override
             public void afterAdd(CombinedChart chart) {
-                heightDiagram= chart;
+                heightDiagram = chart;
             }
         });
     }
 
-    void addSpeedDiagram(){
+    void addSpeedDiagram() {
         addDiagram(new SampleConverter() {
             @Override
             public void onCreate() {
@@ -302,13 +317,18 @@ public abstract class WorkoutActivity extends InformationActivity {
             }
 
             @Override
+            public String getSampleDescription(WorkoutSample sample) {
+                return (sample.relativeTime / 1000 / 60) + "min - " + String.format(Locale.getDefault(), "%.1f", getValue(sample)) + distanceUnitUtils.getDistanceUnitSystem().getSpeedUnit();
+            }
+
+            @Override
             public boolean isIntervalSetVisible() {
                 return true;
             }
 
             @Override
             public void afterAdd(CombinedChart chart) {
-                speedDiagram= chart;
+                speedDiagram = chart;
             }
         });
     }
@@ -316,14 +336,14 @@ public abstract class WorkoutActivity extends InformationActivity {
     boolean fullScreenItems = false;
     LinearLayout mapRoot;
 
-    void addMap(){
-        map= new MapView(this);
+    void addMap() {
+        map = new MapView(this);
         downloadLayer = MapManager.setupMap(map);
 
-        WorkoutLayer workoutLayer= new WorkoutLayer(samples, getThemePrimaryColor());
+        WorkoutLayer workoutLayer = new WorkoutLayer(samples, getThemePrimaryColor());
         map.addLayer(workoutLayer);
 
-        final BoundingBox bounds= new BoundingBox(workoutLayer.getLatLongs()).extendMeters(50);
+        final BoundingBox bounds = new BoundingBox(workoutLayer.getLatLongs()).extendMeters(50);
         mHandler.postDelayed(() -> {
             map.getModel().mapViewPosition.setMapPosition(new MapPosition(bounds.getCenterPoint(),
                     (LatLongUtils.zoomForBounds(map.getDimension(), bounds, map.getModel().displayModel.getTileSize()))));
@@ -332,7 +352,7 @@ public abstract class WorkoutActivity extends InformationActivity {
 
         map.getModel().mapViewPosition.setMapLimit(bounds);
 
-        mapRoot= new LinearLayout(this);
+        mapRoot = new LinearLayout(this);
         mapRoot.setOrientation(LinearLayout.VERTICAL);
         mapRoot.addView(map);
 
@@ -340,20 +360,20 @@ public abstract class WorkoutActivity extends InformationActivity {
         map.setAlpha(0);
 
 
-        Paint pGreen= AndroidGraphicFactory.INSTANCE.createPaint();
+        Paint pGreen = AndroidGraphicFactory.INSTANCE.createPaint();
         pGreen.setColor(Color.GREEN);
         map.addLayer(new FixedPixelCircle(samples.get(0).toLatLong(), 20, pGreen, null));
-        Paint pRed= AndroidGraphicFactory.INSTANCE.createPaint();
+        Paint pRed = AndroidGraphicFactory.INSTANCE.createPaint();
         pRed.setColor(Color.RED);
 
-        map.addLayer(new FixedPixelCircle(samples.get(samples.size()-1).toLatLong(), 20, pRed, null));
+        map.addLayer(new FixedPixelCircle(samples.get(samples.size() - 1).toLatLong(), 20, pRed, null));
 
         map.setClickable(false);
 
     }
 
     private int getMapHeight() {
-        return getWindowManager().getDefaultDisplay().getWidth()*3/4;
+        return getWindowManager().getDefaultDisplay().getWidth() * 3 / 4;
     }
 
     protected boolean hasSamples() {
@@ -370,14 +390,14 @@ public abstract class WorkoutActivity extends InformationActivity {
     }
 
     @Override
-    public void onPause(){
+    public void onPause() {
         super.onPause();
         if (downloadLayer != null) {
             downloadLayer.onPause();
         }
     }
 
-    public void onResume(){
+    public void onResume() {
         super.onResume();
         if (downloadLayer != null) {
             downloadLayer.onResume();

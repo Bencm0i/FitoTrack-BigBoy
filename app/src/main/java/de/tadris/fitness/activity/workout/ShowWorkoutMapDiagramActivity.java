@@ -25,8 +25,8 @@ import de.tadris.fitness.R;
 
 public class ShowWorkoutMapDiagramActivity extends WorkoutActivity {
 
-    public static final String DIAGRAM_TYPE_HEIGHT= "height";
-    public static final String DIAGRAM_TYPE_SPEED=  "speed";
+    public static final String DIAGRAM_TYPE_HEIGHT = "height";
+    public static final String DIAGRAM_TYPE_SPEED = "speed";
 
     static String DIAGRAM_TYPE;
 
@@ -44,11 +44,15 @@ public class ShowWorkoutMapDiagramActivity extends WorkoutActivity {
         addMap();
         map.setClickable(true);
 
-        diagramsInteractive= true;
-        root= findViewById(R.id.showWorkoutDiagramParent);
-        switch (DIAGRAM_TYPE){
-            case DIAGRAM_TYPE_HEIGHT: addHeightDiagram(); break;
-            case DIAGRAM_TYPE_SPEED:  addSpeedDiagram();  break;
+        diagramsInteractive = true;
+        root = findViewById(R.id.showWorkoutDiagramParent);
+        switch (DIAGRAM_TYPE) {
+            case DIAGRAM_TYPE_HEIGHT:
+                addHeightDiagram();
+                break;
+            case DIAGRAM_TYPE_SPEED:
+                addSpeedDiagram();
+                break;
         }
 
     }

@@ -194,7 +194,7 @@
     <string name="selectIntervalSet">Intervallsatz auswählen</string>
     <string name="intervalSetSelected">Intervallsatz ausgewählt</string>
     <string name="intervalsIncludePauseTitle">Pausenzeit in das Intervalltraining einbeziehen</string>
-    <string name="intervalsIncludePauseSummary">Wenn wahr, werden die Intervalle auch dann fortgesetzt, wenn du Pausen einlegst.</string>
+    <string name="intervalsIncludePauseSummary">Wenn aktiv, werden die Intervalle auch dann fortgesetzt, wenn du Pausen einlegst.</string>
     <string name="intervalTraining">Intervalltraining</string>
     <string name="intervalSet">Intervallsatz</string>
     <string name="intervalSets">Intervallsätze</string>
@@ -254,5 +254,10 @@
         <item>24/07/2001</item>
         <item>07/24/2001</item>
     </string-array>
+    <string name="manageAutoTimeoutSummary">Einstellung zum automatisch stoppen des Workouts</string>
+    <string name="intervalAutoTimeoutTraining">Workout Auto-Stop Timer</string>
+    <string name="currentTime">Aktuelle Uhrzeit</string>
+    <string name="oClock">Uhr</string>
+    <string name="pref_auto_timeout_title">Zeitspanne bis Auto-Stop</string>
 
 </resources>
