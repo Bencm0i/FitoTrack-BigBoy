@@ -147,6 +147,7 @@
     <string name="hintRestart">Bitte die App neustarten, damit die Änderungen wirksam werden</string>
     <string name="noComment">Kein Kommentar</string>
     <string name="sections">Abschnitte</string>
+    <string name="action_edit_workout_type">Edit Workout Type</string>
 
     <string-array name="pref_announcement_mode">
         <item>Immer</item>

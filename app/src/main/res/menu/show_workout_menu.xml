@@ -23,6 +23,9 @@
         android:id="@+id/actionEditComment"
         android:title="@string/action_edit_comment" />
     <item
+        android:id="@+id/actionEditWorkoutType"
+        android:title="@string/action_edit_workout_type" />
+    <item
         android:id="@+id/actionExportGpx"
         android:title="@string/exportAsGpxFile" />
     <item

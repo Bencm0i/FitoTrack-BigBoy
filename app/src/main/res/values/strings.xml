@@ -264,6 +264,7 @@
         <item>Joule</item>
     </string-array>
     <string name="sections">Sections</string>
+    <string name="action_edit_workout_type">Edit Workout Type</string>
 
     <string-array name="pref_announcement_mode">
         <item>Always</item>

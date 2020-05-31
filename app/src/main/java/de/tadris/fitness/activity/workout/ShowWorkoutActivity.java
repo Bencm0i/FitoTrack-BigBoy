@@ -26,6 +26,7 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -44,6 +45,8 @@ import de.tadris.fitness.BuildConfig;
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
 import de.tadris.fitness.data.WorkoutSample;
+import de.tadris.fitness.data.WorkoutType;
+import de.tadris.fitness.dialog.SelectWorkoutTypeDialog;
 import de.tadris.fitness.osm.OAuthAuthentication;
 import de.tadris.fitness.osm.OsmTraceUploader;
 import de.tadris.fitness.util.DialogUtils;
@@ -56,7 +59,7 @@ import de.tadris.fitness.view.ProgressDialogController;
 import de.westnordost.osmapi.traces.GpsTraceDetails;
 import oauth.signpost.OAuthConsumer;
 
-public class ShowWorkoutActivity extends WorkoutActivity implements DialogUtils.WorkoutDeleter {
+public class ShowWorkoutActivity extends WorkoutActivity implements DialogUtils.WorkoutDeleter, SelectWorkoutTypeDialog.WorkoutTypeSelectListener {
 
     TextView commentView;
 
@@ -139,6 +142,17 @@ public class ShowWorkoutActivity extends WorkoutActivity implements DialogUtils.
     private void startDiagramActivity(String diagramType) {
         ShowWorkoutMapDiagramActivity.DIAGRAM_TYPE = diagramType;
         startActivity(new Intent(ShowWorkoutActivity.this, ShowWorkoutMapDiagramActivity.class));
+    }
+
+    private void openEditWorkoutTypeDialog() {
+        SelectWorkoutTypeDialog workoutTypeDialog = new SelectWorkoutTypeDialog(this, this);
+        workoutTypeDialog.show();
+    }
+
+    public void onSelectWorkoutType(WorkoutType workoutType){
+        workout.setWorkoutType(workoutType);
+        Instance.getInstance(this).db.workoutDao().updateWorkout(workout);
+        setTitle(workout.getWorkoutType().title);
     }
 
 
@@ -307,6 +321,9 @@ public class ShowWorkoutActivity extends WorkoutActivity implements DialogUtils.
                 return true;
             case R.id.actionEditComment:
                 openEditCommentDialog();
+                return true;
+            case R.id.actionEditWorkoutType:
+                openEditWorkoutTypeDialog();
                 return true;
         }
         return super.onOptionsItemSelected(item);
