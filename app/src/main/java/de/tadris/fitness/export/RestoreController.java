@@ -26,6 +26,8 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
 
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
@@ -43,6 +45,7 @@ public class RestoreController {
     private final boolean replace;
     private FitoTrackDataContainer dataContainer;
     private final AppDatabase database;
+    private final Set<Long> importedWorkoutIds;
 
     public RestoreController(Context context, Uri input, boolean replace, ImportStatusListener listener) {
         this.context = context;
@@ -50,6 +53,7 @@ public class RestoreController {
         this.replace = replace;
         this.listener = listener;
         this.database = Instance.getInstance(context).db;
+        this.importedWorkoutIds = new HashSet<>();
     }
 
     public void restoreData() throws IOException, UnsupportedVersionException {
@@ -74,6 +78,7 @@ public class RestoreController {
 
     private void restoreDatabase() {
         database.runInTransaction(() -> {
+            this.importedWorkoutIds.clear();
             if (replace) {
                 resetDatabase();
             }
@@ -93,7 +98,8 @@ public class RestoreController {
             for (Workout workout : dataContainer.getWorkouts()) {
                 // Only Import Unknown Workouts
                 if (database.workoutDao().findById(workout.id) == null) {
-                    database.workoutDao().insertWorkout(workout);
+                    database.workoutDao().insertWorkout(workout); //Cache Workouts in HashSet
+                    this.importedWorkoutIds.add(workout.id);
                 }
             }
         }
@@ -103,9 +109,8 @@ public class RestoreController {
         listener.onStatusChanged(80, context.getString(R.string.locationData));
         if (dataContainer.getSamples() != null) {
             for (WorkoutSample sample : dataContainer.getSamples()) {
-                // Only Import Unknown Samples with Known Workout
-                if (database.workoutDao().findById(sample.workoutId) != null &&
-                        database.workoutDao().findSampleById(sample.id) == null) {
+                // Only Import Samples from new Workouts
+                if (this.importedWorkoutIds.contains(sample.workoutId)) {
                     database.workoutDao().insertSample(sample);
                 }
             }
