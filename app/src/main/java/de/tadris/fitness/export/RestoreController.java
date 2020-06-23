@@ -96,9 +96,9 @@ public class RestoreController {
         listener.onStatusChanged(60, context.getString(R.string.workouts));
         if (dataContainer.getWorkouts() != null) {
             for (Workout workout : dataContainer.getWorkouts()) {
-                // Only Import Unknown Workouts
-                if (database.workoutDao().findById(workout.id) == null) {
-                    database.workoutDao().insertWorkout(workout); //Cache Workouts in HashSet
+                // Only Import Unknown Workouts on merge
+                if (replace || database.workoutDao().findById(workout.id) == null) {
+                    database.workoutDao().insertWorkout(workout);
                     this.importedWorkoutIds.add(workout.id);
                 }
             }
@@ -109,8 +109,9 @@ public class RestoreController {
         listener.onStatusChanged(80, context.getString(R.string.locationData));
         if (dataContainer.getSamples() != null) {
             for (WorkoutSample sample : dataContainer.getSamples()) {
-                // Only Import Samples from new Workouts
-                if (this.importedWorkoutIds.contains(sample.workoutId)) {
+                // Only import samples with known workout on merge
+                // Query not necessary on replace because data was cleared
+                if (replace || this.importedWorkoutIds.contains(sample.workoutId)) {
                     database.workoutDao().insertSample(sample);
                 }
             }

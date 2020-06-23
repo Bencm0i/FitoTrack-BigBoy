@@ -245,6 +245,7 @@
     <string name="replaceOrMergeMessage">Datenbank ersetzen oder mit Backup zusammenführen?</string>
     <string name="replace">Ersetzen</string>
     <string name="merge">Zusammenführen</string>
+    <string name="announcementSuppressDuringCall">Während Anruf unterdrücken</string>
 
     <string-array name="pref_energy_units">
         <item>kcal</item>
@@ -283,5 +284,7 @@
     <string name="singleWorkout">Einzelnes Workout</string>
     <string name="calendarWeekYear">Kalendarwoche / Jahr</string>
     <string name="workoutImported">Workout erfolgreich importiert</string>
+    <string name="no_workouts_recorded">Keine aufgezeichneten Workouts</string>
+    <string name="workoutTypeSkateboarding">Skateboarden</string>
 
 </resources>

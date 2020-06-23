@@ -91,7 +91,7 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
 
     private MapView mapView;
     private TileDownloadLayer downloadLayer;
-    private final Instance instance = Instance.getInstance(this);
+    private Instance instance;
     private Polyline polyline;
     private final List<LatLong> latLongList = new ArrayList<>();
     private final InfoViewHolder[] infoViews = new InfoViewHolder[4];
@@ -112,6 +112,7 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
+        instance = Instance.getInstance(this);
         boolean wasAlreadyRunning = false;
         if (LAUNCH_ACTION.equals(intent.getAction())) {
             Serializable workoutType = intent.getSerializableExtra(WORKOUT_TYPE_EXTRA);
@@ -191,6 +192,8 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
             WorkoutRecorder.GpsState gpsState = instance.recorder.getGpsState();
             onGPSStateChanged(gpsState, gpsState);
         }
+
+        instance.recorder.addWorkoutListener(this);
     }
 
     private void acquireWakelock() {
@@ -240,7 +243,7 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
     }
 
     private void startUpdater() {
-        if (updater == null) {
+        if (updater == null || !updater.isAlive()) {
             updater = new Thread(() -> {
                 try {
                     while (instance.recorder.isActive()) {
@@ -448,6 +451,7 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
 
         instance.locationChangeListeners.remove(this);
         instance.voiceAnnouncementCallbackListeners.remove(this);
+        instance.recorder.removeWorkoutListener(this);
 
         if (instance.recorder.getState() == WorkoutRecorder.RecordingState.IDLE) {
             // Stop recording/listener if not started yet
@@ -468,7 +472,6 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
     public void onPause() {
         downloadLayer.onPause();
         isResumed = false;
-        instance.recorder.getWorkoutRecorderListeners().remove(this);
         super.onPause();
     }
 
@@ -477,7 +480,6 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
         enableLockScreenVisibility();
         invalidateOptionsMenu();
         downloadLayer.onResume();
-        instance.recorder.getWorkoutRecorderListeners().add(this);
         startUpdater();
         isResumed = true;
     }
