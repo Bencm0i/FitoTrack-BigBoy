@@ -35,6 +35,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.PowerManager;
 import android.text.InputType;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -65,6 +66,7 @@ import java.util.List;
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
 import de.tadris.fitness.activity.FitoTrackActivity;
+import de.tadris.fitness.activity.LauncherActivity;
 import de.tadris.fitness.data.Interval;
 import de.tadris.fitness.data.IntervalSet;
 import de.tadris.fitness.data.WorkoutSample;
@@ -107,6 +109,7 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
 
     private boolean voiceFeedbackAvailable = false;
     private Thread updater;
+    private boolean finished;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -303,28 +306,41 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
     }
 
     private void stop() {
-        instance.recorder.stop();
-        if (instance.recorder.getSampleCount() > 3) {
-            showEnterDescriptionDialog();
-        } else {
-            finish();
+        if(instance.recorder.getState() != WorkoutRecorder.RecordingState.IDLE) { //Only Running Records can be stopped
+            instance.recorder.stop();
+            if (instance.recorder.getSampleCount() > 3) {
+                showEnterDescriptionDialog();
+            } else {
+                Toast.makeText(this, R.string.workoutDiscarded, Toast.LENGTH_LONG).show();
+                instance.recorder.discard();
+                activityFinish();
+            }
+        }else{
+            // TODO use Resource
+            Toast.makeText(this, "No Workout Started", Toast.LENGTH_LONG).show();
+            activityFinish();
         }
     }
 
     private void saveAndClose() {
         save();
-        finish();
+        activityFinish();
     }
 
     private boolean save() {
-        if (instance.recorder.getSampleCount() > 3) {
-            instance.recorder.save();
-            return true;
-        } else {
-            // Inform the user about not saving the workout
-            Toast.makeText(this, R.string.workoutDiscarded, Toast.LENGTH_LONG).show();
-            return false;
+        if(instance.recorder.getState() != WorkoutRecorder.RecordingState.IDLE) {
+            if (instance.recorder.getSampleCount() > 3) {
+                instance.recorder.save();
+                return true;
+            } else {
+                // Inform the user about not saving the workout
+                Toast.makeText(this, R.string.workoutDiscarded, Toast.LENGTH_LONG).show();
+                instance.recorder.discard();
+                return false;
+            }
         }
+        // Only Started Workoutds need to be discarded
+        return false;
     }
 
     private void saveIfNotSaved() {
@@ -403,6 +419,8 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
             } else {
                 startService(locationListener);
             }
+        }else{
+            Log.d("RecordWorkoutActivity","Listener Already Running");
         }
 
         checkGpsStatus();
@@ -420,7 +438,7 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
         new AlertDialog.Builder(this)
                 .setTitle(R.string.noGpsTitle)
                 .setMessage(R.string.noGpsMessage)
-                .setNegativeButton(R.string.cancel, (dialog, which) -> finish())
+                .setNegativeButton(R.string.cancel, (dialog, which) -> activityFinish())
                 .setPositiveButton(R.string.enable, (dialog, which) -> startActivity(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
                 .setCancelable(false)
                 .create().show();
@@ -453,13 +471,15 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
         instance.voiceAnnouncementCallbackListeners.remove(this);
         instance.recorder.removeWorkoutListener(this);
 
+        // TODO Check if needed, seems 2b useless
         if (instance.recorder.getState() == WorkoutRecorder.RecordingState.IDLE) {
             // Stop recording/listener if not started yet
+            // Why Stop Something not started?
             stop();
         }
 
-        // Kill Service on Finished Recording
-        if (instance.recorder.getState() == WorkoutRecorder.RecordingState.STOPPED) {
+        // Kill Service on Finished or not Started Recording
+        if (instance.recorder.getState() == WorkoutRecorder.RecordingState.STOPPED || instance.recorder.getState() == WorkoutRecorder.RecordingState.IDLE) {
             //ONLY SAVE WHEN STOPPED
             saveIfNotSaved();
             stopListener();
@@ -475,8 +495,10 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
         super.onPause();
     }
 
+    @Override
     public void onResume() {
         super.onResume();
+        finished = false;
         enableLockScreenVisibility();
         invalidateOptionsMenu();
         downloadLayer.onResume();
@@ -533,10 +555,23 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
 
     @Override
     public void onBackPressed() {
-        if (instance.recorder.getSampleCount() > 3) {
+        if(instance.recorder.isActive() && instance.recorder.getState() != WorkoutRecorder.RecordingState.IDLE){
+            // Still Running Workout
             showAreYouSureToStopDialog();
         } else {
-            super.onBackPressed();
+            // Stopped or Idle Workout
+            activityFinish();
+            //super.onBackPressed();
+        }
+    }
+
+    private synchronized void activityFinish(){
+        if(!this.finished) {
+            this.finished = true;
+            this.finish();
+            Intent launcherIntent = new Intent(this, LauncherActivity.class);
+            launcherIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            this.startActivity(launcherIntent);
         }
     }
 
@@ -596,7 +631,7 @@ public class RecordWorkoutActivity extends FitoTrackActivity implements Location
 
     @Override
     public void onAutoStop() {
-        finish();
+        activityFinish();
     }
 
     @Override
