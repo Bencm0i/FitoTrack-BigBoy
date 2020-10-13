@@ -83,6 +83,7 @@ public class WorkoutRecorder implements LocationListener.LocationChangeListener 
 
         this.workout = new Workout();
         workout.edited = false;
+        workout.lastEdited = 0;
 
         // Default values
         this.workout.comment = "";

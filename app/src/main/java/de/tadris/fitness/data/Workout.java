@@ -89,6 +89,8 @@ public class Workout{
 
     public boolean edited;
 
+    public long lastEdited;
+
     // No foreign key is intended
     @ColumnInfo(name = "interval_set_used_id")
     public long intervalSetUsedId = 0;

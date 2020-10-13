@@ -83,6 +83,7 @@ public class WorkoutBuilder {
         workout.comment = comment;
 
         workout.edited = true;
+        workout.lastEdited = System.currentTimeMillis();
 
         return workout;
     }

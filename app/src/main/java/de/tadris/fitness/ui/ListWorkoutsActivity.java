@@ -67,6 +67,8 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
     private Workout[] workouts;
     private TextView hintText;
     private int listSize;
+    private int selectedWorkoutPos;
+    private long lastEdited;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -113,7 +115,7 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
     }
 
     private void showImportDialog() {
-        if(!hasPermission()){
+        if (!hasPermission()) {
             requestPermissions();
             return;
         }
@@ -122,14 +124,16 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
         menu.close(true);
     }
 
-    private static final int FILE_SELECT_CODE= 21;
-    private void importWorkout(){
+    private static final int FILE_SELECT_CODE = 21;
+
+    private void importWorkout() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         try {
             startActivityForResult(Intent.createChooser(intent, getString(R.string.importWorkout)), FILE_SELECT_CODE);
-        } catch (android.content.ActivityNotFoundException ignored) { }
+        } catch (android.content.ActivityNotFoundException ignored) {
+        }
     }
 
     @Override
@@ -142,8 +146,8 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
         super.onActivityResult(requestCode, resultCode, data);
     }
 
-    private void importFile(Uri uri){
-        ProgressDialogController dialogController= new ProgressDialogController(this, getString(R.string.importWorkout));
+    private void importFile(Uri uri) {
+        ProgressDialogController dialogController = new ProgressDialogController(this, getString(R.string.importWorkout));
         dialogController.show();
 
         new Thread(() -> {
@@ -212,6 +216,8 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
 
     @Override
     public void onItemClick(int pos, Workout workout) {
+        selectedWorkoutPos = pos;
+        lastEdited = workout.lastEdited;
         final Intent intent = new Intent(this, ShowWorkoutActivity.class);
         intent.putExtra(ShowWorkoutActivity.WORKOUT_ID_EXTRA, workout.id);
         startActivity(intent);
@@ -232,6 +238,10 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
             // That should only be done if the list has changed
             refreshAdapter();
         }
+        if (workouts[selectedWorkoutPos].lastEdited != lastEdited) {
+            // Refresh only the selected workout if was edited
+            refreshWorkout(selectedWorkoutPos);
+        }
         listSize = workouts.length;
         refreshFABMenu();
     }
@@ -244,6 +254,10 @@ public class ListWorkoutsActivity extends FitoTrackActivity implements WorkoutAd
     private void refreshAdapter() {
         adapter = new WorkoutAdapter(workouts, this);
         listView.setAdapter(adapter);
+    }
+
+    private void refreshWorkout(int pos) {
+        // TODO: Update only the workouts[pos] somehow
     }
 
     private void refreshFABMenu() {
