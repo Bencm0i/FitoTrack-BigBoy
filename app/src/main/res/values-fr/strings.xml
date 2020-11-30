@@ -342,5 +342,8 @@
     <string name="actionPause">Pause</string>
     <string name="autoPauseSummary">Automatiquement pause et continuer les séances d\'entraînement</string>
     <string name="autoPauseTitle">Pause automatique</string>
+    <string name="prefShowOnLockScreenTitle">Visible sur écran verrouillé</string>
+    <string name="prefShowOnLockScreenSummary">Afficher les informations d\'entraînement, même si le téléphone est verrouillé.</string>
+    <string name="resumeWorkoutConfirmation">Voulez-vous vraiment reprendre cet entraînement? Cela ajoutera également une pause à partir du moment où l\'entraînement a été arrêté.</string>
     <string name="notimeout">Aucune pause</string>
 </resources>
