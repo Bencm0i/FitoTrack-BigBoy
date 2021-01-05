@@ -64,7 +64,7 @@
             android:layout_margin="5dp"
             android:src="@drawable/ic_bluetooth"
             android:textStyle="bold"
-            android:tint="@color/heartRateStateUnavailable" />
+            app:tint="@color/heartRateStateUnavailable" />
 
         <TextView
             android:id="@+id/recordMapAttribution"

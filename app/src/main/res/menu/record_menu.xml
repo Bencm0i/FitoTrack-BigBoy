@@ -17,28 +17,29 @@
   ~     along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
 
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
         android:id="@+id/actionEditHint"
         android:icon="@drawable/ic_edit"
-        android:showAsAction="always"
+        app:showAsAction="always"
         android:title="@string/editDisplayedInformation" />
     <item
         android:id="@+id/actionSelectIntervalSet"
         android:icon="@drawable/ic_list"
-        android:showAsAction="always"
+        app:showAsAction="always"
         android:title="@string/selectIntervalSet" />
 
     <item
         android:id="@+id/actionManualPause"
         android:icon="@drawable/ic_pause"
-        android:showAsAction="ifRoom"
+        app:showAsAction="ifRoom"
         android:title="@string/actionPause" />
 
     <item
         android:id="@+id/actionRecordingStop"
-        android:showAsAction="ifRoom"
+        app:showAsAction="ifRoom"
         android:title="@string/stop" />
     <item
         android:id="@+id/actionConnectHR"

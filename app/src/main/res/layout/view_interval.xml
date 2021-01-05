@@ -20,6 +20,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical">
 
     <LinearLayout
@@ -57,7 +58,7 @@
             android:layout_height="match_parent"
             android:background="?android:selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
-            android:tint="@android:color/holo_red_light" />
+            app:tint="@android:color/holo_red_light" />
 
     </LinearLayout>
 
