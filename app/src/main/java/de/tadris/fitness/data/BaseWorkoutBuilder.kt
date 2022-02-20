@@ -2,8 +2,6 @@ package de.tadris.fitness.data
 
 import android.content.Context
 import de.tadris.fitness.util.CalorieCalculator
-import java.time.Instant
-import java.time.ZoneId
 import java.util.*
 
 

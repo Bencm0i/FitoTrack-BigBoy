@@ -7,19 +7,14 @@ import java.util.*
 class IndoorWorkoutBuilder(ctx: Context) : BaseWorkoutBuilder(ctx) {
 
     /**
-     * Only used by activities that have repetitions.
-     * Think Pullups for example
-     *
      * Repetitions can mean different things in different contexts. With a Treadmill, for example
-     * each Step defines a "Repetition".
-     *
-     * **Be aware that not all indoor activities have repetitions**
+     * each Step defines a "Repetition", while when doing Pullups each Pull-up defines a repetition.
      */
-    var repetitions: Int? = null
+    var repetitions: Int = 0
 
     /// Fluent API
 
-    fun withRepetitions(repetitionCount: Int?) : IndoorWorkoutBuilder {
+    fun withRepetitions(repetitionCount: Int) : IndoorWorkoutBuilder {
         this.repetitions = repetitionCount
         return this
     }
@@ -60,7 +55,7 @@ class IndoorWorkoutBuilder(ctx: Context) : BaseWorkoutBuilder(ctx) {
     override fun create(): BaseWorkout {
         var workout : IndoorWorkout = this.importedWorkout as IndoorWorkout? ?: IndoorWorkout()
         workout = super.populateInstanceWithBaseValues(workout) as IndoorWorkout
-        workout.repetitions = this.repetitions ?: 0
+        workout.repetitions = this.repetitions
         return workout
     }
 

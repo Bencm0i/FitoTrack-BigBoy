@@ -76,5 +76,4 @@ public abstract class BaseWorkout {
         return avgHeartRate > 0;
     }
 
-
 }
