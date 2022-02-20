@@ -28,6 +28,8 @@ abstract class BaseWorkoutBuilder(protected val ctx: Context) {
 
     var duration: Long = 0
 
+    var calories: Int? = null
+
     ///
     /// Fluent Api
     ///
@@ -62,6 +64,12 @@ abstract class BaseWorkoutBuilder(protected val ctx: Context) {
         this.duration = durationInMillis
         return this
     }
+
+    open fun withCalories(calories: Int?) : BaseWorkoutBuilder {
+        this.calories = calories
+        return this
+    }
+
     ///
     /// Fluent API End
     ///
@@ -101,7 +109,7 @@ abstract class BaseWorkoutBuilder(protected val ctx: Context) {
 
         workout.comment = this.comment
         workout.edited = this.wasEdited
-        workout.calorie = CalorieCalculator.calculateCalories(this.ctx, workout)
+        workout.calorie = this.calories ?: CalorieCalculator.calculateCalories(this.ctx, workout)
 
         return workout
     }

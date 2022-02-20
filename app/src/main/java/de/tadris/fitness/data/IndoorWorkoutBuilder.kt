@@ -49,6 +49,10 @@ class IndoorWorkoutBuilder(ctx: Context) : BaseWorkoutBuilder(ctx) {
         return super.withWorkoutType(workoutType) as IndoorWorkoutBuilder
     }
 
+    override fun withCalories(calories: Int?): IndoorWorkoutBuilder {
+        return super.withCalories(calories) as IndoorWorkoutBuilder
+    }
+
     /// Fluent API End
 
 

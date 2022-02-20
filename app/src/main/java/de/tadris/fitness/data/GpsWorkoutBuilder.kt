@@ -46,6 +46,10 @@ class GpsWorkoutBuilder(ctx: Context) : BaseWorkoutBuilder(ctx) {
         return super.withWorkoutType(workoutType) as GpsWorkoutBuilder
     }
 
+    override fun withCalories(calories: Int?): GpsWorkoutBuilder {
+        return super.withCalories(calories) as GpsWorkoutBuilder
+    }
+
 
 
     override fun updateWorkout(workout: BaseWorkout) {
