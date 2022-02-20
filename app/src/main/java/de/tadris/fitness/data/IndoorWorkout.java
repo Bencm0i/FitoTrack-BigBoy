@@ -61,4 +61,8 @@ public class IndoorWorkout extends BaseWorkout {
         return estimateDistance(context) / (duration / 1000d);
     }
 
+    public static IndoorWorkoutBuilder Builder(Context ctx) {
+        return new IndoorWorkoutBuilder(ctx);
+    }
+
 }

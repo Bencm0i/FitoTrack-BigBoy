@@ -19,6 +19,8 @@
 
 package de.tadris.fitness.data;
 
+import android.content.Context;
+
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 
@@ -75,12 +77,17 @@ public class GpsWorkout extends BaseWorkout {
 
     public float descent;
 
+    @Override
     public String toString() {
         if (comment != null && comment.length() > 2) {
             return comment;
         } else {
             return getDateString();
         }
+    }
+
+    public static GpsWorkoutBuilder Builder(Context ctx) {
+        return new GpsWorkoutBuilder(ctx);
     }
 
 

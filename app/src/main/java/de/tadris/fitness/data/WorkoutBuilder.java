@@ -26,6 +26,7 @@ import java.util.Calendar;
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.util.CalorieCalculator;
 
+@Deprecated
 public class WorkoutBuilder {
 
     private WorkoutType workoutType;
@@ -155,6 +156,7 @@ public class WorkoutBuilder {
         return fromExistingWorkout;
     }
 
+    @Deprecated
     public static WorkoutBuilder fromWorkout(Context context, GpsWorkout workout) {
         WorkoutBuilder builder = new WorkoutBuilder(context);
         builder.fromExistingWorkout = true;
