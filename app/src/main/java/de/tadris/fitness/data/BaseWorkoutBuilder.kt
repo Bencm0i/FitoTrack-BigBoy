@@ -1,6 +1,8 @@
 package de.tadris.fitness.data
 
 import android.content.Context
+import android.os.Parcelable
+import de.tadris.fitness.Instance
 import de.tadris.fitness.util.CalorieCalculator
 import java.util.*
 
@@ -114,6 +116,7 @@ abstract class BaseWorkoutBuilder(protected val ctx: Context) {
 
     companion object {
         @JvmStatic
+        @Throws(UnknownWorkoutException::class)
         fun fromWorkout(ctx: Context, workout: BaseWorkout) : BaseWorkoutBuilder {
             val builder: BaseWorkoutBuilder
             when (workout) {
@@ -138,6 +141,56 @@ abstract class BaseWorkoutBuilder(protected val ctx: Context) {
             return builder
         }
 
+        @JvmStatic
+        @Throws(UnknownWorkoutException::class)
+        fun fromWorkoutId(ctx: Context, workoutId: Long): BaseWorkoutBuilder? {
+            if(workoutId == 0L) {
+                // Workout ID not set. Return a default indoor workout builder
+                return IndoorWorkoutBuilder(ctx);
+            }
+
+            // Go through all DBs to check if a Workout with the given ID exists
+            // TODO: is there a better way to accomplish this?
+            val workout: BaseWorkout =
+                    tryGetGpsWorkoutById(ctx, workoutId)
+                    ?: tryGetIndoorGpsWorkoutById(ctx, workoutId)
+                    //?: add other strategies here
+                    ?: return null; // if is null, return null. UI should notify user that
+                                    // workout was not found.
+
+            return fromWorkout(ctx, workout);
+        }
+
+        private fun tryGetGpsWorkoutById(ctx: Context, workoutId: Long): GpsWorkout? {
+            return Instance.getInstance(ctx).db.gpsWorkoutDao().getWorkoutById(workoutId);
+        }
+        private fun tryGetIndoorGpsWorkoutById(ctx: Context, workoutId: Long) : IndoorWorkout? {
+            return Instance.getInstance(ctx).db.indoorWorkoutDao().getWorkoutById(workoutId);
+        }
+
+        private fun fromRecordingType(ctx: Context, recordingType: String): BaseWorkoutBuilder {
+            return when(recordingType) {
+                WorkoutType.RecordingType.GPS.id -> GpsWorkout.Builder(ctx)
+                WorkoutType.RecordingType.INDOOR.id -> IndoorWorkout.Builder(ctx)
+                else -> throw UnknownWorkoutException()
+            }
+        }
+
+        fun switchWorkoutBuilder(ctx: Context, builder: BaseWorkoutBuilder, workoutType: WorkoutType) : BaseWorkoutBuilder {
+            val newBuilder = this.fromRecordingType(ctx, workoutType.recordingType)
+            newBuilder.workoutType = workoutType
+            newBuilder.workoutStart = builder.workoutStart
+            newBuilder.duration = builder.duration
+            newBuilder.comment = builder.comment
+            newBuilder.wasEdited = builder.wasEdited
+            newBuilder.importedWorkout = builder.importedWorkout
+            return newBuilder
+        }
+
+
         class UnknownWorkoutException : Exception()
     }
+
+
+    abstract fun supportsWorkoutType(workoutType: WorkoutType): Boolean
 }

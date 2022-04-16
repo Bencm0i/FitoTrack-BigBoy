@@ -47,7 +47,8 @@ import de.tadris.fitness.ui.dialog.TimePickerFragment;
 import de.tadris.fitness.util.unit.DistanceUnitSystem;
 import de.tadris.fitness.util.unit.UnitUtils;
 
-public class EnterWorkoutActivity extends InformationActivity implements SelectWorkoutTypeDialog.WorkoutTypeSelectListener,
+@Deprecated
+public class EnterWorkoutActivityOld extends InformationActivity implements SelectWorkoutTypeDialog.WorkoutTypeSelectListener,
         DatePickerFragment.DatePickerCallback, TimePickerFragment.TimePickerCallback, DurationPickerDialogFragment.DurationPickListener {
 
     public static final String WORKOUT_ID_EXTRA = "de.tadris.fitness.EnterWorkoutActivity.WORKOUT_ID_EXTRA";
@@ -272,7 +273,7 @@ public class EnterWorkoutActivity extends InformationActivity implements SelectW
 
     @Override
     protected void initRoot() {
-        root = findViewById(R.id.enterWorkoutRoot);
+        //root = findViewById(R.id.enterWorkoutRoot);
     }
 
     /**

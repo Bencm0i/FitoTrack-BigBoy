@@ -55,6 +55,7 @@ import de.tadris.fitness.ui.record.RecordWorkoutActivity
 import de.tadris.fitness.ui.settings.FitoTrackSettingsActivity
 import de.tadris.fitness.ui.workout.AggregatedWorkoutStatisticsActivity
 import de.tadris.fitness.ui.workout.EnterWorkoutActivity
+import de.tadris.fitness.ui.workout.EnterWorkoutActivityOld
 import de.tadris.fitness.ui.workout.ShowGpsWorkoutActivity
 import de.tadris.fitness.util.DialogUtils
 import de.tadris.fitness.util.Icon

@@ -71,4 +71,8 @@ class IndoorWorkoutBuilder(ctx: Context) : BaseWorkoutBuilder(ctx) {
                 .insertWorkout(indoorWorkout)
     }
 
+    override fun supportsWorkoutType(workoutType: WorkoutType): Boolean {
+        return WorkoutType.RecordingType.INDOOR.id == workoutType.recordingType
+    }
+
 }

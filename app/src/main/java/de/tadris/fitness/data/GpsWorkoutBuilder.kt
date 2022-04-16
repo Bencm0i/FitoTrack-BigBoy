@@ -2,6 +2,7 @@ package de.tadris.fitness.data
 
 import android.content.Context
 import de.tadris.fitness.Instance
+import java.lang.Exception
 import java.util.*
 
 class GpsWorkoutBuilder(ctx: Context) : BaseWorkoutBuilder(ctx) {
@@ -43,12 +44,20 @@ class GpsWorkoutBuilder(ctx: Context) : BaseWorkoutBuilder(ctx) {
     }
 
     override fun withWorkoutType(workoutType: WorkoutType): GpsWorkoutBuilder {
+        if(workoutType.recordingType != WorkoutType.RecordingType.GPS.id) {
+            throw Exception("The new Workout Type is not supported. Call .supportsWorkoutType(type) first")
+        }
         return super.withWorkoutType(workoutType) as GpsWorkoutBuilder
     }
 
     override fun withCalories(calories: Int?): GpsWorkoutBuilder {
         return super.withCalories(calories) as GpsWorkoutBuilder
     }
+
+    override fun supportsWorkoutType(workoutType: WorkoutType) : Boolean {
+        return workoutType.recordingType == WorkoutType.RecordingType.GPS.id
+    }
+
 
 
 

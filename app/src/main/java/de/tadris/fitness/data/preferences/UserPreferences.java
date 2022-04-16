@@ -111,11 +111,13 @@ public class UserPreferences {
     private final SharedPreferences preferences;
     private final RecordingScreenInformationPreferences recordingScreenInformationPreferences;
     private final SharingScreenInformationPreferences sharingScreenInformationPreferences;
+    private final EnterWorkoutPreferences enterWorkoutPreferences;
 
     public UserPreferences(Context context) {
         this.preferences = PreferenceManager.getDefaultSharedPreferences(context);
         this.recordingScreenInformationPreferences = new RecordingScreenInformationPreferences(this.preferences);
         this.sharingScreenInformationPreferences = new SharingScreenInformationPreferences(this.preferences);
+        this.enterWorkoutPreferences = new EnterWorkoutPreferences(this.preferences);
     }
 
     public RecordingScreenInformationPreferences getRecordingScreenInformationPreferences() {
@@ -124,6 +126,10 @@ public class UserPreferences {
 
     public SharingScreenInformationPreferences getSharingScreenInformationPreferences() {
         return this.sharingScreenInformationPreferences;
+    }
+
+    public EnterWorkoutPreferences getEnterWorkoutPreferences() {
+        return this.enterWorkoutPreferences;
     }
 
     public int getUserWeight(){

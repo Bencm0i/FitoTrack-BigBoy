@@ -1,9 +1,7 @@
 package de.tadris.fitness.data.preferences
 
-import android.content.Context
 import android.content.SharedPreferences
 import de.tadris.fitness.data.WorkoutType
-import java.lang.Exception
 
 /**
  * Preferences within this class concern the Metrics (Information) shown on the Recording
