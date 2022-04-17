@@ -2,15 +2,19 @@ package de.tadris.fitness.ui.workout
 
 import android.content.res.Resources
 import android.os.Bundle
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
 import com.github.clans.fab.FloatingActionButton
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.BaseWorkoutBuilder
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.data.preferences.EnterWorkoutPreferences
+import de.tadris.fitness.ui.workout.fragments.EnterWorkoutGpsFragment
+import de.tadris.fitness.ui.workout.fragments.EnterWorkoutIndoorFragment
 import de.tadris.fitness.ui.workout.fragments.EnterWorkoutSpecificFragmentBase
 import de.tadris.fitness.ui.workout.fragments.EnterWorkoutSharedDataFragment
 import de.tadris.fitness.util.Icon
@@ -21,8 +25,10 @@ class EnterWorkoutActivity : InformationActivity() {
     private var workoutBuilder: BaseWorkoutBuilder? = null;
     private lateinit var unitSystem: DistanceUnitSystem;
 
-    private lateinit var commonDataFragment: EnterWorkoutSharedDataFragment;
-    private lateinit var specificDataSpecificFragment: EnterWorkoutSpecificFragmentBase;
+    private var commonDataFragment: EnterWorkoutSharedDataFragment? = null;
+    private lateinit var commonDataFragmentView: View
+    private var specificDataSpecificFragment: EnterWorkoutSpecificFragmentBase? = null;
+    private lateinit var specificDataSpecificFragmentView: View;
     private lateinit var selectActivityLinearLayout: LinearLayout;
 
     private val suggestedActivityTypesFABList: MutableList<FloatingActionButton> = mutableListOf();
@@ -40,7 +46,10 @@ class EnterWorkoutActivity : InformationActivity() {
             suggestedActivityTypesFABList[i].setOnLongClickListener { this.handleSelectActivitySlotClicked(i, true) }
         }
 
-        moreActivitiesFab = findViewById(R.id.enterWorkoutActivity_SelectActivityFAB4);
+        moreActivitiesFab = findViewById(R.id.enterWorkoutActivity_SelectActivityFAB4)
+        this.commonDataFragmentView = findViewById(R.id.sharedDataFragment)
+        this.specificDataSpecificFragmentView = findViewById(R.id.specificDataFragment)
+
     }
 
     private fun updateActivityUi() {
@@ -101,6 +110,16 @@ class EnterWorkoutActivity : InformationActivity() {
 
     }
 
+    fun notifyAboutNewSpecificDataFragment(fragment: EnterWorkoutSpecificFragmentBase) {
+        this.specificDataSpecificFragment = fragment;
+        // TODO: Reset Logic and stuff
+    }
+
+    fun notifyAboutNewSharedDataFragment(fragment: EnterWorkoutSharedDataFragment) {
+        this.commonDataFragment = fragment;
+        // TODO: Reset Logic and stuff
+    }
+
     private fun updateSelectedActivityType() {
         var builder = this.workoutBuilder ?: return;
         val typeId = Instance.getInstance(this).userPreferences.enterWorkoutPreferences.getSlot(0)
@@ -120,13 +139,29 @@ class EnterWorkoutActivity : InformationActivity() {
             }
         }
 
-        if(wasBuilderSwitched) {
+        if(wasBuilderSwitched || this.specificDataSpecificFragment == null) {
             this.regenerateSpecificDataFragment();
         }
     }
 
     private fun regenerateSpecificDataFragment() {
-        //TODO("Not yet implemented")
+        val oldFragmentOrNull = this.specificDataSpecificFragment;
+        oldFragmentOrNull?.dispose()
+
+        // TODO: Move this switching logic somewhere better?
+        val newFragment = when(this.workoutBuilder?.workoutType?.recordingType) {
+            WorkoutType.RecordingType.INDOOR.id -> EnterWorkoutIndoorFragment.newInstance()
+            WorkoutType.RecordingType.GPS.id -> EnterWorkoutGpsFragment.newInstance()
+            else -> throw UnknownError()
+        }
+
+        // Create a Fragment Transaction TODO: This the correct approach?
+        // https://stackoverflow.com/a/8163610/7583353
+        this.supportFragmentManager
+                .beginTransaction()
+                .replace(R.id.specificDataFragment, newFragment)
+                .commit();
+
     }
 
     private fun handleSelectActivitySlotClicked(slot: Int, isLongClick: Boolean) : Boolean {
