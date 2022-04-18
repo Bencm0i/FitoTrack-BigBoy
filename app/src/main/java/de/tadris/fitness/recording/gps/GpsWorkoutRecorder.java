@@ -284,12 +284,13 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
         sample.lat = location.getLatitude();
         sample.lon = location.getLongitude();
         sample.elevation = location.getAltitude();
-        sample.speed = location.getSpeed();
+        sample.rawSpeed = location.getSpeed();
         sample.relativeTime = location.getTime() - workout.start - getPauseDuration();
         sample.absoluteTime = location.getTime();
         sample.pressure = lastPressure;
         sample.heartRate = lastHeartRate;
         sample.intervalTriggered = lastTriggeredInterval;
+        sample.speed = getCurrentSpeed(sample);
         lastTriggeredInterval = -1;
         synchronized (samples) {
             if (workoutSaver == null) {
@@ -373,21 +374,30 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
     }
 
     // in m/s
-    public double getCurrentSpeed() {
-        GpsSample lastSample = getLastSample();
+    public double getCurrentSpeed(GpsSample lastSample) {
         if (lastSample != null) {
             if (!useAverageForCurrentSpeed || currentSpeedAverageTime == 0 || samples.size() == 1) {
                 return lastSample.speed;
             } else {
-                return getCurrentSpeed(currentSpeedAverageTime);
+                return getCurrentSpeed(currentSpeedAverageTime, lastSample);
             }
         } else {
             return 0;
         }
     }
 
+    // in m/s
+    public double getCurrentSpeed() {
+        getCurrentSpeed(getLastSample());
+    }
+
     // Returns average speed within the given time in m/s
     public double getCurrentSpeed(int time) {
+        return getCurrentSpeed(time, null);
+    }
+
+    // Returns average speed within the given time in m/s
+    public double getCurrentSpeed(int time, GpsSample lastSample) {
         synchronized (samples) {
             if (samples.size() < 2) {
                 return 0;
@@ -395,7 +405,9 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
             long currentTime = getDuration();
             long minTime = currentTime - time;
             double distance = 0;
-            GpsSample lastSample = samples.get(samples.size() - 1);
+            if (lastSample == null) {
+                lastSample = samples.get(samples.size() - 1);
+            }
             GpsSample firstSample = lastSample;
             for (int i = samples.size() - 1; i >= 0; i--) { // Go backwards
                 GpsSample currentSample = samples.get(i);

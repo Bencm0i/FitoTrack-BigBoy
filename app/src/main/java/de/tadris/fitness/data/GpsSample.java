@@ -59,6 +59,12 @@ public class GpsSample extends BaseSample {
     @ColumnInfo(name = "elevation_msl")
     public double elevationMSL = 0;
 
+    /**
+     * As reported by the GPS at capture time.
+     * Not used for graphing.
+     */
+    public double rawSpeed;
+
     public double speed;
 
     public float pressure;
