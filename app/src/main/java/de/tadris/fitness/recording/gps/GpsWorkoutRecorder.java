@@ -399,7 +399,10 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
     // Returns average speed within the given time in m/s
     public double getCurrentSpeed(int time, GpsSample lastSample) {
         synchronized (samples) {
-            if (samples.size() < 2) {
+            // If we are provided a lastSample, we only need to read
+            // a single sample from samples. Otherwise we need two
+            // samples to calculate the speed.
+            if (samples.size() < (lastSample != null ? 1 : 2)) {
                 return 0;
             }
             long currentTime = getDuration();
