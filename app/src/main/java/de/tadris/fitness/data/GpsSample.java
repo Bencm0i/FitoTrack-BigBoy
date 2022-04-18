@@ -61,7 +61,7 @@ public class GpsSample extends BaseSample {
 
     /**
      * As reported by the GPS at capture time.
-     * Not used for graphing.
+     * Not used for anything, stored for completeness' sake.
      */
     public double rawSpeed;
 
