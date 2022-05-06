@@ -177,7 +177,7 @@
             app:layout_constraintTop_toBottomOf="@+id/caloriesEditText" />
 
         <EditText
-            android:id="@+id/editTextTextPersonName"
+            android:id="@+id/commentEditText"
             android:layout_width="0dp"
             android:minHeight="50dp"
             android:layout_height="wrap_content"

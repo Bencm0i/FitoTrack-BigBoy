@@ -7,12 +7,14 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.commit
 import com.github.clans.fab.FloatingActionButton
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.BaseWorkoutBuilder
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.data.preferences.EnterWorkoutPreferences
+import de.tadris.fitness.ui.workout.binding.EnterWorkoutSharedDataFragmentBinding
 import de.tadris.fitness.ui.workout.fragments.EnterWorkoutGpsFragment
 import de.tadris.fitness.ui.workout.fragments.EnterWorkoutIndoorFragment
 import de.tadris.fitness.ui.workout.fragments.EnterWorkoutSpecificFragmentBase
@@ -34,6 +36,8 @@ class EnterWorkoutActivity : InformationActivity() {
     private val suggestedActivityTypesFABList: MutableList<FloatingActionButton> = mutableListOf();
     private lateinit var moreActivitiesFab : FloatingActionButton;
 
+    val sharedDataFragmentBinding = EnterWorkoutSharedDataFragmentBinding()
+
     override fun initRoot() {
         this.selectActivityLinearLayout = findViewById(R.id.selectActivityLinearLayout);
 
@@ -48,7 +52,10 @@ class EnterWorkoutActivity : InformationActivity() {
 
         moreActivitiesFab = findViewById(R.id.enterWorkoutActivity_SelectActivityFAB4)
         this.commonDataFragmentView = findViewById(R.id.sharedDataFragment)
+
+
         this.specificDataSpecificFragmentView = findViewById(R.id.specificDataFragment)
+
 
     }
 
@@ -103,6 +110,7 @@ class EnterWorkoutActivity : InformationActivity() {
         }
 
         this.updateSelectedActivityType();
+        this.sharedDataFragmentBinding.sync(this.workoutBuilder)
 
 
 
@@ -117,6 +125,7 @@ class EnterWorkoutActivity : InformationActivity() {
 
     fun notifyAboutNewSharedDataFragment(fragment: EnterWorkoutSharedDataFragment) {
         this.commonDataFragment = fragment;
+
         // TODO: Reset Logic and stuff
     }
 
@@ -157,10 +166,10 @@ class EnterWorkoutActivity : InformationActivity() {
 
         // Create a Fragment Transaction TODO: This the correct approach?
         // https://stackoverflow.com/a/8163610/7583353
-        this.supportFragmentManager
-                .beginTransaction()
-                .replace(R.id.specificDataFragment, newFragment)
-                .commit();
+        this.supportFragmentManager.commit {
+            replace(R.id.specificDataFragment, newFragment)
+            addToBackStack(null)
+        }
 
     }
 
