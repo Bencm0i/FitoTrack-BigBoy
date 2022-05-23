@@ -82,6 +82,7 @@ public class RecordGpsWorkoutActivity extends RecordWorkoutActivity {
     private FixedPixelCircle locationPoint;
     private boolean gpsFound = false;
     private final List<LatLong> recordedPositions = new ArrayList<>();
+    private int directionDegrees;
 
     @Nullable
     private MapControls mapControls;
@@ -152,10 +153,33 @@ public class RecordGpsWorkoutActivity extends RecordWorkoutActivity {
                 recordedPositions.add(sample.toLatLong());
             }
             updateLine(recordedPositions);
+            updateDirection(recordedPositions);
 
             GpsWorkoutRecorder.GpsState gpsState = ((GpsWorkoutRecorder) instance.recorder).getGpsState();
             onGPSStateChanged(new WorkoutGPSStateChanged(gpsState, gpsState));
         }
+    }
+
+    private void updateDirection(final List<LatLong> latLongs) {
+        if (latLongs.isEmpty()){
+            return;
+        }
+
+        LatLong lastElem, secondLastElem;
+        try {
+            lastElem = latLongs.get(latLongs.size() - 1);
+            secondLastElem = latLongs.get(latLongs.size() - 2);
+        } catch (IndexOutOfBoundsException e) {
+            return;
+        }
+
+        // TODO: haversine distance between lastElem and secondLastElem
+        //  in order to ignore distance between points that are too near between each others?
+
+        double latitudeDiff = lastElem.getLatitude() - secondLastElem.getLatitude();
+        double longitudeDiff = lastElem.getLongitude() - secondLastElem.getLongitude();
+        double radians = Math.atan2(longitudeDiff, latitudeDiff);
+        directionDegrees = (int) Math.round(radians * (180 / Math.PI));
     }
 
     private void setupMap() {
