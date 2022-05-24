@@ -37,6 +37,7 @@ import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
 import de.tadris.fitness.data.preferences.UserPreferences;
 import de.tadris.fitness.util.NumberPickerUtils;
+import de.tadris.fitness.util.WorkoutLogger;
 import de.tadris.fitness.util.unit.DistanceUnitSystem;
 
 public class InterfaceSettingsFragment extends FitoTrackSettingFragment {
@@ -84,6 +85,8 @@ public class InterfaceSettingsFragment extends FitoTrackSettingFragment {
             openMapDownloader();
             return true;
         });
+
+        bindPreferenceSummaryToValue(findPreference("owmApiKey"));
     }
 
     private void showWeightPicker() {
