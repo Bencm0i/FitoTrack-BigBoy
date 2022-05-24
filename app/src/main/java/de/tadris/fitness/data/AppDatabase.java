@@ -493,8 +493,8 @@ public abstract class AppDatabase extends RoomDatabase {
                             database.beginTransaction();
 
                             database.execSQL("alter table workout_sample add column weather_temperature real;");
-                            database.execSQL("alter table workout_sample add column weather_pressure real;");
-                            database.execSQL("alter table workout_sample add column weather_humidity real;");
+                            database.execSQL("alter table workout_sample add column weather_pressure int;");
+                            database.execSQL("alter table workout_sample add column weather_humidity int;");
                             database.execSQL("alter table workout_sample add column weather_wind_speed real;");
                             database.execSQL("alter table workout_sample add column weather_wind_direction_degrees int;");
                             database.execSQL("alter table workout_sample add column weather_cloudiness int;");
