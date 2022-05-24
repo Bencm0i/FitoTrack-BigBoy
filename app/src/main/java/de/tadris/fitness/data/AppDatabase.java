@@ -486,6 +486,26 @@ public abstract class AppDatabase extends RoomDatabase {
                             database.endTransaction();
                         }
                     }
+                }, new Migration(16, 17) {
+                    @Override
+                    public void migrate(@NonNull SupportSQLiteDatabase database) {
+                        try {
+                            database.beginTransaction();
+
+                            database.execSQL("alter table workout_sample add column weather_temperature real;");
+                            database.execSQL("alter table workout_sample add column weather_pressure real;");
+                            database.execSQL("alter table workout_sample add column weather_humidity real;");
+                            database.execSQL("alter table workout_sample add column weather_wind_speed real;");
+                            database.execSQL("alter table workout_sample add column weather_wind_direction_degrees int;");
+                            database.execSQL("alter table workout_sample add column weather_cloudiness int;");
+                            database.execSQL("alter table workout_sample add column weather_status text;");
+                            database.execSQL("alter table workout_sample add column direction_degrees int;");
+
+                            database.setTransactionSuccessful();
+                        } finally {
+                            database.endTransaction();
+                        }
+                    }
                 })
                 .allowMainThreadQueries()
                 .build();
