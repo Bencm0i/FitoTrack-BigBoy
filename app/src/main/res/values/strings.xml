@@ -254,6 +254,8 @@
     <string name="pref_owm_api_key">OWM API key</string>
     <string name="pref_owm_dialog_title">OWM key</string>
     <string name="pref_owm_dialog_message">Enter your personal openweathermap.org\'s API key. You can get it from their site.</string>
+    <string name="pref_owm_error_alert_title">Wrong key</string>
+    <string name="pref_owm_error_alert_message">The key you entered is not valid. Please check it and try again.</string>
     <string name="manageAutoTimeoutSummary">Edit the interval for automatic workout stop</string>
     <string name="intervalAutoTimeoutTraining">Auto Workout Timeout</string>
     <string name="pref_auto_timeout_title">Timespan for Auto-Stop</string>
