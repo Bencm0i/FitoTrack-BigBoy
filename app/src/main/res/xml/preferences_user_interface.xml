@@ -129,6 +129,7 @@
             android:key="owmApiKey"
             android:title="@string/pref_owm_api_key"
             android:dialogTitle="@string/pref_owm_dialog_title"
+            android:dialogMessage="@string/pref_owm_dialog_message"
             />
     </PreferenceCategory>
 

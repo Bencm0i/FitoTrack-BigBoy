@@ -32,6 +32,7 @@ import org.mapsforge.core.model.LatLong;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.data.GpsSample;
@@ -49,6 +50,8 @@ import de.tadris.fitness.ui.record.RecordGpsWorkoutActivity;
 import de.tadris.fitness.ui.record.RecordWorkoutActivity;
 import de.tadris.fitness.util.CalorieCalculator;
 import de.tadris.fitness.util.WorkoutLogger;
+import de.tadris.fitness.util.weather.OWMWeather;
+import de.tadris.fitness.util.weather.WeatherPoint;
 
 /**
  * This class is responsible for managing the workout data during a workout recording
@@ -77,7 +80,23 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
 
     private boolean useAverageForCurrentSpeed;
     private int currentSpeedAverageTime;
+
     private int currentDirectionDegrees; // is this needed?
+    private WeatherPoint currentWeather;
+    private long lastWeatherUpdateMillis;
+
+    private void updateWeather() {
+        if (samples.size() < 1) {
+            return;
+        }
+
+        GpsSample lastSample = samples.get(samples.size() - 1);
+
+        if (lastWeatherUpdateMillis + 1e3 * 60 < System.currentTimeMillis()) { // update every minute
+            currentWeather = OWMWeather.retrieve(lastSample.lat, lastSample.lon);
+            lastWeatherUpdateMillis = System.currentTimeMillis();
+        }
+    }
 
     public GpsWorkoutRecorder(Context context, WorkoutType workoutType) {
         super(context);

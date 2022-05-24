@@ -6,7 +6,7 @@ class WeatherPoint {
     private val humidity: Double?
     private val windSpeed: Double?
     private val windDirectionDegrees: Double?
-    private val cloudiness: Double?
+    private val cloudiness: Int?
     private val status: String?
 
     constructor(temperature: Double, pressure: Double, humidity: Double, windSpeed: Double, windDirectionDegrees: Double, cloudiness: Int, status: String) {

@@ -14,7 +14,7 @@ class OWMWeather {
         @JvmStatic
         fun retrieve(lat: Double, lon: Double): WeatherPoint? {
             var result: WeatherPoint? = null
-            if OWM_API_KEY.isEmpty() {
+            if (OWM_API_KEY.isEmpty()) {
                 WorkoutLogger.log("OWMWeather", "No API key set")
                 return null
             }

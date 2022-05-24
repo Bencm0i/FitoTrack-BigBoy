@@ -253,7 +253,7 @@
     <string name="pref_energy_unit">Energy unit</string>
     <string name="pref_owm_api_key">OWM API key</string>
     <string name="pref_owm_dialog_title">OWM key</string>
-    <string name="pref_owm_dialog_text">Enter your personal openweathermap.org's API key. You can get it from their site.</string>
+    <string name="pref_owm_dialog_message">Enter your personal openweathermap.org\'s API key. You can get it from their site.</string>
     <string name="manageAutoTimeoutSummary">Edit the interval for automatic workout stop</string>
     <string name="intervalAutoTimeoutTraining">Auto Workout Timeout</string>
     <string name="pref_auto_timeout_title">Timespan for Auto-Stop</string>
