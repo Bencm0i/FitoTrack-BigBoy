@@ -221,6 +221,7 @@
     <string name="preferencesBackupTitle">Database</string>
     <string name="preferencesBackupSummary">Backup/Restore your workout data</string>
     <string name="preferencesCategoryAppearance">Appearance</string>
+    <string name="weather_integration">Weather integration</string>
     <string name="preferencesCategoryMap">Map</string>
     <string name="preferenceDateFormat">Date Format</string>
     <string name="preferenceTimeFormat">Time Format</string>
@@ -250,6 +251,9 @@
     <string name="unitHertzLong">Hertz</string>
     <string name="unitKJoule">Kilojoule</string>
     <string name="pref_energy_unit">Energy unit</string>
+    <string name="pref_owm_api_key">OWM API key</string>
+    <string name="pref_owm_dialog_title">OWM key</string>
+    <string name="pref_owm_dialog_text">Enter your personal openweathermap.org's API key. You can get it from their site.</string>
     <string name="manageAutoTimeoutSummary">Edit the interval for automatic workout stop</string>
     <string name="intervalAutoTimeoutTraining">Auto Workout Timeout</string>
     <string name="pref_auto_timeout_title">Timespan for Auto-Stop</string>

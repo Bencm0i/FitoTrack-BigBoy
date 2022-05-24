@@ -124,4 +124,12 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/weather_integration">
+        <EditTextPreference
+            android:key="owmApiKey"
+            android:title="@string/pref_owm_api_key"
+            android:dialogTitle="@string/pref_owm_dialog_title"
+            />
+    </PreferenceCategory>
+
 </PreferenceScreen>
