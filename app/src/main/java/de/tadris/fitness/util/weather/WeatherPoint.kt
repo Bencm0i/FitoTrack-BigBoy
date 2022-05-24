@@ -2,14 +2,14 @@ package de.tadris.fitness.util.weather
 
 class WeatherPoint {
     val temperature: Double?
-    val pressure: Double?
-    val humidity: Double?
+    val pressure: Int?
+    val humidity: Int?
     val windSpeed: Double?
-    val windDirectionDegrees: Double?
+    val windDirectionDegrees: Int?
     val cloudiness: Int?
     val status: String?
 
-    constructor(temperature: Double, pressure: Double, humidity: Double, windSpeed: Double, windDirectionDegrees: Double, cloudiness: Int, status: String) {
+    constructor(temperature: Double, pressure: Int, humidity: Int, windSpeed: Double, windDirectionDegrees: Int, cloudiness: Int, status: String) {
         this.temperature = temperature
         this.pressure = pressure
         this.humidity = humidity

@@ -32,10 +32,10 @@ class OWMWeather {
 
                     result = WeatherPoint(
                         main.getDouble("temp"),
-                        main.getDouble("pressure"),
-                        main.getDouble("humidity"),
+                        main.getInt("pressure"),
+                        main.getInt("humidity"),
                         wind.getDouble("speed"),
-                        wind.getDouble("deg"),
+                        wind.getInt("deg"),
                         clouds.getInt("all"),
                         weather.getString("main"),
                     )
