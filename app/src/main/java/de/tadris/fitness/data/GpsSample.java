@@ -63,6 +63,30 @@ public class GpsSample extends BaseSample {
 
     public float pressure;
 
+    @ColumnInfo(name = "direction_degrees")
+    public int directionDegrees;
+
+    @ColumnInfo(name = "weather_temperature")
+    public float weatherTemperature;
+
+    @ColumnInfo(name = "weather_pressure")
+    public int weatherPressure;
+
+    @ColumnInfo(name = "weather_humidity")
+    public int weatherHumidity;
+
+    @ColumnInfo(name = "weather_wind_speed")
+    public float weatherWindSpeed;
+
+    @ColumnInfo(name = "weather_wind_direction_degrees")
+    public int weatherWindDirectionDegrees;
+
+    @ColumnInfo(name = "weather_cloudiness")
+    public int weatherCloudiness;
+
+    @ColumnInfo(name = "weather_status")
+    public String weatherStatus;
+
     @JsonIgnore
     @Ignore
     public double tmpRoundedSpeed;
