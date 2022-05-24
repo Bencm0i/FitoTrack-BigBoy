@@ -23,6 +23,9 @@ import android.content.Context;
 import android.graphics.Color;
 import android.hardware.SensorManager;
 import android.location.Location;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.Message;
 import android.os.SystemClock;
 
 import org.greenrobot.eventbus.EventBus;
@@ -81,9 +84,10 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
     private boolean useAverageForCurrentSpeed;
     private int currentSpeedAverageTime;
 
-    private int currentDirectionDegrees; // is this needed?
-    private WeatherPoint currentWeather;
-    private long lastWeatherUpdateMillis;
+    private int currentDirectionDegrees = 0; // is this needed?
+    private WeatherPoint lastWeather;
+    private Handler weatherUpdateHandler;
+    private static final long WEATHER_UPDATE_INTERVAL_MS = 60_000; // 60 seconds
 
     private void updateWeather() {
         if (samples.size() < 1) {
@@ -92,9 +96,12 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
 
         GpsSample lastSample = samples.get(samples.size() - 1);
 
-        if (lastWeatherUpdateMillis + 1e3 * 60 < System.currentTimeMillis()) { // update every minute
-            currentWeather = OWMWeather.retrieve(lastSample.lat, lastSample.lon);
-            lastWeatherUpdateMillis = System.currentTimeMillis();
+        WeatherPoint newWeather = OWMWeather.retrieve(lastSample.lat, lastSample.lon);
+        if (newWeather != null) {
+            lastWeather = newWeather;
+            WorkoutLogger.log("Weather updated: ", lastWeather.toString());
+        } else {
+            WorkoutLogger.log("Weather update failed", "No weather data available");
         }
     }
 
@@ -114,6 +121,15 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
 
         useAverageForCurrentSpeed = preferences.getUseAverageForCurrentSpeed();
         currentSpeedAverageTime = preferences.getTimeForCurrentSpeed() * 1000;
+
+        weatherUpdateHandler = new Handler(new Handler.Callback() {
+            public boolean handleMessage(Message msg) {
+                updateWeather();
+                weatherUpdateHandler.sendEmptyMessageDelayed(msg.what, WEATHER_UPDATE_INTERVAL_MS);
+
+                return true;
+            }
+        });
     }
 
     public GpsWorkoutRecorder(Context context, GpsWorkout workout, List<GpsSample> samples) {
@@ -132,6 +148,15 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
         reconstructBySamples();
 
         workoutSaver = new GpsWorkoutSaver(this.context, getWorkoutData());
+
+        weatherUpdateHandler = new Handler(new Handler.Callback() {
+            public boolean handleMessage(Message msg) {
+                updateWeather();
+                weatherUpdateHandler.sendEmptyMessageDelayed(msg.what, WEATHER_UPDATE_INTERVAL_MS);
+
+                return true;
+            }
+        });
     }
 
     private void reconstructBySamples() {
@@ -192,6 +217,8 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
         workout.ascent = -1f;
         workout.descent = -1f;
         workoutSaver.storeWorkoutInDatabase(); // Already Persist Workout
+        updateWeather();
+        weatherUpdateHandler.sendEmptyMessageDelayed(1, WEATHER_UPDATE_INTERVAL_MS);
     }
 
     @Override
@@ -247,6 +274,7 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
         workout.duration = time;
         workout.pauseDuration = pauseTime;
         WorkoutLogger.log("Recorder", "Stop with " + getSampleCount() + " Samples");
+        weatherUpdateHandler.removeMessages(1);
     }
 
     @Override
@@ -299,6 +327,8 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
     }
 
     private void addToSamples(Location location) {
+        GpsSample lastSample = getLastSample();
+
         GpsSample sample = new GpsSample();
         sample.lat = location.getLatitude();
         sample.lon = location.getLongitude();
@@ -309,6 +339,17 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
         sample.pressure = lastPressure;
         sample.heartRate = lastHeartRate;
         sample.intervalTriggered = lastTriggeredInterval;
+        try {
+            sample.weatherTemperature = lastWeather.getTemperature().floatValue();
+            sample.weatherPressure = lastWeather.getPressure();
+            sample.weatherHumidity = lastWeather.getHumidity();
+            sample.weatherWindSpeed = lastWeather.getWindSpeed().floatValue();
+            sample.weatherWindDirectionDegrees = lastWeather.getWindDirectionDegrees();
+            sample.weatherWindSpeed = lastWeather.getWindSpeed().floatValue();
+            sample.weatherCloudiness = lastWeather.getCloudiness();
+        } finally {
+            sample.directionDegrees = getCurrentDirectionDegrees();
+        }
         lastTriggeredInterval = -1;
         synchronized (samples) {
             if (workoutSaver == null) {
@@ -407,7 +448,7 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
 
     public int getCurrentDirectionDegrees() {
         synchronized (samples) {
-            int directionDegrees = 0;
+            int directionDegrees = currentDirectionDegrees;
             if (samples.size() < 2) {
                 return directionDegrees;
             }
