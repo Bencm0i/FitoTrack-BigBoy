@@ -45,6 +45,7 @@ public class UserPreferences {
     private static final String HAS_UPPER_TARGET_SPEED_LIMIT = "hasUpperTargetSpeedLimit";
     private static final String UPPER_TARGET_SPEED_LIMIT = "upperTargetSpeedLimit";
     public static final String STEP_LENGTH = "stepLength";
+    public static final String OWM_API_KEY = "owmApiKey";
 
     /**
      * Default NFC start enable state if no other has been chosen
@@ -455,4 +456,7 @@ public class UserPreferences {
         preferences.edit().putInt("lastVersion", BuildConfig.VERSION_CODE).apply();
     }
 
+    public String getOwmApiKey() {
+        return preferences.getString(OWM_API_KEY, null);
+    }
 }
