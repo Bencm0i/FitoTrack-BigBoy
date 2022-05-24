@@ -77,6 +77,7 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
 
     private boolean useAverageForCurrentSpeed;
     private int currentSpeedAverageTime;
+    private int currentDirectionDegrees; // is this needed?
 
     public GpsWorkoutRecorder(Context context, WorkoutType workoutType) {
         super(context);
@@ -382,6 +383,27 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
             }
         } else {
             return 0;
+        }
+    }
+
+    public int getCurrentDirectionDegrees() {
+        synchronized (samples) {
+            int directionDegrees = 0;
+            if (samples.size() < 2) {
+                return directionDegrees;
+            }
+            GpsSample lastSample = samples.get(samples.size() - 1);
+            GpsSample secondLastSample = samples.get(samples.size() - 2);
+
+            // TODO: haversine distance between lastElem and secondLastElem
+            //  in order to ignore distance between points that are too near between each others?
+
+            double latitudeDiff = lastSample.lat - secondLastSample.lat;
+            double longitudeDiff = lastSample.lon - secondLastSample.lon;
+            double radians = Math.atan2(longitudeDiff, latitudeDiff);
+            directionDegrees = (int) Math.round(radians * (180 / Math.PI));
+
+            return directionDegrees;
         }
     }
 
