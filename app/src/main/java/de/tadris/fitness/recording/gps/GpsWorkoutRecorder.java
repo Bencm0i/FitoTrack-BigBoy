@@ -327,8 +327,6 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
     }
 
     private void addToSamples(Location location) {
-        GpsSample lastSample = getLastSample();
-
         GpsSample sample = new GpsSample();
         sample.lat = location.getLatitude();
         sample.lon = location.getLongitude();
@@ -347,6 +345,8 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
             sample.weatherWindDirectionDegrees = lastWeather.getWindDirectionDegrees();
             sample.weatherWindSpeed = lastWeather.getWindSpeed().floatValue();
             sample.weatherCloudiness = lastWeather.getCloudiness();
+        } catch (NullPointerException e) {
+            WorkoutLogger.log("addToSamples()", "No Weather Data");
         } finally {
             sample.directionDegrees = getCurrentDirectionDegrees();
         }
@@ -447,24 +447,24 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
     }
 
     public int getCurrentDirectionDegrees() {
+        GpsSample lastSample, secondLastSample;
+        int directionDegrees = currentDirectionDegrees;
         synchronized (samples) {
-            int directionDegrees = currentDirectionDegrees;
             if (samples.size() < 2) {
                 return directionDegrees;
             }
-            GpsSample lastSample = samples.get(samples.size() - 1);
-            GpsSample secondLastSample = samples.get(samples.size() - 2);
-
-            // TODO: haversine distance between lastElem and secondLastElem
-            //  in order to ignore distance between points that are too near between each others?
-
-            double latitudeDiff = lastSample.lat - secondLastSample.lat;
-            double longitudeDiff = lastSample.lon - secondLastSample.lon;
-            double radians = Math.atan2(longitudeDiff, latitudeDiff);
-            directionDegrees = (int) Math.round(radians * (180 / Math.PI));
-
-            return directionDegrees;
+            lastSample = samples.get(samples.size() - 1);
+            secondLastSample = samples.get(samples.size() - 2);
         }
+        // TODO: haversine distance between lastElem and secondLastElem
+        //  in order to ignore distance between points that are too near between each others?
+
+        double latitudeDiff = lastSample.lat - secondLastSample.lat;
+        double longitudeDiff = lastSample.lon - secondLastSample.lon;
+        double radians = Math.atan2(longitudeDiff, latitudeDiff);
+        directionDegrees = (int) Math.round(radians * (180 / Math.PI));
+
+        return directionDegrees;
     }
 
     // Returns average speed within the given time in m/s
