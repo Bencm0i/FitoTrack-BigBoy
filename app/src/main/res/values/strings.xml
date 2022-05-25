@@ -527,6 +527,8 @@
     <string name="debugPressureSensor">Debug pressure sensor</string>
     <string name="calibrating">Calibrating</string>
     <string name="noSensorAvailable">No sensor available</string>
+    <string name="workoutWindSpeedTitle">Wind speed</string>
+    <string name="workoutWindDiretionDegreesTitle">Wind direction</string>
     <plurals name="satelliteCount">
         <item quantity="zero">No satellites</item>
         <item quantity="one">One satellite</item>
