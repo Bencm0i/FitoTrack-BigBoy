@@ -46,5 +46,10 @@ class OWMWeather {
                 return result;
             }
         }
+
+        @JvmStatic
+        fun isValidOWMAPIKey(key: String): Boolean {
+            return key.isNotEmpty() && key.length == 32 && key.regionMatches(0, "0123456789abcdef", 0, 32)
+        }
     }
 }
