@@ -25,6 +25,7 @@ import androidx.annotation.StringRes;
 
 import de.tadris.fitness.R;
 import de.tadris.fitness.aggregation.AggregationType;
+import de.tadris.fitness.data.BaseWorkout;
 import de.tadris.fitness.data.GpsWorkout;
 
 public class AveragePace extends GpsWorkoutInformation {
@@ -56,5 +57,16 @@ public class AveragePace extends GpsWorkoutInformation {
     @Override
     public AggregationType getAggregationType() {
         return AggregationType.AVERAGE;
+    }
+
+    public String getFormattedValueFromWorkout(BaseWorkout workout) {
+        double metricPace = getValueFromWorkout(workout);
+
+        double one = distanceUnitUtils.getDistanceUnitSystem().getDistanceFromKilometers(1);
+        double secondsTotal = 60 * metricPace / one;
+        int minutes = (int) secondsTotal / 60;
+        int seconds = (int) secondsTotal % 60;
+
+        return minutes + ":" + (seconds < 10 ? "0" : "") + seconds + " " + getUnit();
     }
 }
