@@ -208,6 +208,7 @@
     <string name="hintEditIntervalSet">Add intervals that will be spoken.</string>
     <string name="interval_name">Name:</string>
     <string name="length_in_minutes">Duration (minutes):</string>
+    <string name="once_interval">Only Once:</string>
     <string name="enterName">Enter a name</string>
     <string name="deleteIntervalSet">Delete Interval Set</string>
     <string name="deleteIntervalSetMessage">Do you want to delete the interval set?</string>
