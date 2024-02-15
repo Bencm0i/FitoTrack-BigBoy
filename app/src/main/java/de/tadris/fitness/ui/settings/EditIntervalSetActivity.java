@@ -26,6 +26,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -117,14 +118,14 @@ public class EditIntervalSetActivity extends FitoTrackActivity implements Interv
     @Override
     public void showEditDialog(int pos, Interval interval) {
         String lengthInMinutes = String.valueOf(interval.delayMillis / TimeUnit.MINUTES.toMillis(1));
-        showIntervalDialog(pos, R.string.edit_interval, R.string.save, interval.name, lengthInMinutes);
+        showIntervalDialog(pos, R.string.edit_interval, R.string.save, interval.name, lengthInMinutes, interval.isOnce);
     }
 
     private void showAddDialog() {
-        showIntervalDialog(-1, R.string.add_interval, R.string.add, null, null);
+        showIntervalDialog(-1, R.string.add_interval, R.string.add, null, null, false);
     }
 
-    private void showIntervalDialog(int pos, int title, int buttonText, String defaultName, String defaultLength) {
+    private void showIntervalDialog(int pos, int title, int buttonText, String defaultName, String defaultLength, boolean defaultSwitch) {
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(title)
@@ -135,13 +136,17 @@ public class EditIntervalSetActivity extends FitoTrackActivity implements Interv
         dialog.setOnShowListener(dialogInterface -> {
             EditText nameEditText = dialog.findViewById(R.id.intervalName);
             EditText lengthText = dialog.findViewById(R.id.intervalLengthInMinutes);
+            Switch isOnceSwitch = dialog.findViewById(R.id.intervalOnlyOnce);
             nameEditText.setText(defaultName);
             lengthText.setText(defaultLength);
+            isOnceSwitch.setChecked(defaultSwitch);
 
             requestKeyboard(nameEditText);
             Button button = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             button.setOnClickListener(view -> {
                 String name = nameEditText.getText().toString();
+                boolean isOnce = isOnceSwitch.isChecked();
+
                 if (name.length() <= 2) {
                     nameEditText.setError(getString(R.string.enterName));
                     nameEditText.requestFocus();
@@ -162,9 +167,9 @@ public class EditIntervalSetActivity extends FitoTrackActivity implements Interv
                 }
 
                 if (pos >= 0) {
-                    updateInterval(pos, name, lengthInMinutes);
+                    updateInterval(pos, name, lengthInMinutes, isOnce);
                 } else {
-                    addInterval(name, lengthInMinutes);
+                    addInterval(name, lengthInMinutes, isOnce);
                 }
 
                 dialog.dismiss();
@@ -173,21 +178,23 @@ public class EditIntervalSetActivity extends FitoTrackActivity implements Interv
         dialog.show();
     }
 
-    private void updateInterval(int pos, String name, double lengthInMinutes) {
+    private void updateInterval(int pos, String name, double lengthInMinutes, boolean isOnce) {
         Interval interval = adapter.intervals.get(pos);
         interval.name = name;
         interval.delayMillis = (long) (TimeUnit.MINUTES.toMillis(1) * lengthInMinutes);
+        interval.isOnce = isOnce;
         Instance.getInstance(this).db.intervalDao().updateInterval(interval);
         adapter.notifyItemChanged(pos);
         intervalSetsHint.setVisibility(View.INVISIBLE);
     }
 
-    private void addInterval(String name, double lengthInMinutes) {
+    private void addInterval(String name, double lengthInMinutes, boolean isOnce) {
         Interval interval = new Interval();
         interval.id = System.currentTimeMillis();
         interval.setId = intervalSetId;
         interval.name = name;
         interval.delayMillis = (long) (TimeUnit.MINUTES.toMillis(1) * lengthInMinutes);
+        interval.isOnce = isOnce;
         Instance.getInstance(this).db.intervalDao().insertInterval(interval);
         adapter.intervals.add(interval);
         adapter.notifyItemInserted(adapter.intervals.size() - 1);

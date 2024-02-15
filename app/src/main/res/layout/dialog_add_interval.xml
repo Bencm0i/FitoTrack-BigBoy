@@ -80,7 +80,9 @@
             android:layout_marginRight="3dp"
             android:layout_marginLeft="3dp" />
 
-        <Switch android:id="@+id/intervalOnlyOnce" />
+        <Switch
+            android:id="@+id/intervalOnlyOnce"
+            android:checked="false" />
     </TableRow>
 
 </TableLayout>
