@@ -61,21 +61,25 @@ public class IntervalAnnouncements {
     }
 
     private void speakNextInterval(){
-        index++;
-        if(index >= intervals.size()){
-            index= 0;
+        if (intervals.size() == 0) {
+            return;
         }
 
-        Interval interval= intervals.get(index);
-        if (intervals.size() == 0 || interval.alreadySpoke) {
-            return;
+        index = (index + 1) % intervals.size();
+        Interval interval = intervals.get(index);
+
+        if (interval.alreadySpoke) {
+            index = (index + 1) % intervals.size();
+            interval = intervals.get(index);
         }
 
         speak(interval);
         recorder.onIntervalWasTriggered(interval);
         speakNextAt += interval.delayMillis;
 
-        if(interval.isOnce && !interval.alreadySpoke) interval.alreadySpoke = true;
+        if (interval.isOnce && !interval.alreadySpoke) {
+            interval.alreadySpoke = true;
+        }
     }
 
     private void speak(Interval interval){
