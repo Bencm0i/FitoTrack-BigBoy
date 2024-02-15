@@ -86,6 +86,7 @@ public class IntervalAdapter extends RecyclerView.Adapter<IntervalAdapter.Interv
         holder.root.setOnClickListener(v -> listener.showEditDialog(position, interval));
 
         if(interval.isOnce) holder.isOnce.setVisibility(View.VISIBLE);
+        else holder.isOnce.setVisibility(View.INVISIBLE);
     }
 
     // Return the size of your dataset (invoked by the layout manager)
