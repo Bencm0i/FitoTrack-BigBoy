@@ -41,6 +41,7 @@ public class Interval {
     public long setId;
 
     public String name;
+    public boolean isOnce;
 
     // Delay AFTER the announcement/interval
     @ColumnInfo(name = "delay_millis")

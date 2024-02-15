@@ -42,6 +42,7 @@ public class IntervalAdapter extends RecyclerView.Adapter<IntervalAdapter.Interv
         final TextView nameText;
         final TextView lengthText;
         final View deleteButton, editButton;
+        final View isOnce;
 
         IntervalViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -50,6 +51,7 @@ public class IntervalAdapter extends RecyclerView.Adapter<IntervalAdapter.Interv
             lengthText = itemView.findViewById(R.id.intervalLength);
             deleteButton = itemView.findViewById(R.id.intervalDelete);
             editButton = itemView.findViewById(R.id.intervalEdit);
+            isOnce = itemView.findViewById(R.id.isOnceInterval);
         }
     }
 
@@ -82,6 +84,8 @@ public class IntervalAdapter extends RecyclerView.Adapter<IntervalAdapter.Interv
         holder.deleteButton.setOnClickListener(v -> listener.onItemDelete(position, interval));
         holder.editButton.setOnClickListener(v -> listener.showEditDialog(position, interval));
         holder.root.setOnClickListener(v -> listener.showEditDialog(position, interval));
+
+        if(interval.isOnce) holder.isOnce.setVisibility(View.VISIBLE);
     }
 
     // Return the size of your dataset (invoked by the layout manager)
