@@ -53,6 +53,15 @@
         </LinearLayout>
 
         <ImageView
+            android:id="@+id/isOnceInterval"
+            android:layout_width="25dp"
+            android:layout_height="match_parent"
+            android:background="?android:selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_looks_one"
+            android:layout_marginRight="10dp"
+            app:tint="?android:textColorSecondary" />
+
+        <ImageView
             android:id="@+id/intervalEdit"
             android:layout_width="25dp"
             android:layout_height="match_parent"
