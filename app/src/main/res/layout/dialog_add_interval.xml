@@ -72,16 +72,18 @@
         android:orientation="horizontal">
 
         <TextView
+            android:layout_width="117dp"
+            android:layout_marginLeft="3dp"
+            android:layout_marginRight="3dp"
             android:gravity="end"
-            android:text="@string/once_interval"
-            android:textColor="?android:attr/textColorPrimary"
             android:paddingStart="3dp"
             android:paddingEnd="3dp"
-            android:layout_marginRight="3dp"
-            android:layout_marginLeft="3dp" />
+            android:text="@string/once_interval"
+            android:textColor="?android:attr/textColorPrimary" />
 
         <Switch
             android:id="@+id/intervalOnlyOnce"
+            android:height="48dp"
             android:checked="false" />
     </TableRow>
 
