@@ -34,6 +34,8 @@ class WorkoutInformationManager(context: Context) {
         BurnedEnergy(context),
         EnergyConsumption(context),
         AverageHeartRate(context),
+        AverageCadence(context),
+        AveragePower(context),
         Repetitions(context),
         WorkoutCount(context),
     )

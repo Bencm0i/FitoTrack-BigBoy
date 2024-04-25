@@ -26,6 +26,9 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 public class TrackPointExtensions {
 
     private double speed;
+    private double distance;
+    private int cadence;
+    private int power;
 
     @JacksonXmlProperty(namespace = "gpxtxp", localName = "TrackPointExtension")
     private GpxTpxExtension gpxTpxExtension;
@@ -33,18 +36,22 @@ public class TrackPointExtensions {
     public TrackPointExtensions() {
     }
 
-    public TrackPointExtensions(double speed, GpxTpxExtension gpxTpxExtension) {
+    public TrackPointExtensions(double speed, double distance, int cadence, int power, GpxTpxExtension gpxTpxExtension) {
         this.speed = speed;
+        this.distance = distance;
+        this.cadence = cadence;
+        this.power = power;
         this.gpxTpxExtension = gpxTpxExtension;
     }
 
-    public double getSpeed() {
-        return speed;
-    }
-
-    public void setSpeed(double speed) {
-        this.speed = speed;
-    }
+    public double getSpeed() { return speed; }
+    public void setSpeed(double speed) { this.speed = speed; }
+    public double getDistance() { return distance; }
+    public void setDistance(double distance) { this.distance = distance;}
+    public int getCadence() { return cadence; }
+    public void setCadence(int cadence) { this.cadence = cadence; }
+    public int getPower() { return power; }
+    public void setPower(int power) { this.power = power; }
 
     public GpxTpxExtension getGpxTpxExtension() {
         return gpxTpxExtension;

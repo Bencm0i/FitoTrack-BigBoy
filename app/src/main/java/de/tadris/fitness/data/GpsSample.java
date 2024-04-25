@@ -75,6 +75,21 @@ public class GpsSample extends BaseSample {
      */
     public float pressure;
 
+    /**
+     * Pressure in RPM.
+     */
+    public int cadence;
+
+    /**
+     * Pressure in Watts.
+     */
+    public int power;
+
+    /**
+     * Distance in meters.
+     */
+    public double distance;
+
     @JsonIgnore
     @Ignore
     public double tmpElevation;
@@ -99,6 +114,9 @@ public class GpsSample extends BaseSample {
         lat += sample.lat;
         lon += sample.lon;
         heartRate += sample.heartRate;
+        distance += sample.distance;
+        power += sample.power;
+        cadence += sample.cadence;
     }
 
     /**
@@ -113,6 +131,9 @@ public class GpsSample extends BaseSample {
         lat /= scalar;
         lon /= scalar;
         heartRate /= scalar;
+        power /= scalar;
+        cadence /= scalar;
+        distance /= scalar;
     }
 
 }

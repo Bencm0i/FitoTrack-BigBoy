@@ -129,6 +129,9 @@ public class GpxImporter implements IWorkoutImporter {
             TrackPointExtensions extensions = point.getExtensions();
             if (extensions != null) {
                 sample.speed = extensions.getSpeed();
+                sample.power = extensions.getPower();
+                sample.cadence = extensions.getCadence();
+                sample.distance = extensions.getDistance();
                 if (extensions.getGpxTpxExtension() != null) {
                     sample.heartRate = extensions.getGpxTpxExtension().getHr();
                 }

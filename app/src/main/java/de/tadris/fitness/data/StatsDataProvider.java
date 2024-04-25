@@ -110,6 +110,14 @@ public class StatsDataProvider {
                 return workout.avgHeartRate;
             case MAX_HEART_RATE:
                 return workout.maxHeartRate;
+            case AVG_CADENCE:
+                return workout.avgCadence;
+            case MAX_CADENCE:
+                return workout.maxCadence;
+            case AVG_POWER:
+                return workout.avgPower;
+            case MAX_POWER:
+                return workout.maxPower;
             case CALORIE:
                 return workout.calorie;
             default:

@@ -49,6 +49,10 @@ public enum WorkoutProperty {
     AVG_HEART_RATE(5, WorkoutPropertyType.BASE, R.string.workoutAvgHeartRate),
     MAX_HEART_RATE(6, WorkoutPropertyType.BASE, R.string.workoutMaxHeartRate),
     CALORIE(7, WorkoutPropertyType.BASE, R.string.workoutBurnedEnergy),
+    AVG_POWER(18, WorkoutPropertyType.BASE, R.string.workoutAvgPower),
+    MAX_POWER(19, WorkoutPropertyType.BASE, R.string.workoutMaxPower),
+    AVG_CADENCE(20, WorkoutPropertyType.BASE, R.string.workoutAvgCadence),
+    MAX_CADENCE(21, WorkoutPropertyType.BASE, R.string.workoutMaxCadence),
 
     // GPS Workout
     LENGTH(8, WorkoutPropertyType.GPS, R.string.workoutDistance),
@@ -151,6 +155,12 @@ public enum WorkoutProperty {
             case MAX_FREQUENCY:
             case AVG_FREQUENCY:
 
+            case AVG_POWER:
+            case MAX_POWER:
+
+            case AVG_CADENCE:
+            case MAX_CADENCE:
+
             case AVG_HEART_RATE:
             case MAX_HEART_RATE:
             default:
@@ -188,6 +198,12 @@ public enum WorkoutProperty {
 
             case MAX_FREQUENCY:
             case AVG_FREQUENCY:
+
+            case AVG_POWER:
+            case MAX_POWER:
+
+            case AVG_CADENCE:
+            case MAX_CADENCE:
 
             case AVG_HEART_RATE:
             case MAX_HEART_RATE:

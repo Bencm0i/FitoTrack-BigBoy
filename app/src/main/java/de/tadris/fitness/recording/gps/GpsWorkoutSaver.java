@@ -104,7 +104,8 @@ public class GpsWorkoutSaver {
         calculateDurations(); // set duration/pauses
         setLength();
         setTopSpeed();
-
+        setPower();
+        setCadence();
         setHeartRate();
 
         if (calculateElevation) {
@@ -131,12 +132,22 @@ public class GpsWorkoutSaver {
 
     protected void setLength() {
         double length = 0;
-        for (int i = 1; i < samples.size(); i++) {
-            GpsSample currentSample = samples.get(i);
-            GpsSample lastSample = samples.get(i - 1);
-            double sampleLength = lastSample.toLatLong().sphericalDistance(currentSample.toLatLong());
-            length += sampleLength;
+
+        if (!samples.isEmpty()) {
+            GpsSample lastSample = samples.get(samples.size() - 1);
+            // Take distance value form GpsSample if possible, if not - calculate it.
+            if (lastSample.distance > 0) {
+                length = lastSample.distance;
+            } else {
+                for (int i = 1; i < samples.size(); i++) {
+                    GpsSample currentSample = samples.get(i);
+                    GpsSample nextSample = samples.get(i - 1);
+                    double sampleLength = nextSample.toLatLong().sphericalDistance(currentSample.toLatLong());
+                    length += sampleLength;
+                }
+            }
         }
+
         workout.length = (int) length;
         workout.avgSpeed = ((double) workout.length) / ((double) workout.duration / 1000);
         workout.avgPace = ((double) workout.duration / 1000 / 60) / ((double) workout.length / 1000);
@@ -152,6 +163,33 @@ public class GpsWorkoutSaver {
         workout.topSpeed = topSpeed;
     }
 
+    protected void setPower() {
+        int powerSum = 0;
+        int maxPower = -1;
+
+        for (GpsSample sample : samples) {
+            powerSum += sample.power;
+            if (sample.power > maxPower) {
+                maxPower = sample.power;
+            }
+        }
+        workout.maxPower = maxPower;
+        workout.avgPower = powerSum / samples.size();
+    }
+
+    protected void setCadence() {
+        int cadenceSum = 0;
+        int maxCadence = -1;
+
+        for (GpsSample sample : samples) {
+            cadenceSum += sample.cadence;
+            if (sample.cadence > maxCadence) {
+                maxCadence = sample.cadence;
+            }
+        }
+        workout.maxCadence = maxCadence;
+        workout.avgCadence = cadenceSum / samples.size();
+    }
     protected void setHeartRate() {
         int heartRateSum = 0;
         int maxHeartRate = -1;

@@ -134,11 +134,14 @@ public abstract class AppDatabase extends RoomDatabase {
                                     "lat REAL NOT NULL DEFAULT NULL," +
                                     "lon REAL NOT NULL DEFAULT NULL," +
                                     "speed REAL NOT NULL DEFAULT NULL," +
+                                    "power REAL NOT NULL DEFAULT NULL," +
+                                    "cadence REAL NOT NULL DEFAULT NULL," +
+                                    "distance REAL NOT NULL DEFAULT NULL," +
                                     "workout_id INTEGER NOT NULL DEFAULT NULL," +
                                     "FOREIGN KEY (workout_id) REFERENCES workout(id) ON DELETE CASCADE);");
 
-                            database.execSQL("INSERT INTO workout_sample (id, relativeTime, elevation, absoluteTime, lat, lon, speed, workout_id) " +
-                                    "SELECT id, relativeTime, elevation, absoluteTime, lat, lon, speed, workout_id FROM workout_sample2");
+                            database.execSQL("INSERT INTO workout_sample (id, relativeTime, elevation, absoluteTime, lat, lon, speed, power, cadence, distance, workout_id) " +
+                                    "SELECT id, relativeTime, elevation, absoluteTime, lat, lon, speed, power, cadence, distance, workout_id FROM workout_sample2");
 
                             database.execSQL("DROP TABLE workout_sample2");
 

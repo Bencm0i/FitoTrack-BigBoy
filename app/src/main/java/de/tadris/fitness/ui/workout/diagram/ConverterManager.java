@@ -35,6 +35,12 @@ public class ConverterManager {
         availableConverters.add(new SpeedConverter(context));
         availableConverters.add(new HeightConverter(context));
         availableConverters.add(new InclinationConverter(context));
+        if(data.getWorkout().hasPowerData()) {
+            availableConverters.add(new PowerConverter(context));
+        }
+        if(data.getWorkout().hasCadenceData()) {
+            availableConverters.add(new CadenceConverter(context));
+        }
         if (data.getWorkout().hasHeartRateData()) {
             availableConverters.add(new HeartRateConverter(context));
         }

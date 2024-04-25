@@ -92,6 +92,34 @@ public abstract class BaseWorkout {
     public int maxHeartRate = -1;
 
     /**
+     * Average power in Watts.
+     * -1 if not available
+     */
+    @ColumnInfo(name = "avg_power")
+    public int avgPower = -1;
+
+    /**
+     * Maximum heart rate in bpm
+     * -1 if not available
+     */
+    @ColumnInfo(name = "max_power")
+    public int maxPower = -1;
+
+    /**
+     * Average power in Watts.
+     * -1 if not available
+     */
+    @ColumnInfo(name = "avg_cadence")
+    public int avgCadence = -1;
+
+    /**
+     * Maximum heart rate in bpm
+     * -1 if not available
+     */
+    @ColumnInfo(name = "max_cadence")
+    public int maxCadence = -1;
+
+    /**
      * Burned calories in kcal
      */
     public int calorie;
@@ -149,6 +177,16 @@ public abstract class BaseWorkout {
     @JsonIgnore
     public boolean hasHeartRateData() {
         return avgHeartRate > 0;
+    }
+
+    @JsonIgnore
+    public boolean hasPowerData() {
+        return avgPower > 0;
+    }
+
+    @JsonIgnore
+    public boolean hasCadenceData() {
+        return avgCadence > 0;
     }
 
 }

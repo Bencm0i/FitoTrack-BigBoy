@@ -35,10 +35,7 @@ import com.github.mikephil.charting.listener.OnChartGestureListener;
 import de.tadris.fitness.R;
 import de.tadris.fitness.data.GpsSample;
 import de.tadris.fitness.ui.dialog.SampleConverterPickerDialog;
-import de.tadris.fitness.ui.workout.diagram.HeartRateConverter;
-import de.tadris.fitness.ui.workout.diagram.HeightConverter;
-import de.tadris.fitness.ui.workout.diagram.SampleConverter;
-import de.tadris.fitness.ui.workout.diagram.SpeedConverter;
+import de.tadris.fitness.ui.workout.diagram.*;
 
 public class ShowWorkoutMapDiagramActivity extends ShowWorkoutColoredMapActivity {
 
@@ -47,6 +44,8 @@ public class ShowWorkoutMapDiagramActivity extends ShowWorkoutColoredMapActivity
     public static final String DIAGRAM_TYPE_HEIGHT = "height";
     public static final String DIAGRAM_TYPE_SPEED = "speed";
     public static final String DIAGRAM_TYPE_HEART_RATE = "heartrate";
+    public static final String DIAGRAM_TYPE_POWER = "power";
+    public static final String DIAGRAM_TYPE_CADENCE = "cadence";
 
     private CombinedChart chart;
     private TextView selection;
@@ -164,6 +163,10 @@ public class ShowWorkoutMapDiagramActivity extends ShowWorkoutColoredMapActivity
                 return new HeightConverter(this);
             case DIAGRAM_TYPE_HEART_RATE:
                 return new HeartRateConverter(this);
+            case DIAGRAM_TYPE_CADENCE:
+                return new CadenceConverter(this);
+            case DIAGRAM_TYPE_POWER:
+                return new PowerConverter(this);
         }
     }
 

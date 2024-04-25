@@ -52,10 +52,7 @@ import de.tadris.fitness.osm.OsmTraceUploader;
 import de.tadris.fitness.ui.ShareFileActivity;
 import de.tadris.fitness.ui.dialog.ProgressDialogController;
 import de.tadris.fitness.ui.record.RecordGpsWorkoutActivity;
-import de.tadris.fitness.ui.workout.diagram.HeartRateConverter;
-import de.tadris.fitness.ui.workout.diagram.HeightConverter;
-import de.tadris.fitness.ui.workout.diagram.SampleConverter;
-import de.tadris.fitness.ui.workout.diagram.SpeedConverter;
+import de.tadris.fitness.ui.workout.diagram.*;
 import de.tadris.fitness.util.DataManager;
 import de.tadris.fitness.util.DialogUtils;
 import de.tadris.fitness.util.autoexport.source.WorkoutGpxExportSource;
@@ -135,6 +132,20 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         addTitle(getString(R.string.workoutBurnedEnergy));
         addKeyValue(getString(R.string.workoutTotalEnergy), energyUnitUtils.getEnergy(workout.calorie),
                 getString(R.string.workoutEnergyConsumption), energyUnitUtils.getRelativeEnergy((double) workout.calorie / ((double) workout.duration / 1000 / 60)));
+
+        if (workout.hasPowerData()) {
+            addTitle(getString(R.string.workoutPower));
+            addKeyValue(getString(R.string.workoutAvgPower), workout.avgPower +" "+ getString(R.string.unitPower),
+                    getString(R.string.workoutMaxPower), workout.maxPower +" "+ getString(R.string.unitPower));
+            addDiagram(new PowerConverter(this), ShowWorkoutMapDiagramActivity.DIAGRAM_TYPE_POWER);
+        }
+
+        if (workout.hasCadenceData()) {
+            addTitle(getString(R.string.workoutCadence));
+            addKeyValue(getString(R.string.workoutAvgCadence), workout.avgCadence +" "+ getString(R.string.unitCadence),
+                    getString(R.string.workoutMaxCadence), workout.maxCadence +" "+ getString(R.string.unitCadence));
+            addDiagram(new CadenceConverter(this), ShowWorkoutMapDiagramActivity.DIAGRAM_TYPE_CADENCE);
+        }
 
         if (hasSamples()) {
             addTitle(getString(R.string.height));
