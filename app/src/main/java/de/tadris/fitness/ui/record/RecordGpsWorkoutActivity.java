@@ -27,6 +27,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.location.LocationManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -72,6 +73,7 @@ import de.tadris.fitness.recording.gps.SatelliteCountEvent;
 public class RecordGpsWorkoutActivity extends RecordWorkoutActivity {
 
     public static final int REQUEST_CODE_LOCATION_PERMISSION = 10;
+    public static final int REQUEST_CODE_BLUETOOTH_PERMISSION = 11;
 
     private MapView mapView;
     private TextView gpsStatusView;
@@ -281,29 +283,45 @@ public class RecordGpsWorkoutActivity extends RecordWorkoutActivity {
     }
 
     private void checkPermissions() {
-        if (!hasPermission()) {
-            showLocationPermissionConsent();
+        if (!hasPermission() || !hasBluetoothPermission()) {
+            showLocationBluetoothPermissionConsent();
         }
     }
 
-    private void showLocationPermissionConsent() {
+    private void showLocationBluetoothPermissionConsent() {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.recordingPermissionNotGrantedTitle)
                 .setMessage(R.string.recordingPermissionNotGrantedMessage)
-                .setPositiveButton(R.string.actionGrant, (dialog, which) -> requestLocationPermission())
+                .setPositiveButton(R.string.actionGrant, (dialog, which) -> requestLocationBluetoothPermission())
                 .setNegativeButton(R.string.cancel, (dialog, which) -> activityFinish())
                 .setOnCancelListener(dialog -> activityFinish())
                 .show();
     }
 
-    private void requestLocationPermission() {
-        ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_CODE_LOCATION_PERMISSION);
+    private void requestLocationBluetoothPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}, REQUEST_CODE_LOCATION_PERMISSION);
+        } else {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_CODE_LOCATION_PERMISSION);
+        }
     }
 
     private boolean hasPermission() {
         return ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                 || ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasBluetoothPermission() {
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+                && ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED))
+        {
+            // recording a gps activity requires BLUETOOTH_CONNECT
+            return false;
+        }
+        return true;
     }
 
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {

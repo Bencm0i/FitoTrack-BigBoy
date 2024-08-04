@@ -317,7 +317,7 @@
     <string name="unitFootPlural">Feet</string>
     <string name="unitFootSingular">Foot</string>
     <string name="recordingPermissionNotGrantedTitle">Permissions not granted</string>
-    <string name="recordingPermissionNotGrantedMessage">FitoTrack needs location permission to track your movement during your workout. FitoTrack also collects location data while the app is in the background or the screen is turned off to record your workouts. Location data always remains on your phone without your clear consent to share it.</string>
+    <string name="recordingPermissionNotGrantedMessage">FitoTrack needs location permission to track your movement during your workout. FitoTrack also needs the bluetooth permission for announcing messages during your workouts. FitoTrack also collects location data while the app is in the background or the screen is turned off to record your workouts. Location data always remains on your phone without your clear consent to share it.</string>
     <string name="recordingActivityPermissionMessage">FitoTrack needs the permission to track your physical activity to record indoor workouts.</string>
     <string name="actionGrant">Grant</string>
     <string name="speechConfigNoSpeech">No Announcement</string>
