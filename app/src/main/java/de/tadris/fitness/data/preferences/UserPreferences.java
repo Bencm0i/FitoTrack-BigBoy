@@ -159,6 +159,10 @@ public class UserPreferences {
         return preferences.getInt("weight", 80);
     }
 
+    public int getMaxHeartRate() {
+        return preferences.getInt("maxHeartRate", 180);
+    }
+
     public int getSpokenUpdateTimePeriod() {
         return preferences.getInt(VOICE_ANNOUNCEMENTS_INTERVAL_TIME, 0);
     }
@@ -522,7 +526,7 @@ public class UserPreferences {
     public UserMeasurements getMeasurements() {
         return new UserMeasurements(
                 getUserWeight(),
-                180,            // TODO
+                getMaxHeartRate(),
                 getStepLength()
         );
     }
