@@ -36,6 +36,8 @@ import android.widget.TextView;
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
+import com.github.mikephil.charting.data.BarEntry;
+import com.github.mikephil.charting.formatter.ValueFormatter;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -60,7 +62,9 @@ import de.tadris.fitness.util.DataManager;
 import de.tadris.fitness.util.DialogUtils;
 import de.tadris.fitness.util.autoexport.source.WorkoutGpxExportSource;
 import de.tadris.fitness.util.charts.ChartStyles;
+import de.tadris.fitness.util.charts.DataSetStyles;
 import de.tadris.fitness.util.charts.formatter.SpeedFormatter;
+import de.tadris.fitness.util.charts.formatter.TimeFormatter;
 import de.tadris.fitness.util.charts.marker.DisplayValueMarker;
 import de.tadris.fitness.util.io.general.IOHelper;
 import de.tadris.fitness.util.sections.SectionListModel;
@@ -130,6 +134,9 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
                     getString(R.string.workoutMaxHeartRate), workout.maxHeartRate +" "+ getString(R.string.unitHeartBeatsPerMinute));
 
             addDiagram(new HeartRateConverter(this), ShowWorkoutMapDiagramActivity.DIAGRAM_TYPE_HEART_RATE);
+
+            addTitle(getString(R.string.histogram));
+            addHearRateHistogram();
         }
 
         addTitle(getString(R.string.workoutBurnedEnergy));
@@ -186,6 +193,72 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         SpeedFormatter speedFormatter = new SpeedFormatter(distanceUnitUtils);
         ChartStyles.defaultHistogram(chart, this, speedFormatter, timeFormatter);
         ChartStyles.setXAxisLabel(chart, distanceUnitUtils.getSpeedUnit(), this);
+        ChartStyles.setYAxisLabel(chart, getString(R.string.timeMinuteShort), this);
+        chart.setMarker(new DisplayValueMarker(this, chart.getAxisLeft().getValueFormatter(), chart.getLegend().getEntries()[0].label, barData));
+
+        root.addView(chart, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, getMapHeight()/2));
+    }
+
+    private void addHearRateHistogram(){
+        final double maxHeartRate = Instance.getInstance(this).userPreferences.getMaxHeartRate();
+
+        // TODO: Should be configurable?
+        final float[] zoneStartPercentage = new float[]{
+                0.50f,  // Zone 1, Very light, 50–60%
+                0.60f,  // Zone 2, Light, 60–70%
+                0.70f,  // Zone 3, Moderate, 70–80%
+                0.80f,  // Zone 4, Hard, 80–90%
+                0.90f   // Zone 5, Maximum, 90–100%
+        };
+
+        // Gather the data for the histogram
+        float[] timeSpentInZone = new float[zoneStartPercentage.length];
+
+        for (int i = 1; i < samples.size(); ++i) {
+            GpsSample sample = samples.get(i);
+            GpsSample previous = samples.get(i-1);
+
+            long duration = sample.relativeTime - previous.relativeTime;
+            double heartRate = 0.5 * (sample.heartRate + previous.heartRate);
+            double percentageOfMax = heartRate / maxHeartRate;
+
+            int belowZone = 0;
+            for (; belowZone < zoneStartPercentage.length; ++belowZone) {
+                if (percentageOfMax < zoneStartPercentage[belowZone]) {
+                    break;
+                }
+            }
+
+            if (belowZone == 0) {
+                // The sample is below all training heart rate zones, ignore.
+                continue;
+            }
+
+            timeSpentInZone[belowZone-1] += duration;
+        }
+
+        // Create the histogram chart
+        List<BarEntry> barEntries = new ArrayList<>(timeSpentInZone.length);
+        for (int i = 0; i < timeSpentInZone.length; ++i) {
+            barEntries.add(new BarEntry((float) i, timeSpentInZone[i]));
+        }
+        BarDataSet dataSet = new BarDataSet(barEntries, "");
+        DataSetStyles.applyDefaultBarStyle(this, dataSet);
+        BarData barData = new BarData(dataSet);
+        BarChart chart = new BarChart(this);
+        chart.setData(barData);
+
+        // Create the diagram
+        TimeFormatter timeFormatter = new TimeFormatter(TimeUnit.MILLISECONDS);
+        // FIXME: The formatting is incorrect due to the additional histogram-related setup inside ChartStyles.defaultHistogram().
+        ValueFormatter zoneNameFormatter = new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                return "Z" + value;
+            }
+        };
+        ChartStyles.defaultHistogram(chart, this, zoneNameFormatter, timeFormatter);
+        ChartStyles.setXAxisLabel(chart, "zone", this);
         ChartStyles.setYAxisLabel(chart, getString(R.string.timeMinuteShort), this);
         chart.setMarker(new DisplayValueMarker(this, chart.getAxisLeft().getValueFormatter(), chart.getLegend().getEntries()[0].label, barData));
 
