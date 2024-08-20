@@ -24,16 +24,18 @@ import de.tadris.fitness.Instance
 
 /**
  * @property weight Weight in kg
+ * @property maxHeartRate Maximum heart rate in bpm
  * @property stepLength Step length in m
  */
 data class UserMeasurements(
     val weight: Int,
+    val maxHeartRate: Int,
     val stepLength: Float,
 ) {
 
     companion object {
 
-        val DEFAULT = UserMeasurements(80, 0.8f) // e.g. for testing
+        val DEFAULT = UserMeasurements(80, 180, 0.8f) // e.g. for testing
 
         @JvmStatic
         fun from(context: Context) = Instance.getInstance(context).userPreferences.measurements

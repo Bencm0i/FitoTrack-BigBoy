@@ -522,6 +522,7 @@ public class UserPreferences {
     public UserMeasurements getMeasurements() {
         return new UserMeasurements(
                 getUserWeight(),
+                180,            // TODO
                 getStepLength()
         );
     }
