@@ -67,6 +67,10 @@ public class InterfaceSettingsFragment extends FitoTrackSettingFragment {
             showWeightPicker();
             return true;
         });
+        findPreference("maxHeartRate").setOnPreferenceClickListener(preference -> {
+            showHeartRatePicker();
+            return true;
+        });
         findPreference(UserPreferences.STEP_LENGTH).setOnPreferenceClickListener(preference -> {
             showStepLengthPicker();
             return true;
@@ -109,6 +113,30 @@ public class InterfaceSettingsFragment extends FitoTrackSettingFragment {
             int unitValue = np.getValue();
             int kilograms = (int) Math.round(unitSystem.getKilogramFromUnit(unitValue));
             sharedPreferences.edit().putInt(preferenceVariable, kilograms).apply();
+        });
+
+        d.create().show();
+    }
+
+    private void showHeartRatePicker() {
+        final AlertDialog.Builder d = new AlertDialog.Builder(requireActivity());
+        d.setTitle("Your Maximum Heart Rate");
+        View v = getLayoutInflater().inflate(R.layout.dialog_picker, null);
+        NumberPicker np = v.findViewById(R.id.picker);
+        np.setMaxValue(200);
+        np.setMinValue(100);
+        np.setFormatter(value -> value + " " + getString(R.string.unitHeartBeatsPerMinute));
+        final String preferenceVariable = "maxHeartRate";
+        np.setValue(sharedPreferences.getInt(preferenceVariable, 180));
+        np.setWrapSelectorWheel(false);
+        NumberPickerUtils.fixNumberPicker(np);
+
+        d.setView(v);
+
+        d.setNegativeButton(R.string.cancel, null);
+        d.setPositiveButton(R.string.okay, (dialog, which) -> {
+            int bpm = np.getValue();
+            sharedPreferences.edit().putInt(preferenceVariable, bpm).apply();
         });
 
         d.create().show();
