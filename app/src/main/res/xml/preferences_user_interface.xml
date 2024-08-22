@@ -39,8 +39,8 @@
         android:key="maxHeartRate"
         android:selectAllOnFocus="true"
         android:singleLine="true"
-        android:title="Maximum Heart Rate"
-        android:summary="For heart rate zone histograms. If don't know, you may use the &quot;220 minus your age&quot; estimation." />
+        android:title="@string/pref_max_heart_rate"
+        android:summary="@string/pref_max_heart_rate_summary" />
 
     <Preference
         android:key="stepLength"

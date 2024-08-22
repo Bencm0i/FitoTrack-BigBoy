@@ -120,7 +120,7 @@ public class InterfaceSettingsFragment extends FitoTrackSettingFragment {
 
     private void showHeartRatePicker() {
         final AlertDialog.Builder d = new AlertDialog.Builder(requireActivity());
-        d.setTitle("Your Maximum Heart Rate");
+        d.setTitle(getString(R.string.pref_max_heart_rate));
         View v = getLayoutInflater().inflate(R.layout.dialog_picker, null);
         NumberPicker np = v.findViewById(R.id.picker);
         np.setMaxValue(200);
