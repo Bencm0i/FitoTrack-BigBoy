@@ -204,16 +204,16 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
 
     private void addHearRateZonesChart(double maxHeartRate){
         // TODO: Should be configurable?
-        final float[] zoneStartPercentage = new float[]{
-                0.50f,  // Zone 1, Very light, 50–60%
-                0.60f,  // Zone 2, Light, 60–70%
-                0.70f,  // Zone 3, Moderate, 70–80%
-                0.80f,  // Zone 4, Hard, 80–90%
-                0.90f   // Zone 5, Maximum, 90–100%
+        final double[] zoneStart = new double[]{
+                0.50 * maxHeartRate,  // Zone 1, Very light, 50–60%
+                0.60 * maxHeartRate,  // Zone 2, Light, 60–70%
+                0.70 * maxHeartRate,  // Zone 3, Moderate, 70–80%
+                0.80 * maxHeartRate,  // Zone 4, Hard, 80–90%
+                0.90 * maxHeartRate   // Zone 5, Maximum, 90–100%
         };
 
         // Gather the data for the histogram
-        float[] timeSpentInZone = new float[zoneStartPercentage.length];
+        float[] timeSpentInZone = new float[zoneStart.length];
 
         for (int i = 1; i < samples.size(); ++i) {
             GpsSample sample = samples.get(i);
@@ -221,11 +221,10 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
 
             long duration = sample.relativeTime - previous.relativeTime;
             double heartRate = 0.5 * (sample.heartRate + previous.heartRate);
-            double percentageOfMax = heartRate / maxHeartRate;
 
             int belowZone = 0;
-            for (; belowZone < zoneStartPercentage.length; ++belowZone) {
-                if (percentageOfMax < zoneStartPercentage[belowZone]) {
+            for (; belowZone < zoneStart.length; ++belowZone) {
+                if (heartRate < zoneStart[belowZone]) {
                     break;
                 }
             }
