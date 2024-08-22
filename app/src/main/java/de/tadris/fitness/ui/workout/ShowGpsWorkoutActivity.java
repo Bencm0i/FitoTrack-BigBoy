@@ -213,7 +213,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         };
         final String[] zoneLabels = new String[]{"Z1", "Z2", "Z3", "Z4", "Z5"};
 
-        // Gather the data for the histogram
+        // Gather the data for the chart
         float[] timeSpentInZone = new float[zoneStart.length];
 
         for (int i = 1; i < samples.size(); ++i) {
@@ -238,7 +238,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
             timeSpentInZone[belowZone-1] += duration;
         }
 
-        // Create the histogram chart
+        // Create the chart data set
         List<BarEntry> barEntries = new ArrayList<>(timeSpentInZone.length);
         for (int i = 0; i < timeSpentInZone.length; ++i) {
             barEntries.add(new BarEntry((float) i, timeSpentInZone[i]));
