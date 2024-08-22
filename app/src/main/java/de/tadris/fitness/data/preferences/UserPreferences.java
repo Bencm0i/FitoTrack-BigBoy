@@ -160,7 +160,7 @@ public class UserPreferences {
     }
 
     public int getMaxHeartRate() {
-        return preferences.getInt("maxHeartRate", 180);
+        return preferences.getInt("maxHeartRate", -1);
     }
 
     public int getSpokenUpdateTimePeriod() {
