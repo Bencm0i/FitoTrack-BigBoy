@@ -37,7 +37,7 @@ import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
 import com.github.mikephil.charting.data.BarEntry;
-import com.github.mikephil.charting.formatter.ValueFormatter;
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -211,6 +211,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
                 0.80 * maxHeartRate,  // Zone 4, Hard, 80–90%
                 0.90 * maxHeartRate   // Zone 5, Maximum, 90–100%
         };
+        final String[] zoneLabels = new String[]{"Z1", "Z2", "Z3", "Z4", "Z5"};
 
         // Gather the data for the histogram
         float[] timeSpentInZone = new float[zoneStart.length];
@@ -242,24 +243,38 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         for (int i = 0; i < timeSpentInZone.length; ++i) {
             barEntries.add(new BarEntry((float) i, timeSpentInZone[i]));
         }
+
         BarDataSet dataSet = new BarDataSet(barEntries, "");
         DataSetStyles.applyDefaultBarStyle(this, dataSet);
+
         BarData barData = new BarData(dataSet);
-        BarChart chart = new BarChart(this);
-        chart.setData(barData);
+        barData.setBarWidth(1);
+        barData.setDrawValues(false);
 
         // Create the diagram
-        TimeFormatter timeFormatter = new TimeFormatter(TimeUnit.MILLISECONDS);
-        // FIXME: The formatting is incorrect due to the additional histogram-related setup inside ChartStyles.defaultHistogram().
-        ValueFormatter zoneNameFormatter = new ValueFormatter() {
-            @Override
-            public String getFormattedValue(float value) {
-                return "Z" + value;
-            }
-        };
-        ChartStyles.defaultHistogram(chart, this, zoneNameFormatter, timeFormatter);
+        BarChart chart = new BarChart(this);
+
+        ChartStyles.defaultChart(chart);
+        chart.setData(barData);
+        chart.setScaleEnabled(false);
+        chart.setNestedScrollingEnabled(false);
+
+        chart.getXAxis().setDrawGridLines(false);
+        chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(zoneLabels));
+        chart.getXAxis().setGranularity(1);
+        chart.getXAxis().setLabelCount(zoneLabels.length);
+        chart.getXAxis().setAxisMinimum(-0.75f);
+        chart.getXAxis().setAxisMaximum(zoneLabels.length - 1 + 0.75f);
+        chart.getXAxis().setTextColor(this.getThemeTextColor());
         ChartStyles.setXAxisLabel(chart, "zone", this);
+
+        float shiftY = chart.getData().getYMax() / 6;
+        chart.getAxisLeft().setAxisMinimum(0 - shiftY + 0.1f * shiftY);
+        chart.getAxisLeft().setGranularity(shiftY);
+        chart.getAxisLeft().setValueFormatter(new TimeFormatter(TimeUnit.MILLISECONDS));
+        chart.getAxisLeft().setTextColor(this.getThemeTextColor());
         ChartStyles.setYAxisLabel(chart, getString(R.string.timeMinuteShort), this);
+
         chart.setMarker(new DisplayValueMarker(this, chart.getAxisLeft().getValueFormatter(), chart.getLegend().getEntries()[0].label, barData));
 
         root.addView(chart, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, getMapHeight()/2));
