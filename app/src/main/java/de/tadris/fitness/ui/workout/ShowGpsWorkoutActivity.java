@@ -137,7 +137,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
 
             final int maxHeartRate = Instance.getInstance(this).userPreferences.getMaxHeartRate();
             if (maxHeartRate > 0) {
-                addTitle("Zones");
+                addTitle(getString(R.string.workoutHeartRateZones));
                 addHearRateZonesChart(maxHeartRate);
             }
         }
