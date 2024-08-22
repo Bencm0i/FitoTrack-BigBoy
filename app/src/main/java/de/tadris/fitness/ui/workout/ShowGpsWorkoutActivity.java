@@ -266,7 +266,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         chart.getXAxis().setAxisMinimum(-0.75f);
         chart.getXAxis().setAxisMaximum(zoneLabels.length - 1 + 0.75f);
         chart.getXAxis().setTextColor(this.getThemeTextColor());
-        ChartStyles.setXAxisLabel(chart, "zone", this);
+        ChartStyles.setXAxisLabel(chart, getString(R.string.unitHeartRateZone), this);
 
         float shiftY = chart.getData().getYMax() / 6;
         chart.getAxisLeft().setAxisMinimum(0 - shiftY + 0.1f * shiftY);
