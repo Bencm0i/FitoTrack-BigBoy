@@ -36,17 +36,21 @@
         android:title="@string/pref_weight" />
 
     <Preference
-        android:key="maxHeartRate"
-        android:selectAllOnFocus="true"
-        android:singleLine="true"
-        android:title="@string/pref_max_heart_rate"
-        android:summary="@string/pref_max_heart_rate_summary" />
-
-    <Preference
         android:key="stepLength"
         android:selectAllOnFocus="true"
         android:singleLine="true"
         android:title="@string/pref_step_length" />
+
+    <PreferenceCategory android:title="@string/preferencesCategoryHeartRate">
+        <Preference
+            android:key="maxHeartRate"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:title="@string/pref_max_heart_rate"
+            android:summary="@string/pref_max_heart_rate_summary" />
+
+        <!-- TODO: Preferences for zones thresholds -->
+    </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/preferencesCategoryMap">
 

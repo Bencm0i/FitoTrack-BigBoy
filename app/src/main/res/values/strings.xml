@@ -236,6 +236,7 @@
     <string name="preferencesBackupSummary">Backup/Restore your workout data</string>
     <string name="preferencesCategoryAppearance">Appearance</string>
     <string name="preferencesCategoryMap">Map</string>
+    <string name="preferencesCategoryHeartRate">Heart Rate</string>
     <string name="preferenceDateFormat">Date Format</string>
     <string name="preferenceTimeFormat">Time Format</string>
     <string name="preferenceCurrentSpeedTime">Averaged speed time-span</string>
