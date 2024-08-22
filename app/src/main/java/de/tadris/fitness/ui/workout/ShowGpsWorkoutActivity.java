@@ -135,8 +135,11 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
 
             addDiagram(new HeartRateConverter(this), ShowWorkoutMapDiagramActivity.DIAGRAM_TYPE_HEART_RATE);
 
-            addTitle("Zones");
-            addHearRateZonesChart();
+            final int maxHeartRate = Instance.getInstance(this).userPreferences.getMaxHeartRate();
+            if (maxHeartRate > 0) {
+                addTitle("Zones");
+                addHearRateZonesChart(maxHeartRate);
+            }
         }
 
         addTitle(getString(R.string.workoutBurnedEnergy));
@@ -199,9 +202,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         root.addView(chart, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, getMapHeight()/2));
     }
 
-    private void addHearRateZonesChart(){
-        final double maxHeartRate = Instance.getInstance(this).userPreferences.getMaxHeartRate();
-
+    private void addHearRateZonesChart(double maxHeartRate){
         // TODO: Should be configurable?
         final float[] zoneStartPercentage = new float[]{
                 0.50f,  // Zone 1, Very light, 50–60%
