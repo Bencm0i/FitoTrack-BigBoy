@@ -203,6 +203,8 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
     }
 
     private void addHearRateZonesChart(double maxHeartRate){
+        BarChart chart = new BarChart(this);
+
         // TODO: Should be configurable?
         final double[] zoneThresholds = new double[]{
                 0.50 * maxHeartRate,  // Zone 1, Very light, 50–60%
@@ -245,36 +247,14 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         }
 
         BarDataSet dataSet = new BarDataSet(barEntries, "");
-        DataSetStyles.applyDefaultBarStyle(this, dataSet);
-
         BarData barData = new BarData(dataSet);
-        barData.setBarWidth(1);
-        barData.setDrawValues(false);
+        DataSetStyles.applyDefaultBarStyle(this, dataSet);
+        chart.setData(barData);
 
         // Create the diagram
-        BarChart chart = new BarChart(this);
-
-        ChartStyles.defaultChart(chart);
-        chart.setData(barData);
-        chart.setScaleEnabled(false);
-        chart.setNestedScrollingEnabled(false);
-
-        chart.getXAxis().setDrawGridLines(false);
-        chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(zoneLabels));
-        chart.getXAxis().setGranularity(1);
-        chart.getXAxis().setLabelCount(zoneLabels.length);
-        chart.getXAxis().setAxisMinimum(-0.75f);
-        chart.getXAxis().setAxisMaximum(zoneLabels.length - 1 + 0.75f);
-        chart.getXAxis().setTextColor(this.getThemeTextColor());
+        ChartStyles.defaultDistributionBarChart(chart, this, new IndexAxisValueFormatter(zoneLabels), new TimeFormatter(TimeUnit.MILLISECONDS));
         ChartStyles.setXAxisLabel(chart, getString(R.string.unitHeartRateZone), this);
-
-        float shiftY = chart.getData().getYMax() / 6;
-        chart.getAxisLeft().setAxisMinimum(0 - shiftY + 0.1f * shiftY);
-        chart.getAxisLeft().setGranularity(shiftY);
-        chart.getAxisLeft().setValueFormatter(new TimeFormatter(TimeUnit.MILLISECONDS));
-        chart.getAxisLeft().setTextColor(this.getThemeTextColor());
         ChartStyles.setYAxisLabel(chart, getString(R.string.timeMinuteShort), this);
-
         chart.setMarker(new DisplayValueMarker(this, chart.getAxisLeft().getValueFormatter(), chart.getLegend().getEntries()[0].label, barData));
 
         root.addView(chart, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, getMapHeight()/2));

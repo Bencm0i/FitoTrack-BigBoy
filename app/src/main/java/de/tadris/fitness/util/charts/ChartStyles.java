@@ -158,6 +158,30 @@ public class ChartStyles {
         chart.setMarker(new DisplayValueMarker(context, chart.getAxisLeft().getValueFormatter(), " " + unit, chart.getBarData()));
     }
 
+    // TODO: A better name for the method?
+    public static void defaultDistributionBarChart(BarChart chart, FitoTrackActivity context, ValueFormatter xValueFormatter, ValueFormatter yValueFormatter) {
+        ChartStyles.defaultChart(chart);
+        chart.setScaleEnabled(false);
+        chart.setNestedScrollingEnabled(false);
+        chart.getBarData().setBarWidth(1);
+        chart.getBarData().setDrawValues(false);
+
+        int nEntries = chart.getBarData().getEntryCount();
+        chart.getXAxis().setDrawGridLines(false);
+        chart.getXAxis().setValueFormatter(xValueFormatter);
+        chart.getXAxis().setGranularity(1);
+        chart.getXAxis().setLabelCount(nEntries);
+        chart.getXAxis().setAxisMinimum(-0.75f);
+        chart.getXAxis().setAxisMaximum(nEntries - 1 + 0.75f);
+        chart.getXAxis().setTextColor(context.getThemeTextColor());
+
+        float shiftY = chart.getData().getYMax() / 6;
+        chart.getAxisLeft().setAxisMinimum(0 - shiftY + 0.1f * shiftY);
+        chart.getAxisLeft().setGranularity(shiftY);
+        chart.getAxisLeft().setValueFormatter(yValueFormatter);
+        chart.getAxisLeft().setTextColor(context.getThemeTextColor());
+    }
+
     // Be careful to use this function outside StatsHistoryFragment
     public static void updateStatsHistoryCombinedChartToSpan(CombinedChart chart, CombinedData combinedData, AggregationSpan aggregationSpan, FitoTrackActivity ctx) {
         ChartStyles.setTextAppearance(combinedData, ctx);
