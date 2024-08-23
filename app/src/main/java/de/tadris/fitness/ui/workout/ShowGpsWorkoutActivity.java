@@ -135,11 +135,8 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
 
             addDiagram(new HeartRateConverter(this), ShowWorkoutMapDiagramActivity.DIAGRAM_TYPE_HEART_RATE);
 
-            final int maxHeartRate = Instance.getInstance(this).userPreferences.getMaxHeartRate();
-            if (maxHeartRate > 0) {
-                addTitle(getString(R.string.workoutHeartRateZones));
-                addHearRateZonesChart(maxHeartRate);
-            }
+            addTitle(getString(R.string.workoutHeartRateZones));
+            addHearRateZonesChart(Instance.getInstance(this).userPreferences.getMaxHeartRate());
         }
 
         addTitle(getString(R.string.workoutBurnedEnergy));
