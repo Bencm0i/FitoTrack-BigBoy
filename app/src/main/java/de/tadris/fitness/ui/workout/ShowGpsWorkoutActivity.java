@@ -232,12 +232,9 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
                 }
             }
 
-            if (belowZone == 0) {
-                // The sample is below all training heart rate zones, ignore.
-                continue;
+            if (belowZone > 0) {
+                timeSpentInZone[belowZone-1] += duration;
             }
-
-            timeSpentInZone[belowZone-1] += duration;
         }
 
         // Create the chart data set
