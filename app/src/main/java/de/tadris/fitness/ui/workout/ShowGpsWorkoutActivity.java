@@ -42,6 +42,7 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -215,9 +216,15 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         // Gather the data for the chart
         long[] timeSpentInZone = new long[zoneThresholds.length];
 
-        for (int i = 1; i < samples.size(); ++i) {
-            GpsSample sample = samples.get(i);
-            GpsSample previous = samples.get(i-1);
+        Iterator<GpsSample> sampleIterator = samples.iterator();
+        GpsSample previous = null;
+
+        if (sampleIterator.hasNext()) {
+            previous = sampleIterator.next();
+        }
+
+        while (sampleIterator.hasNext()) {
+            GpsSample sample = sampleIterator.next();
 
             long duration = sample.relativeTime - previous.relativeTime;
             double heartRate = 0.5 * (sample.heartRate + previous.heartRate);
@@ -232,6 +239,8 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
             if (belowZone > 0) {
                 timeSpentInZone[belowZone-1] += duration;
             }
+
+            previous = sample;
         }
 
         // Create the chart data set
