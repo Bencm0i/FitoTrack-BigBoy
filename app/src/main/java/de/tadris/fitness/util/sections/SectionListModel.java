@@ -89,6 +89,10 @@ public class SectionListModel {
         int worst = 0;
 
         for (int i = 1; i < samples.size(); ++i) {
+            // TODO: Samples are declared as List<>. It's actually
+            // ArrayList<> now, but it may be a LinkedList<> and
+            // SectionListModel wouldn't see a difference. Using get()
+            // in a loop may be slow in this case. Use Iterator<>.
             GpsSample sample = samples.get(i);
             GpsSample previous = samples.get(i - 1);
 
