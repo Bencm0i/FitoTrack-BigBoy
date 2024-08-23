@@ -160,7 +160,7 @@ public class ChartStyles {
 
     // TODO: A better name for the method?
     public static void defaultDistributionBarChart(BarChart chart, FitoTrackActivity context, ValueFormatter xValueFormatter, ValueFormatter yValueFormatter) {
-        ChartStyles.defaultChart(chart);
+        defaultChart(chart);
         chart.setScaleEnabled(false);
         chart.setNestedScrollingEnabled(false);
         chart.getBarData().setBarWidth(1);
