@@ -216,7 +216,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         final String[] zoneLabels = new String[]{"Z1", "Z2", "Z3", "Z4", "Z5"};
 
         // Gather the data for the chart
-        float[] timeSpentInZone = new float[zoneThresholds.length];
+        long[] timeSpentInZone = new long[zoneThresholds.length];
 
         for (int i = 1; i < samples.size(); ++i) {
             GpsSample sample = samples.get(i);
@@ -240,7 +240,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         // Create the chart data set
         List<BarEntry> barEntries = new ArrayList<>(timeSpentInZone.length);
         for (int i = 0; i < timeSpentInZone.length; ++i) {
-            barEntries.add(new BarEntry((float) i, timeSpentInZone[i]));
+            barEntries.add(new BarEntry(i, timeSpentInZone[i]));
         }
 
         BarDataSet dataSet = new BarDataSet(barEntries, "");
