@@ -23,11 +23,14 @@ import android.content.Context;
 
 import androidx.room.ColumnInfo;
 import androidx.room.PrimaryKey;
+import androidx.room.TypeConverters;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 
@@ -66,6 +69,11 @@ public abstract class BaseWorkout {
      * User-defined comment
      */
     public String comment;
+
+    /**
+     *
+     */
+    public ArrayList<String> tagId;
 
     /**
      * Type of workout
@@ -150,5 +158,4 @@ public abstract class BaseWorkout {
     public boolean hasHeartRateData() {
         return avgHeartRate > 0;
     }
-
 }

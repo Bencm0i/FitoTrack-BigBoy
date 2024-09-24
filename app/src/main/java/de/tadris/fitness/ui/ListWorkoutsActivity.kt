@@ -83,7 +83,7 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
         listView.setHasFixedSize(true)
         layoutManager = LinearLayoutManager(this)
         listView.layoutManager = layoutManager
-        adapter = WorkoutAdapter(workouts, this)
+        adapter = WorkoutAdapter(workouts, this, this)
         listView.adapter = adapter
         shortStatsView = findViewById(R.id.short_stats_view)
 

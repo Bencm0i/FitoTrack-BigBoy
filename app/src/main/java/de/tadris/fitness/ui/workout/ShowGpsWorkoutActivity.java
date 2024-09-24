@@ -24,14 +24,18 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
 
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.data.BarData;
@@ -41,16 +45,20 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
 import de.tadris.fitness.data.GpsSample;
 import de.tadris.fitness.data.StatsProvider;
+import de.tadris.fitness.data.Tag;
+import de.tadris.fitness.data.TagManager;
 import de.tadris.fitness.osm.OAuthAuthentication;
 import de.tadris.fitness.osm.OsmTraceUploader;
 import de.tadris.fitness.ui.ShareFileActivity;
 import de.tadris.fitness.ui.dialog.ProgressDialogController;
+import de.tadris.fitness.ui.dialog.SelectTagDialog;
 import de.tadris.fitness.ui.record.RecordGpsWorkoutActivity;
 import de.tadris.fitness.ui.workout.diagram.HeartRateConverter;
 import de.tadris.fitness.ui.workout.diagram.HeightConverter;
@@ -72,6 +80,8 @@ import oauth.signpost.OAuthConsumer;
 public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements DialogUtils.WorkoutDeleter {
 
     TextView commentView;
+    TagView tagView;
+    TagManager tagManager = new TagManager(this);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,6 +93,38 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         initRoot();
 
         initAfterContent();
+
+        TagBarView tagBar = addTagBar();
+        tagBar.setListener(new TagBarView.TagBarListener() {
+            @Override
+            public void onAddedTag(Tag tag) {
+                ArrayList<String> tags = workout.tagId;
+                if (!tags.contains(tag.getId())) {
+                    tags.add(tag.getId());
+                    changeTags(tags);
+                }
+            }
+
+            @Override
+            public void onRemovedTag(Tag tag) {
+                ArrayList<String> tags = workout.tagId;
+                if (tag != null) {
+                    tags.remove(tag.getId());
+                } else {
+                    Log.w("ShowGpsWorkoutActivity", "removedTag: The Tag to be removed does not exist.");
+                }
+                changeTags(tags);
+            }
+        });
+
+        for (String tagId : workout.tagId) {
+            Tag tag = tagManager.getTagFromId(tagId);
+            if (tag != null) {
+                tagBar.addTag(tag);
+            } else {
+                Log.w("ShowGpsWorkoutActivity", "onCreate: One of the associated tags does not exist.");
+            }
+        }
 
         commentView = addText("", true);
         commentView.setOnClickListener(v -> openEditCommentDialog());
@@ -233,6 +275,11 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
         workout.comment = comment;
         Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
         updateCommentText();
+    }
+
+    private void changeTags(List<String> tags) {
+        workout.tagId = new ArrayList(tags);
+        Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
     }
 
     private void updateCommentText() {

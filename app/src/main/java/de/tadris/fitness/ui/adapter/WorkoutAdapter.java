@@ -36,10 +36,10 @@ import de.tadris.fitness.R;
 import de.tadris.fitness.data.BaseWorkout;
 import de.tadris.fitness.data.GpsWorkout;
 import de.tadris.fitness.data.IndoorWorkout;
+import de.tadris.fitness.data.TagManager;
 import de.tadris.fitness.util.Icon;
 
 public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutViewHolder>{
-
 
     public static class WorkoutViewHolder extends RecyclerView.ViewHolder{
 
@@ -50,23 +50,27 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         final TextView typeText;
         final TextView commentText;
         final ImageView iconView;
+        final View tagColor;
 
         WorkoutViewHolder(@NonNull View itemView) {
             super(itemView);
-            this.root= itemView;
-            lengthText= itemView.findViewById(R.id.workoutLength);
-            timeText=   itemView.findViewById(R.id.workoutTime);
-            dateText=   itemView.findViewById(R.id.workoutDate);
-            typeText=   itemView.findViewById(R.id.workoutType);
-            commentText=itemView.findViewById(R.id.workoutComment);
-            iconView = itemView.findViewById(R.id.workoutImage);
+            root =   itemView;
+            lengthText =  itemView.findViewById(R.id.workoutLength);
+            timeText =    itemView.findViewById(R.id.workoutTime);
+            dateText =    itemView.findViewById(R.id.workoutDate);
+            typeText =    itemView.findViewById(R.id.workoutType);
+            commentText = itemView.findViewById(R.id.workoutComment);
+            iconView =    itemView.findViewById(R.id.workoutImage);
+            tagColor =    itemView.findViewById(R.id.workoutTagColor);
         }
     }
 
     private BaseWorkout[] workouts;
     private final WorkoutAdapterListener listener;
+    private final TagManager tagManager;
 
-    public WorkoutAdapter(BaseWorkout[] workouts, WorkoutAdapterListener listener) {
+    public WorkoutAdapter(BaseWorkout[] workouts, WorkoutAdapterListener listener, Context ctx) {
+        tagManager = new TagManager(ctx);
         setWorkouts(workouts);
         this.listener = listener;
     }
@@ -106,6 +110,8 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         }
         holder.timeText.setText(Instance.getInstance(context).distanceUnitUtils.getHourMinuteTime(workout.duration));
         holder.iconView.setImageResource(Icon.getIcon(workout.getWorkoutType(context).icon));
+        Integer colorResult = workout.tagId.isEmpty() ? Integer.valueOf(0) : tagManager.getColorFromTagId(workout.tagId.get(0));
+        holder.tagColor.setBackgroundColor(colorResult == null ? 0 : colorResult);
         holder.root.setOnClickListener(v -> listener.onItemClick(position, workout));
         holder.root.setOnLongClickListener(v -> {
             listener.onItemLongClick(position, workout);

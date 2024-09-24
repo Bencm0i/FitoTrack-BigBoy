@@ -553,4 +553,10 @@
     </plurals>
     <string name="askForComment">Ask for comment</string>
     <string name="askForCommentSummary">Ask to enter a comment when stopping the record</string>
+    <string name="workoutTags">Tags</string>
+    <string name="edit_tag">Edit Tag</string>
+    <string name="tag">Tag</string>
+    <string name="deleteTag">Delete Tag</string>
+    <string name="deleteTagConfirmation">Do you really want to delete this tag?</string>
+    <string name="allTags">All tags</string>
 </resources>

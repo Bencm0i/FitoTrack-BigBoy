@@ -19,7 +19,10 @@
 
 package de.tadris.fitness.ui.workout;
 
-import android.graphics.Typeface;
+import static java.lang.Math.max;
+
+import android.content.Context;
+import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,10 +30,14 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.Nullable;
 
 import de.tadris.fitness.R;
+import de.tadris.fitness.data.Tag;
 import de.tadris.fitness.ui.FitoTrackActivity;
+import de.tadris.fitness.ui.dialog.SelectTagDialog;
+import ir.kotlin.kavehcolorpicker.KavehHueSlider;
 
 public abstract class InformationActivity extends FitoTrackActivity {
 
@@ -70,6 +77,12 @@ public abstract class InformationActivity extends FitoTrackActivity {
         textView.setPadding(0, 20, 0, 0);
 
         return textView;
+    }
+
+    protected TagBarView addTagBar() {
+        TagBarView bar = new TagBarView(this, null);
+        root.addView(bar);
+        return bar;
     }
 
     protected void addKeyValue(String key1, String value1) {
@@ -122,6 +135,17 @@ public abstract class InformationActivity extends FitoTrackActivity {
         return new KeyValueLine(v, keyView, valueView, view);
     }
 
+    protected KavehHueSlider addColorSlider(String key) {
+        KavehHueSlider slider = createColorSlider();
+        KeyValueLine keyValueLine = addKeyValueLine(key, slider);
+        return slider;
+    }
+
+    protected KavehHueSlider createColorSlider() {
+        KavehHueSlider slider = new KavehHueSlider(this);
+        return slider;
+    }
+
     protected EditText addEditTextLine(String key) {
         return addEditTextLine(key, "");
     }
@@ -156,6 +180,4 @@ public abstract class InformationActivity extends FitoTrackActivity {
     }
 
     protected abstract void initRoot();
-
-
 }

@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-@Database(version = 16, entities = {
+@Database(version = 17, entities = {
         GpsWorkout.class,
         GpsSample.class,
         IndoorWorkout.class,
@@ -41,6 +41,7 @@ import java.util.List;
         Interval.class,
         IntervalSet.class,
         WorkoutType.class,
+        Tag.class,
         ExportTargetConfiguration.class,
 }, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
@@ -52,6 +53,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract IndoorWorkoutDao indoorWorkoutDao();
 
     public abstract WorkoutTypeDao workoutTypeDao();
+
+    public abstract TagDao workoutTagDao();
 
     public abstract IntervalDao intervalDao();
 
@@ -480,6 +483,26 @@ public abstract class AppDatabase extends RoomDatabase {
                                     "    type text,\n" +
                                     "    data text\n" +
                                     ");");
+
+                            database.setTransactionSuccessful();
+                        } finally {
+                            database.endTransaction();
+                        }
+                    }
+                }, new Migration(16, 17) {
+                    @Override
+                    public void migrate(@NonNull SupportSQLiteDatabase database) {
+                        try {
+                            database.beginTransaction();
+
+                            database.execSQL("CREATE TABLE workout_tag (\n" +
+                                    "    id text NOT NULL primary key,\n" +
+                                    "    tag text NOT NULL,\n" +
+                                    "    color integer \n" +
+                                    ");");
+
+                            database.execSQL("ALTER table workout add COLUMN tagId TEXT default '';");
+                            database.execSQL("ALTER table indoor_workout add COLUMN tag TEXT default '';");
 
                             database.setTransactionSuccessful();
                         } finally {

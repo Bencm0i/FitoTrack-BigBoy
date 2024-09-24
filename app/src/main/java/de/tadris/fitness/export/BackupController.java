@@ -69,6 +69,8 @@ public class BackupController {
         saveIntervalsToContainer();
         listener.onStatusChanged(55, context.getString(R.string.customWorkoutTypesTitle));
         saveWorkoutTypes();
+        listener.onStatusChanged(58, context.getString(R.string.workoutTags));
+        saveWorkoutTags();
         listener.onStatusChanged(60, context.getString(R.string.converting));
         writeContainerToOutputFile();
         listener.onStatusChanged(100, context.getString(R.string.finished));
@@ -113,6 +115,10 @@ public class BackupController {
 
     private void saveWorkoutTypes() {
         dataContainer.getWorkoutTypes().addAll(Arrays.asList(database.workoutTypeDao().findAll()));
+    }
+
+    private void saveWorkoutTags() {
+        dataContainer.getTags().addAll(Arrays.asList(database.workoutTagDao().findAll()));
     }
 
     private void writeContainerToOutputFile() throws IOException {

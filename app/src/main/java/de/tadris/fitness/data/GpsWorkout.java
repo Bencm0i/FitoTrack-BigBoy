@@ -21,12 +21,14 @@ package de.tadris.fitness.data;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.TypeConverters;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity(tableName = "workout")
 @JsonIgnoreProperties(ignoreUnknown = true)
+@TypeConverters(DatabaseConverters.class)
 public class GpsWorkout extends BaseWorkout {
 
     /**

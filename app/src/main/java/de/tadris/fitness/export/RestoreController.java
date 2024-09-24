@@ -27,6 +27,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import java.util.zip.ZipInputStream;
 
 import de.tadris.fitness.Instance;
@@ -38,6 +39,8 @@ import de.tadris.fitness.data.IndoorSample;
 import de.tadris.fitness.data.IndoorWorkout;
 import de.tadris.fitness.data.Interval;
 import de.tadris.fitness.data.IntervalSet;
+import de.tadris.fitness.data.Tag;
+import de.tadris.fitness.data.TagManager;
 import de.tadris.fitness.data.WorkoutType;
 import de.tadris.fitness.data.migration.Migration;
 import de.tadris.fitness.data.migration.Migration12IntervalSets;
@@ -110,6 +113,8 @@ public class RestoreController {
             restoreIntervalSets();
             listener.onStatusChanged(85, context.getString(R.string.customWorkoutTypesTitle));
             restoreWorkoutTypes();
+            listener.onStatusChanged(88, context.getString(R.string.workoutTags));
+            restoreWorkoutTags();
             listener.onStatusChanged(90, context.getString(R.string.runningMigrations));
             runMigrations();
         });
@@ -197,6 +202,19 @@ public class RestoreController {
                 // Only import unknown workout types
                 if (database.workoutTypeDao().findById(type.id) == null) {
                     database.workoutTypeDao().insert(type);
+                }
+            }
+        }
+    }
+
+    private void restoreWorkoutTags() {
+        List<Tag> tags = dataContainer.getTags();
+        if (!tags.isEmpty()) {
+            TagManager tagManager = new TagManager(context);
+            for (Tag tag : tags) {
+                // Only import in cas the tag is not already in the database
+                if (!tagManager.idExists(tag.getId()) && !tagManager.nameExists(tag.getName())) {
+                    database.workoutTagDao().insert(tag);
                 }
             }
         }

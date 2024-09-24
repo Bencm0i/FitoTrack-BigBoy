@@ -10,4 +10,12 @@
         <attr name="currentText" format="string" />
         <attr name="swapText" format="string" />
     </declare-styleable>
+    <declare-styleable name="Tag">
+        <attr name="textSize" format="dimension" />
+        <attr name="text" format="string" />
+        <attr name="color" format="color" />
+    </declare-styleable>
+    <declare-styleable name="TagBar">
+        <attr name="tagBarTextSize" format="dimension" />
+    </declare-styleable>
 </resources>

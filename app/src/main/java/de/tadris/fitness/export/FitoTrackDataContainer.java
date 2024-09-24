@@ -29,6 +29,7 @@ import de.tadris.fitness.data.GpsSample;
 import de.tadris.fitness.data.GpsWorkout;
 import de.tadris.fitness.data.IndoorSample;
 import de.tadris.fitness.data.IndoorWorkout;
+import de.tadris.fitness.data.Tag;
 import de.tadris.fitness.data.WorkoutType;
 
 @JacksonXmlRootElement(localName = "fito-track")
@@ -42,6 +43,7 @@ class FitoTrackDataContainer {
     private List<IndoorSample> indoorSamples = new ArrayList<>();
     private List<IntervalSetContainer> intervalSets = new ArrayList<>();
     private List<WorkoutType> workoutTypes = new ArrayList<>();
+    private List<Tag> tags = new ArrayList<>();
 
     public FitoTrackDataContainer() {
     }
@@ -84,6 +86,14 @@ class FitoTrackDataContainer {
 
     public void setWorkoutTypes(List<WorkoutType> workoutTypes) {
         this.workoutTypes = workoutTypes;
+    }
+
+    public List<Tag> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<Tag> tags) {
+        this.tags = tags;
     }
 
     public List<IndoorWorkout> getIndoorWorkouts() {
