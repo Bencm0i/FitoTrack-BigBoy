@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.ColorInt
 import de.tadris.fitness.Instance
+import java.util.ArrayList
 import java.util.UUID
 
 class TagManager(private val ctx: Context) {
@@ -35,8 +36,30 @@ class TagManager(private val ctx: Context) {
     }
 
     fun deleteTag(tag: Tag) {
+        // Remove id from all workouts
+        val gpsDao = Instance.getInstance(ctx).db.gpsWorkoutDao()
+        for (workout in gpsDao.workouts) {
+            if (workout.tagId.contains(tag.id)) {
+                workout.tagId = workout.tagId.filter { it != tag.id} as ArrayList
+                gpsDao.updateWorkout(workout)
+            }
+        }
+
+        val indoorDao = Instance.getInstance(ctx).db.indoorWorkoutDao()
+        for (workout in indoorDao.workouts) {
+            if (workout.tagId.contains(tag.id)) {
+                workout.tagId = workout.tagId.filter { it != tag.id} as ArrayList
+                indoorDao.updateWorkout(workout)
+            }
+        }
+
         database.delete(tag)
     }
+
+    fun removeTagIdFromWorkouts(tagId: String) {
+
+    }
+
 
     fun createTag(name: String, @ColorInt color: Int) {
         if (!nameExists(name)) {

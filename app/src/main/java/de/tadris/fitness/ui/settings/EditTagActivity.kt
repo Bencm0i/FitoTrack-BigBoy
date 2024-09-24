@@ -5,14 +5,11 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.EditText
-import androidx.core.graphics.ColorUtils
 import androidx.core.widget.doOnTextChanged
 import de.tadris.fitness.R
 import de.tadris.fitness.data.Tag
 import de.tadris.fitness.data.TagManager
 import de.tadris.fitness.ui.workout.InformationActivity
-import ir.kotlin.kavehcolorpicker.KavehHueSlider
 import ir.kotlin.kavehcolorpicker.KavehHueSlider.OnHueChangedListener
 
 class EditTagActivity : InformationActivity() {
@@ -22,8 +19,7 @@ class EditTagActivity : InformationActivity() {
     }
 
     private val tagManager = TagManager(this)
-    private var tagName = ""
-    private var isNewType = false
+    private var isNewTag = false
     private lateinit var tag: Tag
 
     override fun initRoot() {
@@ -33,15 +29,14 @@ class EditTagActivity : InformationActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (intent != null && intent.extras != null) {
-            tagName = intent.extras!!.getString(EditTagActivity.EXTRA_TAG, "")
-        }
-        if (tagName == "") {
-            isNewType = true
+        val tagId = if (intent != null && intent.extras != null) intent.extras!!.getString(EXTRA_TAG, "") else ""
+
+        if (tagId == "") {
+            isNewTag = true
             tag = Tag("", "", 0)
         } else {
-            isNewType = false
-            tagManager.getTagFromName(tagName)
+            isNewTag = false
+            tag = tagManager.getTagFromId(tagId)!!
         }
 
         setContentView(R.layout.activity_edit_tag)
@@ -51,18 +46,20 @@ class EditTagActivity : InformationActivity() {
         setupActionBar()
 
         val tagView = addEditTextLine(getString(R.string.tag))
-        tagView.setText("")
+        tagView.setText(tag.name)
         tagView.doOnTextChanged { text, start, before, count ->
             tag = Tag(tag.id, text.toString(), tag.color)
         }
 
-        addColorSlider("Color").also {
+        val slider = addColorSlider("Color").also {
             it.setOnHueChangedListener(object : OnHueChangedListener {
                 override fun onHueChanged(hue: Float, argbColor: Int) {
-                    tag = Tag(tag.id, tag.name, Color.HSVToColor(floatArrayOf(hue, 1F, 1F)))
+                    tag = Tag(tag.id, tag.name, argbColor)
                 }
             })
         }
+        var hsv = floatArrayOf(0F, 0F, 0F)
+        Color.colorToHSV(tag.color, hsv)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -72,8 +69,8 @@ class EditTagActivity : InformationActivity() {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        menu.findItem(R.id.actionSaveWorkoutType).setIcon(if (isNewType) R.drawable.ic_add_white else R.drawable.ic_save)
-        menu.findItem(R.id.actionDeleteWorkoutType).setVisible(!isNewType)
+        menu.findItem(R.id.actionSaveWorkoutType).setIcon(if (isNewTag) R.drawable.ic_add_white else R.drawable.ic_save)
+        menu.findItem(R.id.actionDeleteWorkoutType).setVisible(!isNewTag)
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -89,14 +86,14 @@ class EditTagActivity : InformationActivity() {
     }
 
     private fun checkAndSave() {
-        if (!tagManager.nameExists(tag.name)) {
-            if (isNewType) {
+        if (isNewTag) {
+            if (!tagManager.nameExists(tag.name)) {
                 tagManager.createTag(tag.name, tag.color)
-            } else {
-                tagManager.updateTag(tag)
             }
-            finish()
+        } else {
+            tagManager.updateTag(tag)
         }
+        finish()
     }
 
     private fun showDeleteConfirmationDialog() {

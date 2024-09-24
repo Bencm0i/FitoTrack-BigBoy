@@ -69,7 +69,7 @@ public class BackupController {
         saveIntervalsToContainer();
         listener.onStatusChanged(55, context.getString(R.string.customWorkoutTypesTitle));
         saveWorkoutTypes();
-        listener.onStatusChanged(58, context.getString(R.string.workoutTags));
+        listener.onStatusChanged(58, context.getString(R.string.tags));
         saveWorkoutTags();
         listener.onStatusChanged(60, context.getString(R.string.converting));
         writeContainerToOutputFile();

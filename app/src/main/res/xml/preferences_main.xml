@@ -37,6 +37,10 @@
         android:title="@string/customWorkoutTypesTitle" />
 
     <Preference
+        android:key="tagSettings"
+        android:title="@string/tags" />
+
+    <Preference
         android:key="backupSettings"
         android:summary="@string/preferencesBackupSummary"
         android:title="@string/preferencesBackupTitle"

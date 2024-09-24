@@ -113,7 +113,7 @@ public class RestoreController {
             restoreIntervalSets();
             listener.onStatusChanged(85, context.getString(R.string.customWorkoutTypesTitle));
             restoreWorkoutTypes();
-            listener.onStatusChanged(88, context.getString(R.string.workoutTags));
+            listener.onStatusChanged(88, context.getString(R.string.tags));
             restoreWorkoutTags();
             listener.onStatusChanged(90, context.getString(R.string.runningMigrations));
             runMigrations();

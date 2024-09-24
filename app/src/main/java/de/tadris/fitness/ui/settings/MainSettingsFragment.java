@@ -34,6 +34,10 @@ public class MainSettingsFragment extends FitoTrackSettingFragment {
             startActivity(new Intent(requireContext(), ManageWorkoutTypesActivity.class));
             return true;
         });
+        findPreference("tagSettings").setOnPreferenceClickListener(preference -> {
+            startActivity(new Intent(requireContext(), ManageTagActivity.class));
+            return true;
+        });
         findPreference("about").setOnPreferenceClickListener(preference -> {
             startActivity(new Intent(requireContext(), AboutActivity.class));
             return true;
