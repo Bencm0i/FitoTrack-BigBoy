@@ -27,6 +27,7 @@ import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -42,25 +43,13 @@ import de.tadris.fitness.util.unit.UnitUtils;
 
 public class ShowIndoorWorkoutActivity extends IndoorWorkoutActivity implements DialogUtils.WorkoutDeleter {
 
-    TextView commentView;
     List<WorkoutCalculator.Set> sets;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        initBeforeContent();
-
-        setContentView(R.layout.activity_show_workout);
-        initRoot();
-
-        initAfterContent();
-
         sets = WorkoutCalculator.getSetsFromWorkout(getIndoorWorkoutData());
-
-        commentView = addText("", true);
-        commentView.setOnClickListener(v -> openEditCommentDialog());
-        updateCommentText();
 
         addTitle(getString(R.string.workoutTime));
         addKeyValue(getString(R.string.workoutDate), getDate());
@@ -109,41 +98,6 @@ public class ShowIndoorWorkoutActivity extends IndoorWorkoutActivity implements 
 
             addDiagram(new IntensityConverter(this));
         }
-    }
-
-    private void openEditCommentDialog() {
-        final EditText editText = new EditText(this);
-        editText.setText(workout.comment);
-        editText.setSingleLine(true);
-        editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        requestKeyboard(editText);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.enterComment)
-                .setPositiveButton(R.string.okay, (dialog, which) -> changeComment(editText.getText().toString()))
-                .setView(editText).create().show();
-    }
-
-    private void changeComment(String comment) {
-        workout.comment = comment;
-        Instance.getInstance(this).db.indoorWorkoutDao().updateWorkout(workout);
-        updateCommentText();
-    }
-
-    private void updateCommentText() {
-        String str = "";
-        if (workout.edited) {
-            str += getString(R.string.workoutEdited);
-        }
-        if (workout.comment != null && workout.comment.length() > 0) {
-            if (str.length() > 0) {
-                str += "\n";
-            }
-            str += getString(R.string.comment) + ": " + workout.comment;
-        }
-        if (str.length() == 0) {
-            str = getString(R.string.noComment);
-        }
-        commentView.setText(str);
     }
 
     private String getDate() {

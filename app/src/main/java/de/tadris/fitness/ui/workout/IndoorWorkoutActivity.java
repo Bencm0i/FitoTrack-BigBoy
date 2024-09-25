@@ -62,4 +62,17 @@ public abstract class IndoorWorkoutActivity extends WorkoutActivity {
         return new ArrayList<>(samples);
     }
 
+    @Override
+    void changeTags(List<String> tags) {
+        workout.tagId = new ArrayList(tags);
+        Instance.getInstance(this).db.indoorWorkoutDao().updateWorkout(workout);
+    }
+
+    @Override
+    void changeComment(String comment) {
+        workout.comment = comment;
+        Instance.getInstance(this).db.indoorWorkoutDao().updateWorkout(workout);
+        updateCommentText();
+    }
+
 }

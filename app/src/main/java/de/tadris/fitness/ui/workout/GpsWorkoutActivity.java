@@ -38,6 +38,7 @@ import org.mapsforge.map.layer.Layer;
 import org.mapsforge.map.layer.download.TileDownloadLayer;
 import org.mapsforge.map.layer.overlay.FixedPixelCircle;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
@@ -86,6 +87,19 @@ public abstract class GpsWorkoutActivity extends WorkoutActivity implements MapS
     @Override
     List<BaseSample> findSamples(long workoutId) {
         return Arrays.asList(Instance.getInstance(this).db.gpsWorkoutDao().getAllSamplesOfWorkout(workoutId));
+    }
+
+    @Override
+    protected void changeTags(List<String> tags) {
+        workout.tagId = new ArrayList(tags);
+        Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
+    }
+
+    @Override
+    protected void changeComment(String comment) {
+        workout.comment = comment;
+        Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
+        updateCommentText();
     }
 
     void addMap() {

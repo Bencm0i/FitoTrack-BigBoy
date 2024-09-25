@@ -80,51 +80,12 @@ import oauth.signpost.OAuthConsumer;
 public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements DialogUtils.WorkoutDeleter {
 
     TextView commentView;
-    TagView tagView;
-    TagManager tagManager = new TagManager(this);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        initBeforeContent();
 
-        setContentView(R.layout.activity_show_workout);
-        initRoot();
-
-        initAfterContent();
-
-        TagBarView tagBar = addTagBar();
-        tagBar.setListener(new TagBarView.TagBarListener() {
-            @Override
-            public void onAddedTag(Tag tag) {
-                ArrayList<String> tags = workout.tagId;
-                if (!tags.contains(tag.getId())) {
-                    tags.add(tag.getId());
-                    changeTags(tags);
-                }
-            }
-
-            @Override
-            public void onRemovedTag(Tag tag) {
-                ArrayList<String> tags = workout.tagId;
-                if (tag != null) {
-                    tags.remove(tag.getId());
-                } else {
-                    Log.w("ShowGpsWorkoutActivity", "removedTag: The Tag to be removed does not exist.");
-                }
-                changeTags(tags);
-            }
-        });
-
-        for (String tagId : workout.tagId) {
-            Tag tag = tagManager.getTagFromId(tagId);
-            if (tag != null) {
-                tagBar.addTag(tag);
-            } else {
-                Log.w("ShowGpsWorkoutActivity", "onCreate: One of the associated tags does not exist.");
-            }
-        }
 
         commentView = addText("", true);
         commentView.setOnClickListener(v -> openEditCommentDialog());
@@ -269,34 +230,6 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
                 .setTitle(R.string.enterComment)
                 .setPositiveButton(R.string.okay, (dialog, which) -> changeComment(editText.getText().toString()))
                 .setView(editText).create().show();
-    }
-
-    private void changeComment(String comment) {
-        workout.comment = comment;
-        Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
-        updateCommentText();
-    }
-
-    private void changeTags(List<String> tags) {
-        workout.tagId = new ArrayList(tags);
-        Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
-    }
-
-    private void updateCommentText() {
-        String str = "";
-        if (workout.edited) {
-            str += getString(R.string.workoutEdited);
-        }
-        if (workout.comment != null && workout.comment.length() > 0) {
-            if (str.length() > 0) {
-                str += "\n";
-            }
-            str += getString(R.string.comment) + ": " + workout.comment;
-        }
-        if (str.length() == 0) {
-            str = getString(R.string.noComment);
-        }
-        commentView.setText(str);
     }
 
     private String getDate() {
