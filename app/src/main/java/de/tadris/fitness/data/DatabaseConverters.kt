@@ -10,7 +10,7 @@ class DatabaseConverters {
 
     @TypeConverter
     fun toStringArray(value: String?): ArrayList<String> {
-        if (value == null) {
+        if (value.isNullOrEmpty()) {
             return ArrayList(emptyList<String>())
         }
         return ArrayList(value.split("(?<!\\\\),".toRegex()))

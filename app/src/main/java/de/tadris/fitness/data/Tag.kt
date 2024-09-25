@@ -3,7 +3,7 @@ package de.tadris.fitness.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "workout_tag")
+@Entity(tableName = "tags")
 data class Tag(
     @PrimaryKey
     val id: String,

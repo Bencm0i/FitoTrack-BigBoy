@@ -8,13 +8,13 @@ import androidx.room.Update
 
 @Dao
 interface TagDao {
-    @Query("SELECT * FROM workout_tag WHERE id = :id")
+    @Query("SELECT * FROM tags WHERE id = :id")
     open fun findById(id: String?): Tag?
 
-    @Query("SELECT * FROM workout_tag WHERE name = :name")
+    @Query("SELECT * FROM tags WHERE name = :name")
     open fun findByName(name: String?): Tag?
 
-    @Query("SELECT * FROM workout_tag")
+    @Query("SELECT * FROM tags")
     open fun findAll(): Array<Tag?>?
 
     @Delete

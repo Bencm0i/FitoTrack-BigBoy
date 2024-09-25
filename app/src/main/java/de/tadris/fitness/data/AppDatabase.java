@@ -495,14 +495,14 @@ public abstract class AppDatabase extends RoomDatabase {
                         try {
                             database.beginTransaction();
 
-                            database.execSQL("CREATE TABLE workout_tag (\n" +
+                            database.execSQL("CREATE TABLE tags (\n" +
                                     "    id text NOT NULL primary key,\n" +
-                                    "    tag text NOT NULL,\n" +
-                                    "    color integer \n" +
+                                    "    name text NOT NULL,\n" +
+                                    "    color integer NOT NULL\n" +
                                     ");");
 
                             database.execSQL("ALTER table workout add COLUMN tagId TEXT default '';");
-                            database.execSQL("ALTER table indoor_workout add COLUMN tag TEXT default '';");
+                            database.execSQL("ALTER table indoor_workout add COLUMN tagId TEXT default '';");
 
                             database.setTransactionSuccessful();
                         } finally {
