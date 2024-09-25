@@ -42,9 +42,12 @@ import com.github.clans.fab.FloatingActionButton
 import com.github.clans.fab.FloatingActionMenu
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
+import de.tadris.fitness.aggregation.TagFilter
+import de.tadris.fitness.aggregation.WorkoutTypeFilter
 import de.tadris.fitness.data.BaseWorkout
 import de.tadris.fitness.data.GpsWorkout
 import de.tadris.fitness.data.IndoorWorkout
+import de.tadris.fitness.data.Tag
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.ui.adapter.WorkoutAdapter
 import de.tadris.fitness.ui.adapter.WorkoutAdapter.WorkoutAdapterListener
@@ -54,8 +57,10 @@ import de.tadris.fitness.ui.record.RecordWorkoutActivity
 import de.tadris.fitness.ui.settings.FitoTrackSettingsActivity
 import de.tadris.fitness.ui.statistics.ShortStatsView
 import de.tadris.fitness.ui.statistics.StatisticsActivity
+import de.tadris.fitness.ui.statistics.WorkoutTypeSelection
 import de.tadris.fitness.ui.workout.EnterWorkoutActivity
 import de.tadris.fitness.ui.workout.ShowGpsWorkoutActivity
+import de.tadris.fitness.ui.workout.TagBarView
 import de.tadris.fitness.util.DialogUtils
 import de.tadris.fitness.util.Icon
 import de.tadris.fitness.util.PermissionUtils
@@ -69,6 +74,8 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
     private lateinit var layoutManager: RecyclerView.LayoutManager
     private lateinit var menu: FloatingActionMenu
     private lateinit var hintText: TextView
+    private lateinit var workoutTypeSelection: WorkoutTypeSelection
+    private lateinit var tagBarView: TagBarView
 
     private var workouts: Array<BaseWorkout> = emptyArray()
 
@@ -97,7 +104,24 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
             }
         })
 
+        workoutTypeSelection = findViewById(R.id.workout_list_type_selector)
+        workoutTypeSelection.addOnWorkoutTypeSelectListener {
+            refresh()
+        }
+
+        tagBarView = findViewById(R.id.workout_list_tag_bar)
+        tagBarView.setListener(object: TagBarView.TagBarListener {
+            override fun onAddedTag(tag: Tag) {
+                refresh()
+            }
+
+            override fun onRemovedTag(tag: Tag) {
+                refresh()
+            }
+        })
+
         hintText = findViewById(R.id.hintAddWorkout)
+
 
         findViewById<View>(R.id.workoutListRecord).setOnClickListener { showWorkoutSelection() }
         findViewById<View>(R.id.workoutListEnter).setOnClickListener { startEnterWorkoutActivity() }
@@ -314,6 +338,12 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
 
     private fun loadData() {
         this.workouts = Instance.getInstance(this).db.allWorkouts.toTypedArray()
+
+        val workoutTypeFilter = WorkoutTypeFilter(workoutTypeSelection.selectedWorkoutTypes)
+        this.workouts = this.workouts.filter { workout -> workoutTypeFilter.isAccepted(workout) }.toTypedArray()
+
+        val tagFilter = TagFilter(tagBarView.getSelectedTags())
+        this.workouts = this.workouts.filter { workout -> tagFilter.isAccepted(workout) }.toTypedArray()
 
         hintText.visibility = if (workouts.isEmpty()) View.VISIBLE else View.INVISIBLE
         adapter.setWorkouts(this.workouts)

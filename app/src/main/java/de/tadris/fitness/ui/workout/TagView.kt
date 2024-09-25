@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.util.AttributeSet
 import android.util.TypedValue
+import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
@@ -14,7 +15,7 @@ import de.tadris.fitness.R
 import kotlin.math.max
 import kotlin.math.min
 
-class TagView(context: Context, attrs: AttributeSet? = null) : RelativeLayout(context, attrs) {
+class TagView(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
 
     @Dimension
     var textSize : Float

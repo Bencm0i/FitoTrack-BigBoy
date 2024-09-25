@@ -112,6 +112,10 @@ class TagBarView(context: Context, attrs: AttributeSet? = null) : RelativeLayout
         this.listener = listener
     }
 
+    fun getSelectedTags(): Set<Tag> {
+        return tagViewFromTag.keys
+    }
+
     interface TagBarListener {
         fun onAddedTag(tag: Tag)
         fun onRemovedTag(tag: Tag)

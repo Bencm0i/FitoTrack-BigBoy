@@ -19,6 +19,10 @@
 
 package de.tadris.fitness.aggregation;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import de.tadris.fitness.data.BaseWorkout;
 import de.tadris.fitness.data.WorkoutType;
 
@@ -26,18 +30,27 @@ public class WorkoutTypeFilter implements WorkoutFilter {
 
     public static final String ID_ALL = "_all";
 
-    private final WorkoutType type;
+    private final List<String> typeIDs;
 
     public WorkoutTypeFilter(WorkoutType type) {
-        this.type = type;
+
+        this.typeIDs = new ArrayList<String>() {
+            {
+                add(type.id);
+            }
+        };
+    }
+
+    public WorkoutTypeFilter(List<WorkoutType> types) {
+        this.typeIDs = types.stream().map(workoutType -> workoutType.id).collect(Collectors.toList());
     }
 
     @Override
     public boolean isAccepted(BaseWorkout workout) {
-        if (type.id.equals(ID_ALL)) {
+        if (typeIDs.contains(ID_ALL)) {
             return true;
         } else {
-            return workout.workoutTypeId.equals(type.id);
+            return typeIDs.contains(workout.workoutTypeId);
         }
     }
 }
