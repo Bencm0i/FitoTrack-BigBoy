@@ -22,6 +22,7 @@ package de.tadris.fitness.ui.workout;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.EditText;
@@ -33,6 +34,8 @@ import java.util.List;
 
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
+import de.tadris.fitness.data.Tag;
+import de.tadris.fitness.data.TagManager;
 import de.tadris.fitness.data.preferences.UserMeasurements;
 import de.tadris.fitness.ui.workout.diagram.FrequencyConverter;
 import de.tadris.fitness.ui.workout.diagram.HeartRateConverter;
@@ -43,11 +46,26 @@ import de.tadris.fitness.util.unit.UnitUtils;
 
 public class ShowIndoorWorkoutActivity extends IndoorWorkoutActivity implements DialogUtils.WorkoutDeleter {
 
+    TextView commentView;
     List<WorkoutCalculator.Set> sets;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        initBeforeContent();
+
+        setContentView(R.layout.activity_show_workout);
+        initRoot();
+
+        initAfterContent();
+
+        TagBarView tagBar = addTagBar();
+        initTagBar(tagBar);
+
+        commentView = addText("", true);
+        commentView.setOnClickListener(v -> openEditCommentDialog());
+        updateCommentText();
 
         sets = WorkoutCalculator.getSetsFromWorkout(getIndoorWorkoutData());
 
@@ -98,6 +116,41 @@ public class ShowIndoorWorkoutActivity extends IndoorWorkoutActivity implements 
 
             addDiagram(new IntensityConverter(this));
         }
+    }
+
+    private void openEditCommentDialog() {
+        final EditText editText = new EditText(this);
+        editText.setText(workout.comment);
+        editText.setSingleLine(true);
+        editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        requestKeyboard(editText);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.enterComment)
+                .setPositiveButton(R.string.okay, (dialog, which) -> changeComment(editText.getText().toString()))
+                .setView(editText).create().show();
+    }
+
+    protected void changeComment(String comment) {
+        workout.comment = comment;
+        Instance.getInstance(this).db.indoorWorkoutDao().updateWorkout(workout);
+        updateCommentText();
+    }
+
+    protected void updateCommentText() {
+        String str = "";
+        if (workout.edited) {
+            str += getString(R.string.workoutEdited);
+        }
+        if (workout.comment != null && !workout.comment.isEmpty()) {
+            if (str.length() > 0) {
+                str += "\n";
+            }
+            str += getString(R.string.comment) + ": " + workout.comment;
+        }
+        if (str.isEmpty()) {
+            str = getString(R.string.noComment);
+        }
+        commentView.setText(str);
     }
 
     private String getDate() {

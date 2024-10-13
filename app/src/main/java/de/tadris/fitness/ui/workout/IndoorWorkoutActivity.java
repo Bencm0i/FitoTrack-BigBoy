@@ -67,12 +67,4 @@ public abstract class IndoorWorkoutActivity extends WorkoutActivity {
         workout.tagId = new ArrayList(tags);
         Instance.getInstance(this).db.indoorWorkoutDao().updateWorkout(workout);
     }
-
-    @Override
-    void changeComment(String comment) {
-        workout.comment = comment;
-        Instance.getInstance(this).db.indoorWorkoutDao().updateWorkout(workout);
-        updateCommentText();
-    }
-
 }

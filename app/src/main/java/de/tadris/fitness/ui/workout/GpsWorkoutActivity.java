@@ -95,13 +95,6 @@ public abstract class GpsWorkoutActivity extends WorkoutActivity implements MapS
         Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
     }
 
-    @Override
-    protected void changeComment(String comment) {
-        workout.comment = comment;
-        Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
-        updateCommentText();
-    }
-
     void addMap() {
         mapView = new MapManager(this).setupMap();
         String trackStyle = Instance.getInstance(this).userPreferences.getTrackStyle();

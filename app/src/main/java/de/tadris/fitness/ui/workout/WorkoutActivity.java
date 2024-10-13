@@ -85,60 +85,11 @@ public abstract class WorkoutActivity extends InformationActivity {
     protected IntervalSet usedIntervalSet;
     protected Interval[] intervals;
 
-    TextView commentView;
-
     protected DistanceUnitUtils distanceUnitUtils;
     protected EnergyUnitUtils energyUnitUtils;
     boolean diagramsInteractive = false;
+
     TagManager tagManager = new TagManager(this);
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        initBeforeContent();
-
-        setContentView(R.layout.activity_show_workout);
-        initRoot();
-
-        initAfterContent();
-
-        TagBarView tagBar = addTagBar();
-        tagBar.setListener(new TagBarView.TagBarListener() {
-            @Override
-            public void onAddedTag(Tag tag) {
-                ArrayList<String> tags = workout.tagId;
-                if (!tags.contains(tag.getId())) {
-                    tags.add(tag.getId());
-                    changeTags(tags);
-                }
-            }
-
-            @Override
-            public void onRemovedTag(Tag tag) {
-                ArrayList<String> tags = workout.tagId;
-                if (tag != null) {
-                    tags.remove(tag.getId());
-                } else {
-                    Log.w("WorkoutActivity", "removedTag: The Tag to be removed does not exist.");
-                }
-                changeTags(tags);
-            }
-        });
-
-        for (String tagId : workout.tagId) {
-            Tag tag = tagManager.getTagFromId(tagId);
-            if (tag != null) {
-                tagBar.addTag(tag);
-            } else {
-                Log.w("WorkoutActivity", "onCreate: One of the associated tags does not exist.");
-            }
-        }
-
-        commentView = addText("", true);
-        commentView.setOnClickListener(v -> openEditCommentDialog());
-        updateCommentText();
-    }
 
     void initBeforeContent() {
         distanceUnitUtils = Instance.getInstance(this).distanceUnitUtils;
@@ -174,37 +125,39 @@ public abstract class WorkoutActivity extends InformationActivity {
         theme = getTheme();
     }
 
-    abstract void changeTags(List<String> tags);
-
-    abstract void changeComment(String comment);
-
-    private void openEditCommentDialog() {
-        final EditText editText = new EditText(this);
-        editText.setText(workout.comment);
-        editText.setSingleLine(true);
-        editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        requestKeyboard(editText);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.enterComment)
-                .setPositiveButton(R.string.okay, (dialog, which) -> changeComment(editText.getText().toString()))
-                .setView(editText).create().show();
-    }
-
-    protected void updateCommentText() {
-        String str = "";
-        if (workout.edited) {
-            str += getString(R.string.workoutEdited);
-        }
-        if (workout.comment != null && !workout.comment.isEmpty()) {
-            if (str.length() > 0) {
-                str += "\n";
+    protected void initTagBar(TagBarView tagBar) {
+        // Setup listeners
+        tagBar.setListener(new TagBarView.TagBarListener() {
+            @Override
+            public void onAddedTag(Tag tag) {
+                ArrayList<String> tags = workout.tagId;
+                if (!tags.contains(tag.getId())) {
+                    tags.add(tag.getId());
+                    changeTags(tags);
+                }
             }
-            str += getString(R.string.comment) + ": " + workout.comment;
+
+            @Override
+            public void onRemovedTag(Tag tag) {
+                ArrayList<String> tags = workout.tagId;
+                if (tag != null) {
+                    tags.remove(tag.getId());
+                } else {
+                    Log.w("WorkoutActivity", "removedTag: The Tag to be removed does not exist.");
+                }
+                changeTags(tags);
+            }
+        });
+
+        // Fill tag bar
+        for (String tagId : workout.tagId) {
+            Tag tag = tagManager.getTagFromId(tagId);
+            if (tag != null) {
+                tagBar.addTag(tag);
+            } else {
+                Log.w("WorkoutActivity", "onCreate: One of the associated tags does not exist.");
+            }
         }
-        if (str.isEmpty()) {
-            str = getString(R.string.noComment);
-        }
-        commentView.setText(str);
     }
 
     protected CombinedChart addDiagram(SampleConverter converter) {
@@ -399,4 +352,5 @@ public abstract class WorkoutActivity extends InformationActivity {
         return workout;
     }
 
+    abstract void changeTags(List<String> tags);
 }

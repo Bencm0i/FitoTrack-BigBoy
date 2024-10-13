@@ -85,7 +85,15 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        initBeforeContent();
 
+        setContentView(R.layout.activity_show_workout);
+        initRoot();
+
+        initAfterContent();
+
+        TagBarView tagBar = addTagBar();
+        initTagBar(tagBar);
 
         commentView = addText("", true);
         commentView.setOnClickListener(v -> openEditCommentDialog());
@@ -230,6 +238,29 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
                 .setTitle(R.string.enterComment)
                 .setPositiveButton(R.string.okay, (dialog, which) -> changeComment(editText.getText().toString()))
                 .setView(editText).create().show();
+    }
+
+    protected void changeComment(String comment) {
+        workout.comment = comment;
+        Instance.getInstance(this).db.gpsWorkoutDao().updateWorkout(workout);
+        updateCommentText();
+    }
+
+    protected void updateCommentText() {
+        String str = "";
+        if (workout.edited) {
+            str += getString(R.string.workoutEdited);
+        }
+        if (workout.comment != null && !workout.comment.isEmpty()) {
+            if (str.length() > 0) {
+                str += "\n";
+            }
+            str += getString(R.string.comment) + ": " + workout.comment;
+        }
+        if (str.isEmpty()) {
+            str = getString(R.string.noComment);
+        }
+        commentView.setText(str);
     }
 
     private String getDate() {
