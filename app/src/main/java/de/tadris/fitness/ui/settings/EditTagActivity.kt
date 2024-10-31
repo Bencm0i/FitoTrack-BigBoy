@@ -51,7 +51,7 @@ class EditTagActivity : InformationActivity() {
             tag = Tag(tag.id, text.toString(), tag.color)
         }
 
-        val slider = addColorSlider("Color").also {
+        addColorSlider("Color").also {
             it.setOnHueChangedListener(object : OnHueChangedListener {
                 override fun onHueChanged(hue: Float, argbColor: Int) {
                     tag = Tag(tag.id, tag.name, argbColor)
