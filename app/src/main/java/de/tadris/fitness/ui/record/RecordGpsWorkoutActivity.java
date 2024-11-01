@@ -108,10 +108,10 @@ public class RecordGpsWorkoutActivity extends RecordWorkoutActivity {
                 activity = (WorkoutType) workoutType;
             } else {
                 String workoutTypeId = intent.getStringExtra(WORKOUT_TYPE_EXTRA);
-                activity = WorkoutTypeManager.getInstance().getWorkoutTypeById(this, workoutTypeId);
+                activity = new WorkoutTypeManager(this).getWorkoutTypeById(workoutTypeId);
             }
 
-            // TODO Add Dialog, prefere Resume or Delete
+            // TODO Add Dialog, prefer Resume or Delete
             if (instance.recorder != null &&
                 instance.recorder.getState() !=
                     BaseWorkoutRecorder.RecordingState.IDLE) {

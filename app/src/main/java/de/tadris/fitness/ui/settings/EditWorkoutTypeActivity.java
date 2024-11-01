@@ -27,8 +27,6 @@ import android.view.MenuItem;
 import android.widget.EditText;
 import android.widget.ImageView;
 
-import java.util.regex.Pattern;
-
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
 import de.tadris.fitness.data.RecordingType;
@@ -43,11 +41,10 @@ public class EditWorkoutTypeActivity extends InformationActivity implements Icon
 
     public static final String EXTRA_TYPE_ID = "type_id";
 
-    private boolean isNewType;
-    private String workoutTypeId = "";
     private WorkoutType type;
+    private WorkoutTypeManager workoutTypeManager;
 
-    private EditText idText, titleText, minDistanceText, METText;
+    private EditText titleText, minDistanceText, METText;
     private ImageView iconView;
 
     private DistanceUnitUtils distanceUnitUtils;
@@ -58,29 +55,23 @@ public class EditWorkoutTypeActivity extends InformationActivity implements Icon
         setContentView(R.layout.activity_edit_workout_type);
         initRoot();
 
+        workoutTypeManager = new WorkoutTypeManager(this);
+
         setTitle(R.string.editWorkoutType);
         setupActionBar();
 
         distanceUnitUtils = Instance.getInstance(this).distanceUnitUtils;
 
+        String workoutTypeId = "";
         if (getIntent() != null && getIntent().getExtras() != null) {
-            workoutTypeId = getIntent().getExtras().getString(EXTRA_TYPE_ID, "");
+             workoutTypeId = getIntent().getExtras().getString(EXTRA_TYPE_ID, "");
         }
         if (workoutTypeId.equals("")) {
-            isNewType = true;
             // TODO indoor
             type = new WorkoutType("", "", 5, getThemePrimaryColor(), Icon.RUNNING.name, 0, RecordingType.GPS.id);
         } else {
-            isNewType = false;
             type = Instance.getInstance(this).db.workoutTypeDao().findById(workoutTypeId);
         }
-        idText = addEditTextLine(getString(R.string.workoutTypeEditId));
-        idText.setText(type.id);
-        if (!isNewType) {
-            // Don't let the user edit the ID
-            idText.setEnabled(false);
-        }
-
         titleText = addEditTextLine(getString(R.string.workoutTypeEditName));
         titleText.setText(type.title);
 
@@ -97,6 +88,10 @@ public class EditWorkoutTypeActivity extends InformationActivity implements Icon
         iconLine.lineRoot.setOnClickListener(v -> openIconSelection());
         iconView.setImageResource(Icon.getIcon(type.icon));
         iconView.setColorFilter(getThemePrimaryColor());
+    }
+
+    private boolean isNewType() {
+        return type.id == "";
     }
 
     private void openIconSelection() {
@@ -123,8 +118,8 @@ public class EditWorkoutTypeActivity extends InformationActivity implements Icon
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
-        menu.findItem(R.id.actionSaveWorkoutType).setIcon(isNewType ? R.drawable.ic_add_white : R.drawable.ic_save);
-        menu.findItem(R.id.actionDeleteWorkoutType).setVisible(!isNewType);
+        menu.findItem(R.id.actionSaveWorkoutType).setIcon(isNewType() ? R.drawable.ic_add_white : R.drawable.ic_save);
+        menu.findItem(R.id.actionDeleteWorkoutType).setVisible(!isNewType());
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -153,19 +148,6 @@ public class EditWorkoutTypeActivity extends InformationActivity implements Icon
         if (!loadEditTextValuesToType()) {
             return;
         }
-        if (type.id.isEmpty()) {
-            showError(idText, getString(R.string.workoutTypeEditIdErrorEmpty));
-            return;
-        }
-        if (!Pattern.matches("[a-zA-Z0-9-_]*", type.id)) {
-            showError(idText, getString(R.string.workoutTypeEditIdErrorCharacters));
-            return;
-        }
-        WorkoutType otherType = WorkoutTypeManager.getInstance().getWorkoutTypeById(this, type.id);
-        if (isNewType && otherType != null && !otherType.id.equals(WorkoutTypeManager.WORKOUT_TYPE_ID_OTHER)) {
-            showError(idText, getString(R.string.workoutTypeEditIdErrorUnique));
-            return;
-        }
         if (type.title.isEmpty()) {
             showError(titleText, getString(R.string.workoutTypeEditNameError));
             return;
@@ -174,7 +156,6 @@ public class EditWorkoutTypeActivity extends InformationActivity implements Icon
     }
 
     private boolean loadEditTextValuesToType() {
-        type.id = idText.getText().toString();
         type.title = titleText.getText().toString();
         try {
             type.minDistance = Integer.parseInt(minDistanceText.getText().toString());
@@ -197,10 +178,17 @@ public class EditWorkoutTypeActivity extends InformationActivity implements Icon
     }
 
     private void saveAndClose() {
-        if (isNewType) {
-            Instance.getInstance(this).db.workoutTypeDao().insert(type);
+        if (isNewType()) {
+            workoutTypeManager.createCustomWorkoutType(
+                    type.title,
+                    type.minDistance,
+                    type.color,
+                    type.icon,
+                    type.MET,
+                    type.recordingType
+            );
         } else {
-            Instance.getInstance(this).db.workoutTypeDao().update(type);
+            workoutTypeManager.updateWorkoutType(type);
         }
         finish();
     }

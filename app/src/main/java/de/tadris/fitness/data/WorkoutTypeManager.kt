@@ -16,201 +16,216 @@
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+package de.tadris.fitness.data
 
-package de.tadris.fitness.data;
+import android.content.Context
+import android.util.Log
+import androidx.annotation.ColorInt
+import de.tadris.fitness.Instance
+import de.tadris.fitness.R
+import de.tadris.fitness.util.Icon
+import java.util.Collections
+import java.util.UUID
 
-import android.content.Context;
+class WorkoutTypeManager(val context: Context) {
+    private val database = Instance.getInstance(context).db.workoutTypeDao()
+    val presets: ArrayList<WorkoutType> = arrayListOf(
+        WorkoutType(
+            WORKOUT_TYPE_ID_RUNNING,
+            context.getString(R.string.workoutTypeRunning),
+            5,
+            context.resources.getColor(R.color.colorPrimaryRunning),
+            Icon.RUNNING.name,
+            -1, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_WALKING,
+            context.getString(R.string.workoutTypeWalking),
+            5,
+            context.resources.getColor(R.color.colorPrimaryRunning),
+            Icon.WALKING.name,
+            -1, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_HIKING,
+            context.getString(R.string.workoutTypeHiking),
+            5,
+            context.resources.getColor(R.color.colorPrimaryHiking),
+            Icon.HIKING.name,
+            -1, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_CYCLING,
+            context.getString(R.string.workoutTypeCycling),
+            10,
+            context.resources.getColor(R.color.colorPrimaryBicycling),
+            Icon.CYCLING.name,
+            -1, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_INLINE_SKATING,
+            context.getString(R.string.workoutTypeInlineSkating),
+            7,
+            context.resources.getColor(R.color.colorPrimarySkating),
+            Icon.INLINE_SKATING.name,
+            -1, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_SKATEBOARDING,
+            context.getString(R.string.workoutTypeSkateboarding),
+            7,
+            context.resources.getColor(R.color.colorPrimarySkating),
+            Icon.SKATEBOARDING.name,
+            -1, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_ROWING,
+            context.getString(R.string.workoutTypeRowing),
+            7,
+            context.resources.getColor(R.color.colorPrimaryWaterSports),
+            Icon.ROWING.name,
+            -1, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_SWIMMING,
+            context.getString(R.string.workoutTypeSwimming),
+            4,
+            context.resources.getColor(R.color.colorPrimaryWaterSports),
+            Icon.POOL.name,
+            8, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_OTHER,
+            context.getString(R.string.workoutTypeOther),
+            7,
+            context.resources.getColor(R.color.colorPrimary),
+            Icon.OTHER.name,
+            0, RecordingType.GPS.id
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_TREADMILL,
+            context.getString(R.string.workoutTypeTreadmill),
+            5,
+            context.resources.getColor(R.color.colorPrimaryRunning),
+            Icon.RUNNING.name,
+            -1, RecordingType.INDOOR.id,
+            R.plurals.workoutStep
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_ROPE_SKIPPING,
+            context.getString(R.string.workoutTypeRopeSkipping),
+            3,
+            context.resources.getColor(R.color.colorPrimary),
+            Icon.ROPE_SKIPPING.name,
+            11, RecordingType.INDOOR.id,
+            R.plurals.workoutJump
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_TRAMPOLINE_JUMPING,
+            context.getString(R.string.workoutTypeTrampolineJumping),
+            3,
+            context.resources.getColor(R.color.colorPrimary),
+            Icon.TRAMPOLINE_JUMPING.name,
+            4, RecordingType.INDOOR.id,
+            R.plurals.workoutJump
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_PUSH_UPS,
+            context.getString(R.string.workoutTypePushUps),
+            1,
+            context.resources.getColor(R.color.colorPrimary),
+            Icon.PUSH_UPS.name,
+            6, RecordingType.INDOOR.id,
+            R.plurals.workoutPushUp
+        ),
+        WorkoutType(
+            WORKOUT_TYPE_ID_PULL_UPS,
+            context.getString(R.string.workoutTypePullUps),
+            1,
+            context.resources.getColor(R.color.colorPrimary),
+            Icon.PULL_UPS.name,
+            6, RecordingType.INDOOR.id,
+            R.plurals.workoutPullUp
+        )
+    )
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
-import de.tadris.fitness.Instance;
-import de.tadris.fitness.R;
-import de.tadris.fitness.util.Icon;
-
-public class WorkoutTypeManager {
-
-
-    public static final String WORKOUT_TYPE_ID_OTHER = "other";
-    public static final String WORKOUT_TYPE_ID_RUNNING = "running";
-    public static final String WORKOUT_TYPE_ID_WALKING = "walking";
-    public static final String WORKOUT_TYPE_ID_HIKING = "hiking";
-    public static final String WORKOUT_TYPE_ID_CYCLING = "cycling";
-    public static final String WORKOUT_TYPE_ID_INLINE_SKATING = "inline_skating";
-    public static final String WORKOUT_TYPE_ID_SKATEBOARDING = "skateboarding";
-    public static final String WORKOUT_TYPE_ID_ROWING = "rowing";
-    public static final String WORKOUT_TYPE_ID_SWIMMING = "swimming";
-    public static final String WORKOUT_TYPE_ID_TREADMILL = "treadmill";
-    public static final String WORKOUT_TYPE_ID_ROPE_SKIPPING = "rope_skipping";
-    public static final String WORKOUT_TYPE_ID_TRAMPOLINE_JUMPING = "trampoline_jumping";
-    public static final String WORKOUT_TYPE_ID_PUSH_UPS = "push-ups";
-    public static final String WORKOUT_TYPE_ID_PULL_UPS = "pull-ups";
-
-    private List<WorkoutType> allWorkoutTypes = new ArrayList<>();
-
-    public String str;
-    private static WorkoutTypeManager instance;
-
-    private WorkoutTypeManager() {
+    fun allWorkoutTypes(): List<WorkoutType> {
+        return presets + customWorkoutTypes()
     }
 
-    public static WorkoutTypeManager getInstance() {
-        if (instance == null)
-            instance = new WorkoutTypeManager();
-        return instance;
+    fun customWorkoutTypes(): List<WorkoutType> {
+        return database.findAll().asList()
     }
 
-    public WorkoutType getWorkoutTypeById(Context context, String id) {
-        buildPresets(context);
+    fun getWorkoutTypeById(id: String): WorkoutType? {
+        var retType = allWorkoutTypes().find { workoutType -> workoutType.id == id }
 
-        WorkoutType retType = null;
-        for (WorkoutType type : allWorkoutTypes) {
-            if (type.id.equals(id)) {
-                retType = type;
-            }
+        if (retType == null && WORKOUT_TYPE_ID_OTHER != id) {
+            retType = getWorkoutTypeById(WORKOUT_TYPE_ID_OTHER) // Default to 'Other' type
         }
 
-        if (retType == null) {
-            List<WorkoutType> newTypes = checkForNewTypes(context);
+        return retType
+    }
 
-            for (WorkoutType type : newTypes) {
-                if (type.id.equals(id)) {
-                    retType = type;
-                }
-            }
+    fun getAllTypesSorted(): List<WorkoutType> {
+        val list = allWorkoutTypes()
+        val db = Instance.getInstance(context).db
+
+        Collections.sort(list) {o1: WorkoutType, o2: WorkoutType ->
+            db.getLastWorkoutTimeByType(o2.id).compareTo(db.getLastWorkoutTimeByType(o1.id))
         }
 
-        if (retType == null && !WORKOUT_TYPE_ID_OTHER.equals(id)) {
-            retType = getWorkoutTypeById(context, WORKOUT_TYPE_ID_OTHER); // Default to 'Other' type
+        return list
+    }
+
+    fun idExists(id: String): Boolean {
+        return allWorkoutTypes().find { workoutType -> workoutType.id == id } != null
+    }
+
+    fun customIdExists(id: String): Boolean {
+        return customWorkoutTypes().find { workoutType -> workoutType.id == id } != null
+    }
+
+    fun createCustomWorkoutType(
+        name: String,
+        minDistance: Int,
+        @ColorInt color: Int,
+        icon: String,
+        MET: Int,
+        recordType: String
+    ) {
+        var uuid: String
+        do {
+            uuid = UUID.randomUUID().toString()
+        } while (idExists(uuid))
+        database.insert(WorkoutType(uuid, name, color, color, icon, MET, recordType))
+    }
+
+    fun updateWorkoutType(workoutType: WorkoutType) {
+        if (customIdExists(workoutType.id)) {
+            database.update(workoutType)
+        } else {
+            Log.w(LOG_ID, "updateWorkoutType: There exists no WorkoutType with the given id \"${workoutType.id}\" or it is a preset WorkoutType. - Did not update any Tag.")
         }
-
-        return retType;
     }
 
-    public List<WorkoutType> getAllTypesSorted(Context context) {
-        List<WorkoutType> list = getAllTypes(context);
-        AppDatabase db = Instance.getInstance(context).db;
-        Collections.sort(list, (o1, o2) -> -Long.compare(db.getLastWorkoutTimeByType(o1.id), db.getLastWorkoutTimeByType(o2.id)));
+    companion object {
+        const val LOG_ID: String = "WorkoutTypeManager"
 
-        return list;
+        const val WORKOUT_TYPE_ID_OTHER: String = "other"
+        const val WORKOUT_TYPE_ID_RUNNING: String = "running"
+        const val WORKOUT_TYPE_ID_WALKING: String = "walking"
+        const val WORKOUT_TYPE_ID_HIKING: String = "hiking"
+        const val WORKOUT_TYPE_ID_CYCLING: String = "cycling"
+        const val WORKOUT_TYPE_ID_INLINE_SKATING: String = "inline_skating"
+        const val WORKOUT_TYPE_ID_SKATEBOARDING: String = "skateboarding"
+        const val WORKOUT_TYPE_ID_ROWING: String = "rowing"
+        const val WORKOUT_TYPE_ID_SWIMMING: String = "swimming"
+        const val WORKOUT_TYPE_ID_TREADMILL: String = "treadmill"
+        const val WORKOUT_TYPE_ID_ROPE_SKIPPING: String = "rope_skipping"
+        const val WORKOUT_TYPE_ID_TRAMPOLINE_JUMPING: String = "trampoline_jumping"
+        const val WORKOUT_TYPE_ID_PUSH_UPS: String = "push-ups"
+        const val WORKOUT_TYPE_ID_PULL_UPS: String = "pull-ups"
+
     }
-
-    public List<WorkoutType> getAllTypes(Context context) {
-        buildPresets(context);
-        checkForNewTypes(context);
-        return new ArrayList<>(allWorkoutTypes); // Return clone to avoid tampering from outside...
-    }
-
-    private List<WorkoutType> checkForNewTypes(Context context) {
-        WorkoutType[] fromDatabase = Instance.getInstance(context).db.workoutTypeDao().findAll();
-        List<String> existingIDs = new ArrayList<>();
-        for (WorkoutType existingType : allWorkoutTypes) {
-            existingIDs.add(existingType.id);
-        }
-
-        List<WorkoutType> newTypes = new ArrayList<>();
-        for (WorkoutType typeFromDb : fromDatabase) {
-            if (!existingIDs.contains(typeFromDb.id)) {
-                newTypes.add(typeFromDb);
-            }
-        }
-        allWorkoutTypes.addAll(newTypes);
-        return newTypes;
-    }
-
-    private void buildPresets(Context context) {
-        if (allWorkoutTypes.size() > 0) return; // Don't build a second time
-        allWorkoutTypes.addAll(Arrays.asList(new WorkoutType(WORKOUT_TYPE_ID_RUNNING,
-                context.getString(R.string.workoutTypeRunning),
-                5,
-                context.getResources().getColor(R.color.colorPrimaryRunning),
-                Icon.RUNNING.name,
-                -1, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_WALKING,
-                        context.getString(R.string.workoutTypeWalking),
-                        5,
-                        context.getResources().getColor(R.color.colorPrimaryRunning),
-                        Icon.WALKING.name,
-                        -1, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_HIKING,
-                        context.getString(R.string.workoutTypeHiking),
-                        5,
-                        context.getResources().getColor(R.color.colorPrimaryHiking),
-                        Icon.HIKING.name,
-                        -1, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_CYCLING,
-                        context.getString(R.string.workoutTypeCycling),
-                        10,
-                        context.getResources().getColor(R.color.colorPrimaryBicycling),
-                        Icon.CYCLING.name,
-                        -1, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_INLINE_SKATING,
-                        context.getString(R.string.workoutTypeInlineSkating),
-                        7,
-                        context.getResources().getColor(R.color.colorPrimarySkating),
-                        Icon.INLINE_SKATING.name,
-                        -1, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_SKATEBOARDING,
-                        context.getString(R.string.workoutTypeSkateboarding),
-                        7,
-                        context.getResources().getColor(R.color.colorPrimarySkating),
-                        Icon.SKATEBOARDING.name,
-                        -1, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_ROWING,
-                        context.getString(R.string.workoutTypeRowing),
-                        7,
-                        context.getResources().getColor(R.color.colorPrimaryWaterSports),
-                        Icon.ROWING.name,
-                        -1, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_SWIMMING,
-                        context.getString(R.string.workoutTypeSwimming),
-                        4,
-                        context.getResources().getColor(R.color.colorPrimaryWaterSports),
-                        Icon.POOL.name,
-                        8, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_OTHER,
-                        context.getString(R.string.workoutTypeOther),
-                        7,
-                        context.getResources().getColor(R.color.colorPrimary),
-                        Icon.OTHER.name,
-                        0, RecordingType.GPS.id),
-                new WorkoutType(WORKOUT_TYPE_ID_TREADMILL,
-                        context.getString(R.string.workoutTypeTreadmill),
-                        5,
-                        context.getResources().getColor(R.color.colorPrimaryRunning),
-                        Icon.RUNNING.name,
-                        -1, RecordingType.INDOOR.id,
-                        R.plurals.workoutStep),
-                new WorkoutType(WORKOUT_TYPE_ID_ROPE_SKIPPING,
-                        context.getString(R.string.workoutTypeRopeSkipping),
-                        3,
-                        context.getResources().getColor(R.color.colorPrimary),
-                        Icon.ROPE_SKIPPING.name,
-                        11, RecordingType.INDOOR.id,
-                        R.plurals.workoutJump),
-                new WorkoutType(WORKOUT_TYPE_ID_TRAMPOLINE_JUMPING,
-                        context.getString(R.string.workoutTypeTrampolineJumping),
-                        3,
-                        context.getResources().getColor(R.color.colorPrimary),
-                        Icon.TRAMPOLINE_JUMPING.name,
-                        4, RecordingType.INDOOR.id,
-                        R.plurals.workoutJump),
-                new WorkoutType(WORKOUT_TYPE_ID_PUSH_UPS,
-                        context.getString(R.string.workoutTypePushUps),
-                        1,
-                        context.getResources().getColor(R.color.colorPrimary),
-                        Icon.PUSH_UPS.name,
-                        6, RecordingType.INDOOR.id,
-                        R.plurals.workoutPushUp),
-                new WorkoutType(WORKOUT_TYPE_ID_PULL_UPS,
-                        context.getString(R.string.workoutTypePullUps),
-                        1,
-                        context.getResources().getColor(R.color.colorPrimary),
-                        Icon.PULL_UPS.name,
-                        6, RecordingType.INDOOR.id,
-                        R.plurals.workoutPullUp)));
-    }
-
 }

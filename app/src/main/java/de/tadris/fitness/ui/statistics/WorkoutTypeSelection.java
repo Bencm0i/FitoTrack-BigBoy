@@ -96,7 +96,7 @@ public class WorkoutTypeSelection extends LinearLayout {
         ArrayList<WorkoutType> workoutTypes = new ArrayList<>();
 
         if (workoutType.id.equals(WorkoutTypeFilter.ID_ALL)) {
-            workoutTypes = (ArrayList<WorkoutType>) WorkoutTypeManager.getInstance().getAllTypes(ctx);
+            workoutTypes = (ArrayList<WorkoutType>) new WorkoutTypeManager(ctx).allWorkoutTypes();
         } else {
             workoutTypes.add(workoutType);
         }

@@ -128,7 +128,6 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
         findViewById<View>(R.id.workoutListImport).setOnClickListener { showImportDialog() }
 
         checkFirstStart()
-        refresh()
     }
 
     private val mHandler = Handler()

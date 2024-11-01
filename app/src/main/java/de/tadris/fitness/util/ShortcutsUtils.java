@@ -24,6 +24,7 @@ import android.widget.ImageView;
 import android.os.Build;
 import android.util.Log;
 
+import androidx.annotation.RequiresApi;
 import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.BlendModeColorFilterCompat;
@@ -47,6 +48,7 @@ public class ShortcutsUtils {
 
     public ShortcutsUtils(Context context) { this.context = context; }
 
+    @RequiresApi(api = Build.VERSION_CODES.M)
     public void updateShortcuts(List<WorkoutType> workoutTypes) {
         // Assuming workoutTypes is sorted by rank
 
@@ -89,7 +91,7 @@ public class ShortcutsUtils {
           return;
       }
       updateShortcuts(
-              WorkoutTypeManager.getInstance().getAllTypesSorted(context)
+              new WorkoutTypeManager(context).getAllTypesSorted()
       );
     }
 }

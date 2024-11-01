@@ -103,7 +103,7 @@ public class Instance {
         if (lastWorkout != null && lastWorkout.end == -1) {
             return restoreRecorder(context, lastWorkout);
         }
-        return new GpsWorkoutRecorder(context, WorkoutTypeManager.getInstance().getWorkoutTypeById(context, WorkoutTypeManager.WORKOUT_TYPE_ID_OTHER));
+        return new GpsWorkoutRecorder(context, new WorkoutTypeManager(context).getWorkoutTypeById(WorkoutTypeManager.WORKOUT_TYPE_ID_OTHER));
     }
 
     private GpsWorkoutRecorder restoreRecorder(Context context, GpsWorkout workout) {

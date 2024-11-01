@@ -58,7 +58,6 @@ import de.tadris.fitness.util.exceptions.NoDataException;
 public class DetailStatsActivity extends FitoTrackActivity {
 
     CombinedChart chart;
-    WorkoutTypeManager workoutTypeManager;
     ArrayList<WorkoutType> workoutTypes;
     AggregationSpan aggregationSpan;
     StatsProvider statsProvider;
@@ -75,7 +74,6 @@ public class DetailStatsActivity extends FitoTrackActivity {
         setTitle(getString(R.string.details));
         setupActionBar();
 
-        workoutTypeManager = WorkoutTypeManager.getInstance();
         statsProvider = new StatsProvider(this);
         chart = findViewById(R.id.stats_detail_chart);
         aggregationSpan = (AggregationSpan) getIntent().getSerializableExtra("aggregationSpan");
@@ -97,7 +95,7 @@ public class DetailStatsActivity extends FitoTrackActivity {
         // Direct adding of the types from the Intent results in black screen...
         workoutTypes = new ArrayList<>();
         for (WorkoutType workoutType : types) {
-            workoutTypes.add(WorkoutTypeManager.getInstance().getWorkoutTypeById(this, workoutType.id));
+            workoutTypes.add(new WorkoutTypeManager(this).getWorkoutTypeById(workoutType.id));
         }
 
         chart.setOnChartGestureListener(new OnChartGestureListener() {

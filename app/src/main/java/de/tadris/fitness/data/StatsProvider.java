@@ -56,10 +56,12 @@ import de.tadris.fitness.util.exceptions.NoDataException;
 public class StatsProvider {
     Context ctx;
     StatsDataProvider dataProvider;
+    WorkoutTypeManager workoutTypeManager;
 
     public StatsProvider(Context ctx) {
         this.ctx = ctx;
         dataProvider = new StatsDataProvider(ctx);
+        workoutTypeManager = new WorkoutTypeManager(ctx);
     }
 
     public enum Reduction {
@@ -86,30 +88,31 @@ public class StatsProvider {
         ArrayList<BarEntry> barEntries = new ArrayList<>();
         int barNumber = 0;
 
-        HashMap<WorkoutType, Float> valuePerType = new HashMap<>();
+        HashMap<String, Float> valuePerType = new HashMap<>();
 
-        ArrayList<StatsDataTypes.DataPoint> workouts = dataProvider.getData(workoutProperty, WorkoutTypeManager.getInstance().getAllTypes(ctx), timeSpan);
+        ArrayList<StatsDataTypes.DataPoint> workouts = dataProvider.getData(workoutProperty, workoutTypeManager.allWorkoutTypes(), timeSpan);
 
         if (workouts.isEmpty()) {
             throw new NoDataException();
         }
 
         for (StatsDataTypes.DataPoint dataPoint : workouts) {
-            Float previousValue = valuePerType.get(dataPoint.workoutType);
+            Float previousValue = valuePerType.get(dataPoint.workoutType.id);
             if (previousValue == null) previousValue = 0f;
 
-            valuePerType.put(dataPoint.workoutType, previousValue + (long) dataPoint.value);
+            valuePerType.put(dataPoint.workoutType.id, previousValue + (long) dataPoint.value);
         }
 
         // Sort numberOfWorkouts map
-        ArrayList<Map.Entry<WorkoutType, Float>> sortedValues = new ArrayList<>(valuePerType.entrySet());
+        ArrayList<Map.Entry<String, Float>> sortedValues = new ArrayList<>(valuePerType.entrySet());
         Collections.sort(sortedValues, (first, second) -> second.getValue().compareTo(first.getValue()));
 
 
-        for (Map.Entry<WorkoutType, Float> entry : sortedValues) {
+        for (Map.Entry<String, Float> entry : sortedValues) {
             float value = entry.getValue();
+            WorkoutType workoutType = new WorkoutTypeManager(ctx).getWorkoutTypeById(entry.getKey());
 
-            barEntries.add(new BarEntry((float) barNumber, value, entry.getKey()));
+            barEntries.add(new BarEntry((float) barNumber, value, workoutType));
 
             barNumber++;
         }
@@ -427,9 +430,9 @@ public class StatsProvider {
     public void setAxisLimits(AxisBase axis, WorkoutProperty property) {
         try {
             axis.setAxisMinimum(dataProvider.getFirstData(
-                    property, WorkoutTypeManager.getInstance().getAllTypes(ctx)).time);
+                    property, workoutTypeManager.allWorkoutTypes()).time);
             axis.setAxisMaximum(dataProvider.getLastData(
-                    property, WorkoutTypeManager.getInstance().getAllTypes(ctx)).time);
+                    property, workoutTypeManager.allWorkoutTypes()).time);
         } catch (NoDataException e) {
             e.printStackTrace();
         }

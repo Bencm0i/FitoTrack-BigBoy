@@ -41,14 +41,14 @@ public class StatsDataProvider {
 
     public StatsDataTypes.DataPoint getFirstData(WorkoutProperty requestedProperty, List<WorkoutType> workoutTypes) throws NoDataException {
         ArrayList<StatsDataTypes.DataPoint> points = getData(requestedProperty, workoutTypes);
-        if (points.size() == 0)
+        if (points.isEmpty())
             throw new NoDataException();
         return points.get(0);
     }
 
     public StatsDataTypes.DataPoint getLastData(WorkoutProperty requestedProperty, List<WorkoutType> workoutTypes) throws NoDataException {
         ArrayList<StatsDataTypes.DataPoint> points = getData(requestedProperty, workoutTypes);
-        if (points.size() == 0)
+        if (points.isEmpty())
             throw new NoDataException();
         return points.get(points.size() - 1);
     }
@@ -59,19 +59,17 @@ public class StatsDataProvider {
 
     public ArrayList<StatsDataTypes.DataPoint> getData(WorkoutProperty requestedProperty, List<WorkoutType> workoutTypes, @Nullable StatsDataTypes.TimeSpan timeSpan) {
         ArrayList<StatsDataTypes.DataPoint> data = new ArrayList<>();
-        List<BaseWorkout> workouts = Instance.getInstance(context).db.getAllWorkouts();
+        List<BaseWorkout> workouts = Instance.getInstance(context).db.getAllWorkoutByType(workoutTypes);
         for (BaseWorkout workout : workouts) {
             if ((timeSpan == null) || timeSpan.contains(workout.start)) {
-                WorkoutType type = workout.getWorkoutType(context);
-                if (workoutTypes.contains(type)) { // in separate if cause getWorkoutType is sometimes costly
-                    if (requestedProperty.getType().canBeApplied(workout)) { // check if property can provide data for workout
-                        try {
-                            double val = getPropertyValue(requestedProperty, workout);
-                            data.add(new StatsDataTypes.DataPoint(type, workout.id, workout.start, val));
-                        } catch (Exception e) {
-                            // This should never happen, cause it is checked by the if clauses above
-                            e.printStackTrace();
-                        }
+                if (requestedProperty.getType().canBeApplied(workout)) { // check if property can provide data for workout
+                    try {
+                        double val = getPropertyValue(requestedProperty, workout);
+                        WorkoutType type = workout.getWorkoutType(context);
+                        data.add(new StatsDataTypes.DataPoint(type, workout.id, workout.start, val));
+                    } catch (Exception e) {
+                        // This should never happen, cause it is checked by the if clauses above
+                        e.printStackTrace();
                     }
                 }
             }

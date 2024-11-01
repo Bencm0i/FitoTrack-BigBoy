@@ -25,6 +25,8 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
 
+import java.util.List;
+
 @Dao
 public interface GpsWorkoutDao {
 
@@ -39,6 +41,9 @@ public interface GpsWorkoutDao {
 
     @Query("SELECT * FROM workout ORDER BY start DESC")
     GpsWorkout[] getWorkouts();
+
+    @Query("SELECT * FROM workout WHERE workoutType IN (:types) ORDER BY start DESC")
+    GpsWorkout[] getWorkoutsByType(List<String> types);
 
     @Query("SELECT * FROM workout ORDER BY start DESC LIMIT 1")
     GpsWorkout getLastWorkout();

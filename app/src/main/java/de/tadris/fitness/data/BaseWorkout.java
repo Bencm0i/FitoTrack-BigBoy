@@ -23,11 +23,9 @@ import android.content.Context;
 
 import androidx.room.ColumnInfo;
 import androidx.room.PrimaryKey;
-import androidx.room.TypeConverters;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -146,7 +144,7 @@ public abstract class BaseWorkout {
 
     @JsonIgnore
     public WorkoutType getWorkoutType(Context context) {
-        return WorkoutTypeManager.getInstance().getWorkoutTypeById(context, workoutTypeId);
+        return new WorkoutTypeManager(context).getWorkoutTypeById(workoutTypeId);
     }
 
     @JsonIgnore

@@ -26,6 +26,6 @@ import de.tadris.fitness.data.preferences.UserMeasurements
 class WorkoutTypeMETProvider(val context: Context) : METProvider {
 
     override fun calculateMET(measurements: UserMeasurements, typeId: String, speedInKmh: Double) =
-        WorkoutTypeManager.getInstance().getWorkoutTypeById(context, typeId).MET.toDouble()
+        WorkoutTypeManager(context).getWorkoutTypeById(typeId)?.MET?.toDouble()
 
 }

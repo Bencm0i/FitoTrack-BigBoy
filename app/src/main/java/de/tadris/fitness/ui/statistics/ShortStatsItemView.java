@@ -30,11 +30,14 @@ import androidx.annotation.Nullable;
 import com.github.mikephil.charting.charts.BarChart;
 import com.github.mikephil.charting.data.BarData;
 
+import java.util.List;
+
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
 import de.tadris.fitness.data.StatsDataProvider;
 import de.tadris.fitness.data.StatsDataTypes;
 import de.tadris.fitness.data.StatsProvider;
+import de.tadris.fitness.data.WorkoutType;
 import de.tadris.fitness.data.WorkoutTypeManager;
 import de.tadris.fitness.ui.FitoTrackActivity;
 import de.tadris.fitness.util.WorkoutProperty;
@@ -58,6 +61,7 @@ public class ShortStatsItemView extends LinearLayout {
         super(context, attrs);
         inflate(context, R.layout.short_stats_item, this);
 
+        WorkoutTypeManager workoutTypeManager = new WorkoutTypeManager(context);
         chart = findViewById(R.id.short_stats_chart);
         timeSpanSelection = findViewById(R.id.short_stats_time_span_selection);
         title = findViewById(R.id.short_stats_title);
@@ -71,12 +75,13 @@ public class ShortStatsItemView extends LinearLayout {
 
         setOnClickListener(view -> context.startActivity(new Intent(getContext(), StatisticsActivity.class)));
 
+        //TODO:Can probably be removed
         long firstWorkoutTime;
         long lastWorkoutTime;
         try {
-            firstWorkoutTime = statsDataProvider.getFirstData(WorkoutProperty.LENGTH, WorkoutTypeManager.getInstance().getAllTypes(context)).time;
-            lastWorkoutTime = statsDataProvider.getLastData(WorkoutProperty.LENGTH, WorkoutTypeManager.getInstance().getAllTypes(context)).time;
-
+            List<WorkoutType> allWorkoutTypes = workoutTypeManager.allWorkoutTypes();
+            firstWorkoutTime = statsDataProvider.getFirstData(WorkoutProperty.LENGTH, allWorkoutTypes).time;
+            lastWorkoutTime = statsDataProvider.getLastData(WorkoutProperty.LENGTH, allWorkoutTypes).time;
         } catch (NoDataException e) {
             return;
         }

@@ -112,7 +112,7 @@ public class AggregatedWorkoutStatisticsActivity extends FitoTrackActivity imple
         workoutTypeIcon = findViewById(R.id.aggregationWorkoutTypeIcon);
         chart = findViewById(R.id.aggregationChart);
 
-        selectedWorkoutType = WorkoutTypeManager.getInstance().getWorkoutTypeById(this, WorkoutTypeManager.WORKOUT_TYPE_ID_RUNNING);
+        selectedWorkoutType = new WorkoutTypeManager(this).getWorkoutTypeById(WorkoutTypeManager.WORKOUT_TYPE_ID_RUNNING);
         informationManager = new WorkoutInformationManager(this);
         selectedInformation = informationManager.getInformation().get(0);
 

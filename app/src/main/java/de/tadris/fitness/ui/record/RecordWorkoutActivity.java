@@ -171,7 +171,7 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         instance = Instance.getInstance(this);
-        activity = WorkoutTypeManager.getInstance().getWorkoutTypeById(this, WorkoutTypeManager.WORKOUT_TYPE_ID_OTHER);
+        activity = new WorkoutTypeManager(this).getWorkoutTypeById(WorkoutTypeManager.WORKOUT_TYPE_ID_OTHER);
 
         // only use NFC when it's enabled in settings AND supported by the device
         this.useNfcStart = instance.userPreferences.getUseNfcStart() &&

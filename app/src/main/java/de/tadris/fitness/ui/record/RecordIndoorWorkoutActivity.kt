@@ -78,7 +78,7 @@ class RecordIndoorWorkoutActivity : RecordWorkoutActivity() {
                 activity = workoutType
             } else {
                 val workoutTypeId = intent.getStringExtra(WORKOUT_TYPE_EXTRA)
-                activity = WorkoutTypeManager.getInstance().getWorkoutTypeById(this, workoutTypeId)
+                activity = workoutTypeId?.let { WorkoutTypeManager(this).getWorkoutTypeById(it) }
             }
             instance.recorder = IndoorWorkoutRecorder(applicationContext, activity)
         }

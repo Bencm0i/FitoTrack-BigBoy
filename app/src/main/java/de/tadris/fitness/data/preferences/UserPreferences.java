@@ -507,7 +507,7 @@ public class UserPreferences {
         Set<String> typeIDs = preferences.getStringSet(STATISTICS_SELECTED_TYPES, DEFAULT_STATISTICS_SELECTED_TYPES);
         List<WorkoutType> types = new ArrayList<>();
         for(String type:typeIDs) {
-            types.add(WorkoutTypeManager.getInstance().getWorkoutTypeById(ctx, type));
+            types.add(new WorkoutTypeManager(ctx).getWorkoutTypeById(type));
         }
         return types;
     }

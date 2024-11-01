@@ -32,6 +32,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Database(version = 17, entities = {
         GpsWorkout.class,
@@ -69,31 +70,43 @@ public abstract class AppDatabase extends RoomDatabase {
         return workout;
     }
 
-    public List<BaseWorkout> getAllWorkouts() {
+    private List<BaseWorkout> mergeWorkouts (List<BaseWorkout> leftList, List<BaseWorkout> rightList) {
         List<BaseWorkout> allWorkouts = new ArrayList<>();
 
-        List<GpsWorkout> gpsWorkouts = new ArrayList<>(Arrays.asList(gpsWorkoutDao().getWorkouts()));
-        List<IndoorWorkout> indoorWorkouts = new ArrayList<>(Arrays.asList(indoorWorkoutDao().getWorkouts()));
-
-
         // Merging gps workouts indoor workouts
-        while (gpsWorkouts.size() > 0 && indoorWorkouts.size() > 0) {
-            GpsWorkout firstGpsWorkout = gpsWorkouts.get(0);
-            IndoorWorkout firstIndoorWorkout = indoorWorkouts.get(0);
-            if (firstGpsWorkout.start > firstIndoorWorkout.start) {
-                allWorkouts.add(gpsWorkouts.remove(0));
+        while (!leftList.isEmpty() && !rightList.isEmpty()) {
+            BaseWorkout leftWorkout = leftList.get(0);
+            BaseWorkout rightWorkout = rightList.get(0);
+            if (leftWorkout.start > rightWorkout.start) {
+                allWorkouts.add(leftList.remove(0));
             } else {
-                allWorkouts.add(indoorWorkouts.remove(0));
+                allWorkouts.add(rightList.remove(0));
             }
         }
-        if (gpsWorkouts.size() > 0) {
-            allWorkouts.addAll(gpsWorkouts);
+        if (!leftList.isEmpty()) {
+            allWorkouts.addAll(leftList);
         }
-        if (indoorWorkouts.size() > 0) {
-            allWorkouts.addAll(indoorWorkouts);
+        if (!rightList.isEmpty()) {
+            allWorkouts.addAll(rightList);
         }
 
         return allWorkouts;
+    }
+
+    public List<BaseWorkout> getAllWorkoutByType(@NonNull List<WorkoutType> types) {
+        List<String> typeIds = types.stream().map( workoutType -> workoutType.id).collect(Collectors.toList());
+
+        List<BaseWorkout> gpsWorkouts = new ArrayList<>(Arrays.asList(gpsWorkoutDao().getWorkoutsByType(typeIds)));
+        List<BaseWorkout> indoorWorkouts = new ArrayList<>(Arrays.asList(indoorWorkoutDao().getWorkoutsByType(typeIds)));
+
+        return mergeWorkouts(gpsWorkouts, indoorWorkouts);
+    }
+
+    public List<BaseWorkout> getAllWorkouts() {
+        List<BaseWorkout> gpsWorkouts = new ArrayList<>(Arrays.asList(gpsWorkoutDao().getWorkouts()));
+        List<BaseWorkout> indoorWorkouts = new ArrayList<>(Arrays.asList(indoorWorkoutDao().getWorkouts()));
+
+        return mergeWorkouts(gpsWorkouts, indoorWorkouts);
     }
 
     public long getLastWorkoutTimeByType(String type) {

@@ -19,7 +19,6 @@ class EditTagActivity : InformationActivity() {
     }
 
     private val tagManager = TagManager(this)
-    private var isNewTag = false
     private lateinit var tag: Tag
 
     override fun initRoot() {
@@ -32,10 +31,8 @@ class EditTagActivity : InformationActivity() {
         val tagId = if (intent != null && intent.extras != null) intent.extras!!.getString(EXTRA_TAG, "") else ""
 
         if (tagId == "") {
-            isNewTag = true
             tag = Tag("", "", 0)
         } else {
-            isNewTag = false
             tag = tagManager.getTagFromId(tagId)!!
         }
 
@@ -68,9 +65,11 @@ class EditTagActivity : InformationActivity() {
         return true
     }
 
+    private fun isNewTag() = tag.id == ""
+
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        menu.findItem(R.id.actionSaveWorkoutType).setIcon(if (isNewTag) R.drawable.ic_add_white else R.drawable.ic_save)
-        menu.findItem(R.id.actionDeleteWorkoutType).setVisible(!isNewTag)
+        menu.findItem(R.id.actionSaveWorkoutType).setIcon(if (isNewTag()) R.drawable.ic_add_white else R.drawable.ic_save)
+        menu.findItem(R.id.actionDeleteWorkoutType).setVisible(!isNewTag())
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -86,7 +85,7 @@ class EditTagActivity : InformationActivity() {
     }
 
     private fun checkAndSave() {
-        if (isNewTag) {
+        if (isNewTag()) {
             if (!tagManager.nameExists(tag.name)) {
                 tagManager.createTag(tag.name, tag.color)
             }

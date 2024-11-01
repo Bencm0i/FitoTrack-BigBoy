@@ -260,7 +260,7 @@ public class StatsHistoryFragment extends StatsFragment {
         List<WorkoutType> selected = preferences.getStatisticsSelectedTypes();
         if (selected.size() == 0 || selected.get(0) == null) {
             selected.clear();
-            selected.addAll(WorkoutTypeManager.getInstance().getAllTypes(context));
+            selected.addAll(new WorkoutTypeManager(context).allWorkoutTypes());
         }
         selection.setSelectedWorkoutTypes(selected);
 
