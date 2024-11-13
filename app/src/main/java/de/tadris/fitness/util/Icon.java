@@ -49,12 +49,14 @@ public enum Icon {
     ADD("add", R.drawable.ic_add_white),
     DOWNHILL_SKI("downhill_ski", R.drawable.ic_downhill_ski),
     CROSS_COUNTRY_SKI("cross_country_ski", R.drawable.ic_cross_country_ski),
+    SNOWBOARD("snowboard", R.drawable.ic_snowboard),
     ROPE_SKIPPING("rope_skipping", R.drawable.ic_rope_skipping),
     PUSH_UPS("push_ups", R.drawable.ic_push_ups),
     PULL_UPS("pull_ups", R.drawable.ic_pull_ups),
     TRAMPOLINE_JUMPING("trampoline_jumping", R.drawable.ic_trampoline_jumping),
     WHEELCHAIR("wheelchair", R.drawable.ic_wheelchair),
     WHEELCHAIR_FAST("wheelchair_fast", R.drawable.ic_wheelchair_fast),
+    SWIMRUN("swimrun", R.drawable.ic_swimrun),
     OTHER("other", R.drawable.ic_other);
 
     public final String name;
