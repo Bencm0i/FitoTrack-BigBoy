@@ -10,4 +10,7 @@
         <attr name="currentText" format="string" />
         <attr name="swapText" format="string" />
     </declare-styleable>
+    <declare-styleable name="RouteIconView">
+        <attr name="strokeWidth" format="dimension" />
+    </declare-styleable>
 </resources>

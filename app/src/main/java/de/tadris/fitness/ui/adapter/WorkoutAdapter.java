@@ -36,6 +36,7 @@ import de.tadris.fitness.R;
 import de.tadris.fitness.data.BaseWorkout;
 import de.tadris.fitness.data.GpsWorkout;
 import de.tadris.fitness.data.IndoorWorkout;
+import de.tadris.fitness.ui.workout.RouteIconView;
 import de.tadris.fitness.util.Icon;
 
 public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutViewHolder>{
@@ -50,6 +51,7 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         final TextView typeText;
         final TextView commentText;
         final ImageView iconView;
+        final RouteIconView routeView;
 
         WorkoutViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -60,6 +62,7 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
             typeText=   itemView.findViewById(R.id.workoutType);
             commentText=itemView.findViewById(R.id.workoutComment);
             iconView = itemView.findViewById(R.id.workoutImage);
+            routeView = itemView.findViewById(R.id.workoutRoute);
         }
     }
 
@@ -100,9 +103,12 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         }
         if (workout instanceof GpsWorkout) {
             holder.lengthText.setText(Instance.getInstance(context).distanceUnitUtils.getDistance(((GpsWorkout) workout).length));
+            holder.routeView.setVisibility(View.VISIBLE);
+            holder.routeView.setWorkout((GpsWorkout) workout);
         } else if (workout instanceof IndoorWorkout) {
             int repetitions = ((IndoorWorkout) workout).repetitions;
             holder.lengthText.setText(repetitions + " " + context.getResources().getQuantityString(workout.getWorkoutType(context).repeatingExerciseName, repetitions));
+            holder.routeView.setVisibility(View.GONE);
         }
         holder.timeText.setText(Instance.getInstance(context).distanceUnitUtils.getHourMinuteTime(workout.duration));
         holder.iconView.setImageResource(Icon.getIcon(workout.getWorkoutType(context).icon));
