@@ -50,6 +50,7 @@ public class InformationManager {
             information.add(new AverageSpeedTotal(context));
             information.add(new AveragePace(context));
             information.add(new Ascent(context));
+            information.add(new Elevation(context));
         }
         if (mode == RecordingType.INDOOR) {
             information.add(new Repetitions(context));

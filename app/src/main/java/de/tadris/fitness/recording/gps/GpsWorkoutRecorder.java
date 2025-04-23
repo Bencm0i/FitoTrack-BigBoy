@@ -343,6 +343,15 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
         return (int) ascent;
     }
 
+    public int getElevation() {
+        GpsSample lastSample = getLastSample();
+        if (lastSample != null) {
+            return (int) lastSample.elevation;
+        } else {
+            return 0;
+        }
+    }
+
     // in m/s
     public double getAvgSpeed() {
         return distance / (double) (getDuration() / 1000);
