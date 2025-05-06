@@ -78,15 +78,17 @@ public class ShowIndoorWorkoutActivity extends IndoorWorkoutActivity implements 
                     getString(R.string.approxSymbol) + getString(R.string.workoutSpeed), distanceUnitUtils.getSpeed(estimatedSpeed));
         }
 
-        addTitle(getString(R.string.workoutFrequency));
+        if (workout.maxFrequency > 0) {
+            addTitle(getString(R.string.workoutFrequency));
 
-        if (hasSamples()) {
-            addKeyValue(getString(R.string.workoutAvgFrequencyShort), UnitUtils.round(workout.avgFrequency, 2) + " " + UnitUtils.unitHertzShort,
-                    getString(R.string.workoutMaxFrequency), UnitUtils.round(workout.maxFrequency, 2) + " " + UnitUtils.unitHertzShort);
+            if(hasSamples()) {
+                addKeyValue(getString(R.string.workoutAvgFrequencyShort), UnitUtils.round(workout.avgFrequency, 2) + " " + UnitUtils.unitHertzShort,
+                        getString(R.string.workoutMaxFrequency), UnitUtils.round(workout.maxFrequency, 2) + " " + UnitUtils.unitHertzShort);
 
-            addDiagram(new FrequencyConverter(this));
-        } else {
-            addKeyValue(getString(R.string.workoutAvgFrequencyShort), UnitUtils.round(workout.avgFrequency, 2) + " " + UnitUtils.unitHertzShort);
+                addDiagram(new FrequencyConverter(this));
+            } else {
+                addKeyValue(getString(R.string.workoutAvgFrequencyShort), UnitUtils.round(workout.avgFrequency, 2) + " " + UnitUtils.unitHertzShort);
+            }
         }
 
         if (workout.hasHeartRateData()) {

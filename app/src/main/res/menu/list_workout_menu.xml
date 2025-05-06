@@ -24,4 +24,7 @@
     <item
         android:id="@+id/actionOpenStatisticss"
         android:title="@string/workout_statistics" />
+    <item
+        android:id="@+id/actionOpenWearSync"
+        android:title="@string/wear_sync" />
 </menu>

@@ -54,6 +54,7 @@ import de.tadris.fitness.ui.record.RecordWorkoutActivity
 import de.tadris.fitness.ui.settings.FitoTrackSettingsActivity
 import de.tadris.fitness.ui.statistics.ShortStatsView
 import de.tadris.fitness.ui.statistics.StatisticsActivity
+import de.tadris.fitness.ui.wear.WearSyncActivity
 import de.tadris.fitness.ui.workout.EnterWorkoutActivity
 import de.tadris.fitness.ui.workout.ShowGpsWorkoutActivity
 import de.tadris.fitness.util.DialogUtils
@@ -351,6 +352,10 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
         if (id == R.id.actionOpenStatisticss) {
             //startActivity(Intent(this, AggregatedWorkoutStatisticsActivity::class.java))
             startActivity(Intent(this, StatisticsActivity::class.java))
+            return true
+        }
+        if (id == R.id.actionOpenWearSync) {
+            startActivity(Intent(this, WearSyncActivity::class.java))
             return true
         }
         return super.onOptionsItemSelected(item)

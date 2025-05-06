@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  ~ Copyright (c) 2020 Jannis Scheibe <jannis@tadris.de>
+  ~ Copyright (c) 2025 Jannis Scheibe <jannis@tadris.de>
   ~
   ~ This file is part of FitoTrack
   ~
@@ -33,6 +33,7 @@
         <item>Martin Gotthard</item>
         <item>David Nelles</item>
         <item>Michał voltar13 Zwierski</item>
+        <item>Bart Vullings</item>
     </string-array>
 
 </resources>

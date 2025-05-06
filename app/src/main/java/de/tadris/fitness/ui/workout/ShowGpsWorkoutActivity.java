@@ -124,7 +124,7 @@ public class ShowGpsWorkoutActivity extends GpsWorkoutActivity implements Dialog
             addKeyValue(getString(R.string.workoutAvgSpeedShort), distanceUnitUtils.getSpeed(workout.avgSpeed));
         }
 
-        if (workout.hasHeartRateData()) {
+        if (workout.hasHeartRateData() && hasSamples()) {
             addTitle(getString(R.string.workoutHeartRate));
             addKeyValue(getString(R.string.workoutAvgHeartRate), workout.avgHeartRate +" "+ getString(R.string.unitHeartBeatsPerMinute),
                     getString(R.string.workoutMaxHeartRate), workout.maxHeartRate +" "+ getString(R.string.unitHeartBeatsPerMinute));

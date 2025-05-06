@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Jannis Scheibe <jannis@tadris.de>
+ * Copyright (c) 2025 Jannis Scheibe <jannis@tadris.de>
  *
  * This file is part of FitoTrack
  *
@@ -101,8 +101,13 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         if (workout instanceof GpsWorkout) {
             holder.lengthText.setText(Instance.getInstance(context).distanceUnitUtils.getDistance(((GpsWorkout) workout).length));
         } else if (workout instanceof IndoorWorkout) {
-            int repetitions = ((IndoorWorkout) workout).repetitions;
-            holder.lengthText.setText(repetitions + " " + context.getResources().getQuantityString(workout.getWorkoutType(context).repeatingExerciseName, repetitions));
+            try {
+                int repetitions = ((IndoorWorkout) workout).repetitions;
+                String repeatingExerciseName = context.getResources().getQuantityString(workout.getWorkoutType(context).repeatingExerciseName, repetitions);
+                holder.lengthText.setText(repetitions + " " + repeatingExerciseName);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
         holder.timeText.setText(Instance.getInstance(context).distanceUnitUtils.getHourMinuteTime(workout.duration));
         holder.iconView.setImageResource(Icon.getIcon(workout.getWorkoutType(context).icon));
