@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Jannis Scheibe <jannis@tadris.de>
+ * Copyright (c) 2025 Jannis Scheibe <jannis@tadris.de>
  *
  * This file is part of FitoTrack
  *
@@ -111,11 +111,11 @@ public abstract class BaseWorkout {
     public long intervalSetUsedId = 0;
 
     // returns a file name string without suffix that can be used for exports
-    public String getExportFileName() {
+    public String getExportFileName(Context context) {
         if (!getSafeComment().isEmpty()) {
-            return String.format("workout-%s-%s", getSafeDateString(), getSafeComment());
+            return String.format("workout-%s-%s-%s", getSafeDateString(), getSafeWorkoutTypeTitle(context), getSafeComment());
         } else {
-            return String.format("workout-%s", getSafeDateString());
+            return String.format("workout-%s-%s", getSafeDateString(), getSafeWorkoutTypeTitle(context));
         }
     }
 
@@ -132,8 +132,13 @@ public abstract class BaseWorkout {
     @JsonIgnore
     public String getSafeComment() {
         if (comment == null) return "";
-        String safeComment = this.comment.replaceAll("[^0-9a-zA-Z-_]+", "_"); // replace all unwanted chars by `_`
+        String safeComment = this.comment.replaceAll("\\P{LD}", "_"); // leave Unicode letters & digits, replace other chars by "_"
         return safeComment.substring(0, Math.min(safeComment.length(), 50)); // cut the comment after 50 Chars
+    }
+
+    @JsonIgnore
+    public String getSafeWorkoutTypeTitle(Context context) {
+        return this.getWorkoutType(context).title.replaceAll("\\P{LD}", "_");
     }
 
     @JsonIgnore
