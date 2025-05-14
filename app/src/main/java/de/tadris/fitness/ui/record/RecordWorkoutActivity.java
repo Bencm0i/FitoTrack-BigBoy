@@ -870,6 +870,8 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
         if (instance.recorder.isResumed()) {
             startPopupButton.setVisibility(View.GONE);
             showStartButton();
+            //Deactivate auto pause, to prevent automatic resume.
+            instance.recorder.preventAutoPause();
             instance.recorder.pause();
             updateStartButton(true, R.string.actionResume, v -> {
                 if (instance.recorder.isPaused()) {
@@ -878,6 +880,8 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
             });
         } else if (instance.recorder.isPaused()) {
             instance.recorder.resume();
+            //Activate auto pause in case it is activated in the preferences.
+            instance.recorder.resetAutoPause();
             hideStartButton();
         }
         invalidateOptionsMenu();
@@ -940,7 +944,7 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
         menu.findItem(R.id.actionEditHint).setVisible(preparationPhase);
         menu.findItem(R.id.actionConnectHR).setVisible(isBluetoothSupported());
         MenuItem pauseResumeItem = menu.findItem(R.id.actionManualPause);
-        if (!instance.recorder.isAutoPauseEnabled() && instance.recorder.isActive() && !preparationPhase) {
+        if (instance.recorder.isActive() && !preparationPhase) {
             pauseResumeItem.setVisible(true);
             pauseResumeItem.setIcon(instance.recorder.isResumed() ? R.drawable.ic_pause : R.drawable.ic_resume);
         } else {

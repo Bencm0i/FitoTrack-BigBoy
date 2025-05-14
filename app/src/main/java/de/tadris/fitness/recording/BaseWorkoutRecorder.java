@@ -20,6 +20,7 @@
 package de.tadris.fitness.recording;
 
 import android.content.Context;
+import android.util.Log;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -280,8 +281,15 @@ public abstract class BaseWorkoutRecorder {
         return lastHRBatteryLevel;
     }
 
-    public boolean isAutoPauseEnabled() {
-        return useAutoPause;
+    public void preventAutoPause() {
+        useAutoPause = false;
+        Log.i("WorkoutRecorder", "Auto pause is manually deactivated.");
+    }
+
+    public void resetAutoPause() {
+        UserPreferences prefs = Instance.getInstance(context).userPreferences;
+        useAutoPause = prefs.getUseAutoPause();
+        Log.i("WorkoutRecorder", "Reset auto pause to the preference settings.");
     }
 
     public boolean isActive() {
