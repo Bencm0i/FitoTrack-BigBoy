@@ -168,6 +168,7 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:screenOrientation="portrait" />
         <activity android:name=".ui.workout.EditWorkoutStartEndActivity" />
+        <activity android:name=".ui.wear.WearSyncActivity" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

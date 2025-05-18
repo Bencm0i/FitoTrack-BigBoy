@@ -55,10 +55,6 @@ public class WorkoutTypeManager {
             WORKOUT_TYPE_ID_CLIMBING
     );
 
-    public static final List<String> HIDDEN_FROM_SELECTION = Arrays.asList(
-            WORKOUT_TYPE_ID_CLIMBING
-    );
-
     private List<WorkoutType> allWorkoutTypes = new ArrayList<>();
 
     public String str;
