@@ -946,6 +946,12 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
         } else {
             pauseResumeItem.setVisible(false);
         }
+        MenuItem stopItem = menu.findItem(R.id.actionRecordingStop);
+        if (isRestrictedInput()) {
+            stopItem.setIcon(R.drawable.ic_lock);
+        } else {
+           stopItem.setTitle(getString(R.string.stop));
+        }
         return super.onPrepareOptionsMenu(menu);
     }
 
