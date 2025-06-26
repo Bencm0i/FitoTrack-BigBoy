@@ -944,7 +944,7 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
         menu.findItem(R.id.actionEditHint).setVisible(preparationPhase);
         menu.findItem(R.id.actionConnectHR).setVisible(isBluetoothSupported());
         MenuItem pauseResumeItem = menu.findItem(R.id.actionManualPause);
-        if (instance.recorder.isActive() && !preparationPhase) {
+        if (instance.recorder.isActive() && !preparationPhase && !isRestrictedInput()) {
             pauseResumeItem.setVisible(true);
             pauseResumeItem.setIcon(instance.recorder.isResumed() ? R.drawable.ic_pause : R.drawable.ic_resume);
         } else {
