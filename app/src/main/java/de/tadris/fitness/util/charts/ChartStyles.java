@@ -42,6 +42,7 @@ import com.github.mikephil.charting.data.ChartData;
 import com.github.mikephil.charting.data.CombinedData;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.github.mikephil.charting.formatter.ValueFormatter;
+import com.github.mikephil.charting.interfaces.datasets.IBarDataSet;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -114,20 +115,32 @@ public class ChartStyles {
     }
 
     public static void defaultHistogram(BarChart chart, FitoTrackActivity context, ValueFormatter xValueFormatter, ValueFormatter yValueFormatter) {
-        float min = chart.getBarData().getDataSets().get(0).getEntryForIndex(0).getX();
-        int nBins = chart.getBarData().getDataSets().get(0).getEntryCount();
-        float max = chart.getBarData().getDataSets().get(0).getEntryForIndex(nBins - 1).getX();
+        if (!chart.getBarData().getDataSets().isEmpty()) {
+            IBarDataSet dataSet = chart.getBarData().getDataSets().get(0);
+            int nBins = dataSet.getEntryCount();
 
-        // now that we know the meta inf, set the bars to positions between indices, so we can use an IndexAxisValueFormatter
-        // simultaneously construct the new labels
-        String[] labels = new String[nBins + 1];
-        float barWidth = (float) ((max - min) / (nBins - 1));
-        for (int i = 0; i < nBins; i++) {
-            chart.getBarData().getDataSets().get(0).getEntryForIndex(i).setX(i + 0.5f);
-            labels[i] = xValueFormatter.getFormattedValue((float) (min + (i + 0.5) * barWidth));//distanceUnitUtils.getPace(1/x/60, false, false);
+            if (nBins > 0)
+            {
+                float min = dataSet.getEntryForIndex(0).getX();
+                float max = dataSet.getEntryForIndex(nBins - 1).getX();
+
+                // now that we know the meta inf, set the bars to positions between indices, so we can use an IndexAxisValueFormatter
+                // simultaneously construct the new labels
+                String[] labels = new String[nBins + 1];
+                float barWidth = (float) ((max - min) / (nBins - 1));
+                for (int i = 0; i < nBins; i++) {
+                    chart.getBarData().getDataSets().get(0).getEntryForIndex(i).setX(i + 0.5f);
+                    labels[i] = xValueFormatter.getFormattedValue((float) (min + (i + 0.5) * barWidth));//distanceUnitUtils.getPace(1/x/60, false, false);
+                }
+                labels[nBins] = xValueFormatter.getFormattedValue((float) (min + (nBins + 0.5) * barWidth));
+
+
+                chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+                chart.getXAxis().setLabelCount(labels.length);
+                chart.getXAxis().setAxisMinimum(-0.5f);
+                chart.getXAxis().setAxisMaximum(nBins + 0.5f);
+            }
         }
-        labels[nBins] = xValueFormatter.getFormattedValue((float) (min + (nBins + 0.5) * barWidth));
-
 
         chart.getBarData().setBarWidth(1);
         chart.getBarData().setDrawValues(false);
@@ -138,16 +151,12 @@ public class ChartStyles {
         chart.getXAxis().setLabelRotationAngle(-90);
         chart.getAxisLeft().setEnabled(true);
         chart.getAxisLeft().setDrawGridLines(true);
-        chart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
         chart.getXAxis().setGranularity(1);
-        chart.getXAxis().setLabelCount(labels.length);
         float shiftY = chart.getData().getYMax() / 6;
         chart.getAxisLeft().setAxisMinimum(0 - shiftY + 0.1f * shiftY);
         chart.getAxisLeft().setGranularity(shiftY);
         chart.setScaleEnabled(false);
         chart.setNestedScrollingEnabled(false);
-        chart.getXAxis().setAxisMinimum(-0.5f);
-        chart.getXAxis().setAxisMaximum(nBins + 0.5f);
         chart.getAxisLeft().setValueFormatter(yValueFormatter);
         chart.getXAxis().setTextColor(context.getThemeTextColor());
         chart.getAxisLeft().setTextColor(context.getThemeTextColor());

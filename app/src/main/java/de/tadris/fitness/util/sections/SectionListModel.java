@@ -155,8 +155,10 @@ public class SectionListModel {
             }
         }
 
-        sections.get(worst).worst = true;
-        sections.get(best).best = true;
+        if (!sections.isEmpty()) {
+            sections.get(worst).worst = true;
+            sections.get(best).best = true;
+        }
 
         return sections;
     }

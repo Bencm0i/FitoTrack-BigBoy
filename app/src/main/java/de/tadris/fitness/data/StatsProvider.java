@@ -187,24 +187,29 @@ public class StatsProvider {
     }
 
     public BarDataSet createWeightedHistogramData(List<Double> values, List<Double> weights, int bins, String label) {
-        Collections.sort(values);
-        double min = values.get(0);
-        double max = values.get(values.size()-1);
-        double binWidth = (max-min)/bins;
-        double[] histogram = new double[bins];
-        int binIndex = 0;
-
-        for (int i = 0; i < values.size(); i++) {
-            if (values.get(i) <= min((binIndex + 1) * binWidth + min, max))
-                histogram[binIndex] += weights.get(i);
-            else {
-                binIndex++;
-            }
-        }
-
         ArrayList<BarEntry> barEntries = new ArrayList<>();
-        for (int i = 0; i < bins; i++) {
-            barEntries.add(new BarEntry((float) (min + binWidth * i), (float) histogram[i]));
+
+        if (!values.isEmpty() && weights.size() >= values.size()) {
+
+            Collections.sort(values);
+            double min = values.get(0);
+            double max = values.get(values.size() - 1);
+            double binWidth = (max - min) / bins;
+            double[] histogram = new double[bins];
+            int binIndex = 0;
+
+            for (int i = 0; i < values.size(); i++) {
+                if (values.get(i) <= min((binIndex + 1) * binWidth + min, max))
+                    histogram[binIndex] += weights.get(i);
+                else {
+                    binIndex++;
+                }
+            }
+
+
+            for (int i = 0; i < bins; i++) {
+                barEntries.add(new BarEntry((float) (min + binWidth * i), (float) histogram[i]));
+            }
         }
 
         return DataSetStyles.applyDefaultBarStyle(ctx,
