@@ -562,6 +562,8 @@
         <item quantity="other">%d satellites</item>
     </plurals>
     <string name="wear_sync">Watch Sync</string>
+    <string name="wear_sync_new">New watch</string>
+    <string name="wear_sync_del">Delete watch?</string>
     <string name="wear_icon_desc">Watch sync icon</string>
     <string name="wear_connecting_to">Connecting to watch</string>
     <string name="wear_connected_to">Connected to watch, syncing workouts. Stay on this screen, long workouts can take a couple of minutes to transfer.</string>
