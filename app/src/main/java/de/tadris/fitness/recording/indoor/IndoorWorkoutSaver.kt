@@ -60,7 +60,7 @@ class IndoorWorkoutSaver(private val context: Context, workoutData: IndoorWorkou
 
     private fun setStartEnd() {
         // Recalculate start and end time by cutting start and end pause
-        if (samples.isEmpty()) return
+        if (samples.size <= 1) return
         workout.start = samples.first().absoluteTime
         workout.end = samples.last().absoluteEndTime
         workout.pauseDuration = WorkoutCalculator.calculatePauseDuration(getBaseWorkoutData())
@@ -85,6 +85,7 @@ class IndoorWorkoutSaver(private val context: Context, workoutData: IndoorWorkou
     }
 
     private fun setMaxAvgFrequency() {
+        if (samples.isEmpty()) return
         workout.avgFrequency = 1000 * workout.repetitions.toDouble() / workout.duration
         workout.maxFrequency = samples.maxOf { it.frequency }
     }
@@ -97,6 +98,7 @@ class IndoorWorkoutSaver(private val context: Context, workoutData: IndoorWorkou
     }
 
     private fun setHeartRate() {
+        if (samples.isEmpty()) return
         var heartRateSum = 0
         var maxHeartRate = -1
         for (sample in samples) {

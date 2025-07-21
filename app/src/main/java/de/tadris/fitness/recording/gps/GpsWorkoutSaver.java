@@ -203,6 +203,7 @@ public class GpsWorkoutSaver {
     }
 
     private double getAverageElevation(List<GpsSample> samples) {
+        if (samples.isEmpty()) return 0;
         double elevationSum = 0; // Sum of elevation
         for (GpsSample sample : samples) {
             elevationSum += sample.elevation;
