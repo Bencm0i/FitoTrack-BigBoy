@@ -160,6 +160,7 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
     private boolean voiceFeedbackAvailable = false;
     private Thread updater;
     private boolean finished;
+    private Boolean isDiscarded = false;
 
     /**
      * This ensures that the workout is only started once. Different threads (user input, auto start)
@@ -464,9 +465,25 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
                     saveAndClose();
                 }
             } else {
-                Toast.makeText(this, R.string.workoutDiscarded, Toast.LENGTH_LONG).show();
-                instance.recorder.discard();
-                activityFinish();
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.noActivityRecorded)
+                        .setMessage(R.string.noActivityRecordedSummary)
+                        .setPositiveButton(R.string.discard, (dialog, which) -> {
+                            isDiscarded = true;
+                            //Toast.makeText(this, R.string.workoutDiscarded, Toast.LENGTH_LONG).show();
+                            instance.recorder.discard();
+                            activityFinish();
+
+                        })
+                        .setNegativeButton(R.string.keep, (dialog, which) -> {
+                            isDiscarded = false;
+                            if (askForComment) {
+                                showEnterDescriptionDialog();
+                            } else {
+                                saveAndClose();
+                            }
+                        })
+                        .create().show();
             }
         } else {
             activityFinish();
@@ -480,7 +497,7 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
 
     private boolean save() {
         if (instance.recorder.getState() != GpsWorkoutRecorder.RecordingState.IDLE) {
-            if (instance.recorder.hasRecordedSomething()) {
+            if (/*instance.recorder.hasRecordedSomething() &&*/ !isDiscarded) {
                 instance.recorder.save();
                 return true;
             } else {
