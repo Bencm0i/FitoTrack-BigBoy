@@ -19,6 +19,7 @@
 
 package de.tadris.fitness.ui.adapter;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,12 +43,14 @@ public class WorkoutTypeAdapter extends RecyclerView.Adapter<WorkoutTypeAdapter.
         final View root;
         final TextView nameText;
         final ImageView iconView;
+        final ImageView hintButton;
 
         WorkoutTypeHolder(@NonNull View itemView) {
             super(itemView);
             this.root = itemView;
             nameText = itemView.findViewById(R.id.workoutTypeName);
             iconView = itemView.findViewById(R.id.workoutTypeImage);
+            hintButton = itemView.findViewById(R.id.actionRecordWorkoutHint);
         }
     }
 
@@ -63,6 +66,7 @@ public class WorkoutTypeAdapter extends RecyclerView.Adapter<WorkoutTypeAdapter.
     public WorkoutTypeHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         // create a new view
         View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.view_workout_type, parent, false);
+
         return new WorkoutTypeHolder(v);
     }
 
@@ -73,7 +77,27 @@ public class WorkoutTypeAdapter extends RecyclerView.Adapter<WorkoutTypeAdapter.
         holder.iconView.setImageResource(Icon.getIcon(type.icon));
         holder.iconView.setColorFilter(type.color);
         holder.nameText.setText(type.title);
+        if (assignHintsForActivities(type.id,holder.root.getContext()).isEmpty())
+            holder.hintButton.setVisibility(ImageView.INVISIBLE);
         holder.root.setOnClickListener(v -> listener.onItemSelect(position, type));
+        holder.hintButton.setOnClickListener(v -> listener.onHintSelect(position, type));
+    }
+
+    private String assignHintsForActivities(String activityId, Context context){
+        switch(activityId){
+            case "running":
+                return context.getString(R.string.runningRecordingHint);
+            case "treadmill":
+                return context.getString(R.string.treadmillRecordingHint);
+            case "rope_skipping":
+                return context.getString(R.string.ropeSkippingRecordingHint);
+            case "trampoline_jumping":
+                return context.getString(R.string.trampolineJumpingRecordingHint);
+            case "push-ups":
+                return context.getString(R.string.pushUpsRecordingHint);
+            default:
+                return "";
+        }
     }
 
     // Return the size of your dataset (invoked by the layout manager)
@@ -84,6 +108,7 @@ public class WorkoutTypeAdapter extends RecyclerView.Adapter<WorkoutTypeAdapter.
 
     public interface WorkoutTypeAdapterListener {
         void onItemSelect(int pos, WorkoutType type);
+        void onHintSelect(int pos, WorkoutType type);
     }
 
 

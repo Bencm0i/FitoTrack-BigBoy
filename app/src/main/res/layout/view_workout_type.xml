@@ -40,11 +40,19 @@
 
         <TextView
             android:id="@+id/workoutTypeName"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:layout_margin="5dp"
             android:text="@string/workoutTypeRunning"
             android:textAppearance="@android:style/TextAppearance.Material.Large" />
+
+        <ImageView
+            android:id="@+id/actionRecordWorkoutHint"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:src="@drawable/ic_help"
+            app:tint="@android:color/primary_text_light" />
 
     </LinearLayout>
 

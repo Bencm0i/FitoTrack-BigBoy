@@ -22,7 +22,9 @@ package de.tadris.fitness.ui.dialog;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.Context;
 import android.content.Intent;
+import android.widget.Toast;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -75,6 +77,32 @@ public class SelectWorkoutTypeDialog implements WorkoutTypeAdapter.WorkoutTypeAd
             openAddCustomWorkoutActivity();
         } else {
             listener.onSelectWorkoutType(type);
+        }
+    }
+
+    @Override
+    public void onHintSelect(int pos, WorkoutType type) {
+        new AlertDialog.Builder(dialog.getContext())
+                .setTitle(type.title)
+                .setMessage(assignHintsForActivities(type.id, dialog.getContext()))
+                .setPositiveButton(R.string.okay, null)
+                .show();
+    }
+
+    private String assignHintsForActivities(String activityId, Context context){
+        switch(activityId){
+            case "running":
+                return context.getString(R.string.runningRecordingHint);
+            case "treadmill":
+                return context.getString(R.string.treadmillRecordingHint);
+            case "rope_skipping":
+                return context.getString(R.string.ropeSkippingRecordingHint);
+            case "trampoline_jumping":
+                return context.getString(R.string.trampolineJumpingRecordingHint);
+            case "push-ups":
+                return context.getString(R.string.pushUpsRecordingHint);
+            default:
+                return "";
         }
     }
 

@@ -77,6 +77,11 @@ public class ManageWorkoutTypesActivity extends FitoTrackActivity implements Wor
         openEditActivity(type);
     }
 
+    @Override
+    public void onHintSelect(int pos, WorkoutType type) {
+        // TODO not implemented
+    }
+
     void openEditActivity(@Nullable WorkoutType type) {
         Intent intent = new Intent(this, EditWorkoutTypeActivity.class);
         if (type != null) {
