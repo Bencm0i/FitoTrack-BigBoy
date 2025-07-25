@@ -104,6 +104,7 @@ import de.tadris.fitness.util.NotificationHelper;
 import de.tadris.fitness.util.PermissionUtils;
 import de.tadris.fitness.util.ToneGeneratorController;
 import de.tadris.fitness.util.VibratorController;
+import de.tadris.fitness.util.WorkoutHints;
 import de.tadris.fitness.util.WorkoutLogger;
 
 public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
@@ -897,26 +898,9 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
     private void showWorkoutInformationHint() {
         new AlertDialog.Builder(this)
                 .setTitle(activity.title)
-                .setMessage(assignHintsForActivities(activity.id,this))
+                .setMessage(WorkoutHints.assignHintsToWorkoutId(this,activity.id))
                 .setPositiveButton(R.string.okay, null)
                 .show();
-    }
-
-    private String assignHintsForActivities(String activityId, Context context){
-        switch(activityId){
-            case "running":
-                return context.getString(R.string.runningRecordingHint);
-            case "treadmill":
-                return context.getString(R.string.treadmillRecordingHint);
-            case "rope_skipping":
-                return context.getString(R.string.ropeSkippingRecordingHint);
-            case "trampoline_jumping":
-                return context.getString(R.string.trampolineJumpingRecordingHint);
-            case "push-ups":
-                return context.getString(R.string.pushUpsRecordingHint);
-            default:
-                return "";
-        }
     }
 
     private void chooseHRDevice() {
@@ -974,7 +958,7 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
         } else {
             pauseResumeItem.setVisible(false);
         }
-        if (assignHintsForActivities(activity.id,this).isEmpty())
+        if (WorkoutHints.assignHintsToWorkoutId(this,activity.id).isEmpty())
             menu.findItem(R.id.actionRecordWorkoutHint).setVisible(false);
         return super.onPrepareOptionsMenu(menu);
     }

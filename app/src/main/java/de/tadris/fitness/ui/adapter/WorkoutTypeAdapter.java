@@ -19,7 +19,6 @@
 
 package de.tadris.fitness.ui.adapter;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,6 +33,7 @@ import java.util.List;
 import de.tadris.fitness.R;
 import de.tadris.fitness.data.WorkoutType;
 import de.tadris.fitness.util.Icon;
+import de.tadris.fitness.util.WorkoutHints;
 
 public class WorkoutTypeAdapter extends RecyclerView.Adapter<WorkoutTypeAdapter.WorkoutTypeHolder> {
 
@@ -77,27 +77,10 @@ public class WorkoutTypeAdapter extends RecyclerView.Adapter<WorkoutTypeAdapter.
         holder.iconView.setImageResource(Icon.getIcon(type.icon));
         holder.iconView.setColorFilter(type.color);
         holder.nameText.setText(type.title);
-        if (assignHintsForActivities(type.id,holder.root.getContext()).isEmpty())
+        if (WorkoutHints.assignHintsToWorkoutId(holder.root.getContext(),type.id).isEmpty())
             holder.hintButton.setVisibility(ImageView.INVISIBLE);
         holder.root.setOnClickListener(v -> listener.onItemSelect(position, type));
         holder.hintButton.setOnClickListener(v -> listener.onHintSelect(position, type));
-    }
-
-    private String assignHintsForActivities(String activityId, Context context){
-        switch(activityId){
-            case "running":
-                return context.getString(R.string.runningRecordingHint);
-            case "treadmill":
-                return context.getString(R.string.treadmillRecordingHint);
-            case "rope_skipping":
-                return context.getString(R.string.ropeSkippingRecordingHint);
-            case "trampoline_jumping":
-                return context.getString(R.string.trampolineJumpingRecordingHint);
-            case "push-ups":
-                return context.getString(R.string.pushUpsRecordingHint);
-            default:
-                return "";
-        }
     }
 
     // Return the size of your dataset (invoked by the layout manager)
