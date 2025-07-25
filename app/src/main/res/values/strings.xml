@@ -141,6 +141,15 @@
         <item quantity="one">Pull up</item>
         <item quantity="other">Pull ups</item>
     </plurals>
+
+    <string name="runningRecordingHint">Use the GPS</string>
+    <string name="treadmillRecordingHint">Just put your phone into your pocket. Treadmill workouts use the integrated step sensor of your device.</string>
+    <string name="ropeSkippingRecordingHint">Put your phone into your pocket or hold it in your hands. The acceleration sensor is used to track jumps.</string>
+    <string name="trampolineJumpingRecordingHint">Put your phone into your pocket or hold it in your hands. The acceleration sensor is used to track jumps.</string>
+    <string name="pushUpsRecordingHint">Push ups are detected using the proximity sensor of your phone. You can place your phone (screen upwards) under your face or chest.</string>
+    <string name="noHintsForThisActivity">No hints for this activity</string>
+
+
     <string name="unknown">Unknown</string>
     <string name="workoutTypeAdd">Add</string>
     <string name="workoutTypeAll">All</string>

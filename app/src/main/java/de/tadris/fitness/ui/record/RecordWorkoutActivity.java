@@ -862,6 +862,9 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
             case R.id.actionManualPause:
                 onManualPauseButtonClick();
                 return true;
+            case R.id.actionRecordWorkoutHint:
+                showWorkoutInformationHint();
+                return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -889,6 +892,39 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
                 .setMessage(R.string.editDisplayedInformationHint)
                 .setPositiveButton(R.string.okay, null)
                 .show();
+    }
+
+    private void showWorkoutInformationHint() {
+        String str = assignHintsForActivities();
+        new AlertDialog.Builder(this)
+                .setTitle(activity.title)
+                .setMessage(str)
+                .setPositiveButton(R.string.okay, null)
+                .show();
+    }
+
+    private String assignHintsForActivities(){
+        String str = "";
+        switch(activity.id){
+            case "running":
+                str = getResources().getString(R.string.runningRecordingHint);
+                break;
+            case "treadmill":
+                str = getResources().getString(R.string.treadmillRecordingHint);
+                break;
+            case "rope_skipping":
+                str = getResources().getString(R.string.ropeSkippingRecordingHint);
+                break;
+            case "trampoline_jumping":
+                str = getResources().getString(R.string.trampolineJumpingRecordingHint);
+                break;
+            case "push-ups":
+                str = getResources().getString(R.string.pushUpsRecordingHint);
+                break;
+            default:
+                break;
+        }
+        return str;
     }
 
     private void chooseHRDevice() {
@@ -946,6 +982,8 @@ public abstract class RecordWorkoutActivity extends FitoTrackActivity implements
         } else {
             pauseResumeItem.setVisible(false);
         }
+        if (assignHintsForActivities().isEmpty())
+            menu.findItem(R.id.actionRecordWorkoutHint).setVisible(false);
         return super.onPrepareOptionsMenu(menu);
     }
 
