@@ -240,6 +240,8 @@
     <string name="preferenceCurrentSpeedAverageTimeSummary">Replace current speed by an average</string>
     <string name="preferenceCurrentSpeedAverageTimeTitle">Averaged speed</string>
     <string name="preferenceUseAverageForCurrentSpeed">Use the average speed over a certain time instead of the last single speed record for the current speed calculation.</string>
+    <string name="preferencePaceNotSpeedSummary">Show speed statistics during recording as paces instead of speeds</string>
+    <string name="preferencePaceNotSpeedTitle">Display speed as pace</string>
     <string name="preferenceFirstDayOfWeek">Week start</string>
     <string name="workoutDiscarded">Workout discarded</string>
     <string name="timeSecondsSingular">Second</string>

@@ -63,6 +63,12 @@
         android:title="@string/preferenceCurrentSpeedAverageTimeTitle" />
 
     <SwitchPreference
+        android:defaultValue="false"
+        android:key="paceToggle"
+        android:summary="@string/preferencePaceNotSpeedSummary"
+        android:title="@string/preferencePaceNotSpeedTitle" />
+
+    <SwitchPreference
         android:defaultValue="true"
         android:key="showWorkoutZoomControls"
         android:summary="@string/showWorkoutZoomControlsSummary"

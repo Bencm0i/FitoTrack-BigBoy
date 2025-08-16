@@ -47,6 +47,7 @@ public class UserPreferences {
     private static final String ANNOUNCE_AUTO_START_COUNTDOWN = "announcement_countdown";
     private static final String USE_AVERAGE_FOR_CURRENT_SPEED = "useAverageForCurrentSpeed";
     private static final String TIME_FOR_CURRENT_SPEED = "timeForCurrentSpeed";
+    private static final String PACE_TOGGLE = "paceToggle";
     private static final String HAS_LOWER_TARGET_SPEED_LIMIT = "hasLowerTargetSpeedLimit";
     private static final String LOWER_TARGET_SPEED_LIMIT = "lowerTargetSpeedLimit";
     private static final String HAS_UPPER_TARGET_SPEED_LIMIT = "hasUpperTargetSpeedLimit";
@@ -99,6 +100,11 @@ public class UserPreferences {
      * DEFAULT_USE_AVERAGE_FOR_CURRENT_SPEED is true)
      */
     private static final int DEFAULT_TIME_FOR_CURRENT_SPEED = 15;
+
+    /**
+     * Default during recording to displaying speed (e.g. kph). Otherwise display pace (min/km).
+     */
+    private static final boolean DEFAULT_PACE_TOGGLE = false;
 
     /**
      * Default whether to warn the user when they are below a specified speed
@@ -405,6 +411,14 @@ public class UserPreferences {
      */
     public void setTimeForCurrentSpeed(int time) {
         preferences.edit().putInt(TIME_FOR_CURRENT_SPEED, time).apply();
+    }
+
+    /**
+     * Check whether to display speed as pace. The default is speed.
+     * @return whether to display speed as pace.
+     */
+    public boolean getPaceToggle() {
+        return preferences.getBoolean(PACE_TOGGLE, DEFAULT_PACE_TOGGLE);
     }
 
     /**
