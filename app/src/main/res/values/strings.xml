@@ -90,6 +90,7 @@
     <string name="workoutMaxIntensity">Max Intensity</string>
     <string name="workoutAvgSpeedShort">Avg. Speed</string>
     <string name="workoutAvgSpeedLong">Average Speed</string>
+    <string name="workoutAvgPaceLong">Average Pace</string>
     <string name="workoutTopSpeed">Top Speed</string>
     <string name="workoutBurnedEnergy">Calories burned</string>
     <string name="workoutTotalEnergy">Total Energy</string>
@@ -220,11 +221,15 @@
     <string name="intervalSet">Interval Set</string>
     <string name="intervalSets">Interval Sets</string>
     <string name="currentSpeed">Current Speed</string>
+    <string name="currentPace">Current Pace</string>
     <string name="hintAddWorkout">Click on the plus icon to record or enter a workout.</string>
     <string name="enterDescription">Enter a description</string>
     <string name="avgSpeedInMotion">Avg. Speed (in Motion)</string>
+    <string name="avgPaceInMotion">Avg. Pace (in Motion)</string>
     <string name="avgSpeedTotalShort">Avg. Speed (Total)</string>
     <string name="avgSpeedTotalLong">Average Speed in total</string>
+    <string name="avgPaceTotalShort">Avg. Pace (Total)</string>
+    <string name="avgPaceTotalLong">Average Pace in total</string>
     <string name="preferencesUserInterfaceTitle">User Interface</string>
     <string name="preferencesUserInterfaceSummary">Personalize the app</string>
     <string name="preferencesRecordingTitle">Recording</string>
@@ -297,6 +302,8 @@
     <string name="sections">Sections</string>
     <string name="speedLastMinute">Avg. Speed (Last Minute)</string>
     <string name="speedLastMinuteSpoken">Speed within the last minute</string>
+    <string name="paceLastMinute">Avg. Pace (Last Minute)</string>
+    <string name="paceLastMinuteSpoken">Pace within the last minute</string>
     <string name="cannotFindWorkout">Cannot find workout</string>
     <string name="editWorkout">Edit Workout</string>
     <string name="editWorkoutStartEnd">Edit Start/End</string>

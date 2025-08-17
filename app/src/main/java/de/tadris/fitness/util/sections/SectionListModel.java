@@ -201,6 +201,11 @@ public class SectionListModel {
             return time / 1000 / dist;
         }
 
+        // In m/s
+        public double getSpeed() {
+            return 1 / getPace();
+        }
+
         public double getDist(){
             return dist;
         }

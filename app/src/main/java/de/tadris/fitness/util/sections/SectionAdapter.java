@@ -28,7 +28,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import de.tadris.fitness.Instance;
 import de.tadris.fitness.R;
@@ -136,14 +135,8 @@ public class SectionAdapter extends ArrayAdapter<SectionListModel.Section> {
         viewHolder.time.setText(TimeFormatter.formatDuration((long) (section.getTime())));
         viewHolder.mDown.setText(distanceUnitUtils.getDistance((int) Math.round(section.descent)));
         viewHolder.mUp.setText(distanceUnitUtils.getDistance((int) Math.round(section.ascent)));
-        if (paceToggle) {
-            viewHolder.pace.setText((distanceUnitUtils.getPace(section.getPace() / 60 * 1000, false, false)));
-            viewHolder.paceUnit.setText(distanceUnitUtils.getPaceUnit());
-        } else {
-            viewHolder.pace.setText(distanceUnitUtils.getSpeedString(1 / section.getPace())); // must be in m/s
-            viewHolder.paceUnit.setText(distanceUnitUtils.getDistanceUnitSystem().getSpeedUnit());
-        }
-
+        viewHolder.pace.setText(distanceUnitUtils.getSpeedOrPaceWithoutUnit(section.getSpeed(), paceToggle));
+        viewHolder.paceUnit.setText(distanceUnitUtils.getSpeedOrPaceUnit(paceToggle));
 
         switch (criterion) {
             case ASCENT:

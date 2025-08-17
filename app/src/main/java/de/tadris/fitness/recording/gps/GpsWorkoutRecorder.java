@@ -348,15 +348,6 @@ public class GpsWorkoutRecorder extends BaseWorkoutRecorder {
         return distance / (double) (getDuration() / 1000);
     }
 
-    public double getAvgPace() {
-        double speed = getAvgSpeed();
-        if (speed < 0.001) {
-            return 0;
-        } else {
-            return (1 / speed) * 1000 / 60;
-        }
-    }
-
     // in m/s
     public double getAvgSpeedTotal() {
         return distance / (double) (getTimeSinceStart() / 1000);

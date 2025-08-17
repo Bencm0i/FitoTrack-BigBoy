@@ -48,7 +48,6 @@ public class InformationManager {
             information.add(new SpeedLastMinute(context));
             information.add(new AverageSpeedMotion(context));
             information.add(new AverageSpeedTotal(context));
-            information.add(new AveragePace(context));
             information.add(new Ascent(context));
         }
         if (mode == RecordingType.INDOOR) {

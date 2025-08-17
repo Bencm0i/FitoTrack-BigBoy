@@ -22,22 +22,18 @@ import android.content.Context
 import de.tadris.fitness.R
 import de.tadris.fitness.recording.gps.GpsWorkoutRecorder
 
-class AverageSpeedMotion(context: Context) : GpsRecordingInformation(context) {
+class AverageSpeedMotion(context: Context) : SpeedStatRecordingInformation(context) {
 
     override val id = "avgSpeedMotion"
     override val isEnabledByDefault = false
     override fun canBeDisplayed() = true
 
-    override fun getTitle(): String {
-        return getString(R.string.avgSpeedInMotion)
-    }
+    override val shortStringSpeedId = R.string.avgSpeedInMotion
+    override val shortStringPaceId = R.string.avgPaceInMotion
+    override val spokenStringSpeedId = R.string.workoutAvgSpeedLong
+    override val spokenStringPaceId = R.string.workoutAvgPaceLong
 
-    override fun getDisplayedText(recorder: GpsWorkoutRecorder): String {
-        return distanceUnitUtils.getSpeed(recorder.avgSpeed)
-    }
-
-    override fun getSpokenText(recorder: GpsWorkoutRecorder): String {
-        val avgSpeed = distanceUnitUtils.getSpeed(recorder.avgSpeed, true)
-        return getString(R.string.workoutAvgSpeedLong) + ": " + avgSpeed + "."
+    override fun speedStat(recorder: GpsWorkoutRecorder): Double {
+        return recorder.avgSpeed;
     }
 }

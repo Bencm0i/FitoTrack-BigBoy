@@ -118,6 +118,36 @@ public class DistanceUnitUtils extends UnitUtils {
         }
     }
 
+    public String getSpeedOrPaceWithoutUnit(double speed, boolean paceToggle) {
+        return getSpeedOrPace(speed, paceToggle, false, false);
+    }
+
+    public String getSpeedOrPaceWithWrittenUnit(double speed, boolean paceToggle) {
+        return getSpeedOrPace(speed, paceToggle, false, true);
+    }
+
+    public String getSpeedOrPaceWithSpokenUnit(double speed, boolean paceToggle) {
+        return getSpeedOrPace(speed, paceToggle, true, true);
+    }
+
+    public String getSpeedOrPace(double speed, boolean paceToggle, boolean useLongUnits, boolean appendUnit) {
+        if (paceToggle) {
+            double pace;
+            if (speed < 0.001) {
+                pace = 0;
+            } else {
+                pace = (1 / speed) * 1000 / 60;
+            }
+            return getPace(pace, useLongUnits, appendUnit);
+        } else {
+            if (appendUnit) {
+                return getSpeed(speed, useLongUnits);
+            } else {
+                return getSpeedString(speed);
+            }
+        }
+    }
+
     public String getPace(double metricPace) {
         return getPace(metricPace, false);
     }
@@ -153,6 +183,14 @@ public class DistanceUnitUtils extends UnitUtils {
         return "min/" + distanceUnitSystem.getLongDistanceUnit();
     }
     public String getSpeedUnit(){return distanceUnitSystem.getSpeedUnit();}
+
+    public String getSpeedOrPaceUnit(Boolean paceToggle) {
+        if (paceToggle) {
+            return getPaceUnit();
+        } else {
+            return getSpeedUnit();
+        }
+    }
 
     public String getDistance(int distanceInMeters) {
         return getDistance(distanceInMeters, false);
