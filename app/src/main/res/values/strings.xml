@@ -565,8 +565,8 @@
     <string name="wear_sync_new">New watch</string>
     <string name="wear_sync_del">Delete watch?</string>
     <string name="wear_icon_desc">Watch sync icon</string>
-    <string name="wear_connecting_to">Connecting to watch</string>
-    <string name="wear_connected_to">Connected to watch, syncing workouts. Stay on this screen, long workouts can take a couple of minutes to transfer.</string>
+    <string name="wear_connecting_to">Connecting to %s</string>
+    <string name="wear_connected_to">Connected to %s, syncing workouts. Stay on this screen, long workouts can take a couple of minutes to transfer.</string>
     <string name="wear_disconnected">Connection is lost, close and try again.</string>
     <string name="wear_device_select_title">To connect:\n- open the app on the watch\n- enabled bluetooth in the settings\n- select your watch from the list below</string>
     <string name="wear_colon">:</string>
