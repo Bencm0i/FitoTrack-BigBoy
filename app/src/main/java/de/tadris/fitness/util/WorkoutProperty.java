@@ -39,6 +39,7 @@ import de.tadris.fitness.util.charts.formatter.DistanceFormatter;
 import de.tadris.fitness.util.charts.formatter.FractionedDateFormatter;
 import de.tadris.fitness.util.charts.formatter.SpeedFormatter;
 import de.tadris.fitness.util.charts.formatter.TimeFormatter;
+import de.tadris.fitness.util.charts.formatter.PaceFormatter;
 
 public enum WorkoutProperty {
     NUMBER(0, WorkoutPropertyType.BASE, R.string.workoutCount),
@@ -133,7 +134,7 @@ public enum WorkoutProperty {
             case PAUSE_DURATION:
                 return StatsProvider.getCorrectTimeFormatter(TimeUnit.MILLISECONDS, (long) value);
             case AVG_PACE:
-                return StatsProvider.getCorrectTimeFormatter(TimeUnit.MINUTES, (long) value);
+                return new PaceFormatter(Instance.getInstance(ctx).distanceUnitUtils);
 
             case AVG_SPEED:
             case TOP_SPEED:
