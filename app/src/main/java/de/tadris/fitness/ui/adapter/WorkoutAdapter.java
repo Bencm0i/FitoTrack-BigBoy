@@ -29,6 +29,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.Arrays;
 import java.util.Date;
 
 import de.tadris.fitness.Instance;
@@ -64,6 +65,9 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
     }
 
     private BaseWorkout[] workouts;
+    private String filter;
+    private BaseWorkout[] cachedFilteredWorkouts;
+
     private final WorkoutAdapterListener listener;
 
     public WorkoutAdapter(BaseWorkout[] workouts, WorkoutAdapterListener listener) {
@@ -73,6 +77,31 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
 
     public void setWorkouts(BaseWorkout[] workouts) {
         this.workouts = workouts;
+        cachedFilteredWorkouts = null;
+    }
+
+    public void setFilter(String newFilter) {
+        filter = newFilter;
+        cachedFilteredWorkouts = null;
+        notifyDataSetChanged();
+    }
+
+    private BaseWorkout[] filteredWorkouts() {
+        if (cachedFilteredWorkouts != null) {
+            return cachedFilteredWorkouts;
+        }
+        if (filter == null || filter.isEmpty()) {
+            cachedFilteredWorkouts = workouts;
+            return cachedFilteredWorkouts;
+        }
+        String filterLowerCase = filter.toLowerCase();
+        cachedFilteredWorkouts = Arrays.stream(workouts).filter((workout) -> {
+            if (workout.comment == null) {
+                return true;
+            }
+            return workout.comment.toLowerCase().contains(filterLowerCase);
+        }).toArray(BaseWorkout[]::new);
+        return cachedFilteredWorkouts;
     }
 
     @Override
@@ -82,11 +111,12 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         return new WorkoutViewHolder(v);
     }
 
+
     // Replace the contents of a view (invoked by the layout manager)
     @Override
     public void onBindViewHolder(WorkoutViewHolder holder, final int position) {
         Context context = holder.root.getContext();
-        BaseWorkout workout = workouts[position];
+        BaseWorkout workout = filteredWorkouts()[position];
         holder.dateText.setText(Instance.getInstance(context).userDateTimeUtils.formatDateTime(new Date(workout.start)));
         holder.typeText.setText(workout.getWorkoutType(context).title);
         if (workout.comment != null) {
@@ -116,7 +146,7 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
     // Return the size of your dataset (invoked by the layout manager)
     @Override
     public int getItemCount() {
-        return workouts.length;
+        return filteredWorkouts().length;
     }
 
     public interface WorkoutAdapterListener {

@@ -32,6 +32,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.View.OnLongClickListener
+import android.widget.SearchView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
@@ -71,6 +72,8 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
     private lateinit var menu: FloatingActionMenu
     private lateinit var hintText: TextView
 
+    private lateinit var searchView: SearchView
+
     private var workouts: Array<BaseWorkout> = emptyArray()
 
     private var listSize = 0
@@ -87,6 +90,7 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
         adapter = WorkoutAdapter(workouts, this)
         listView.adapter = adapter
         shortStatsView = findViewById(R.id.short_stats_view)
+        searchView = findViewById(R.id.workoutsSearch)
 
         menu = findViewById(R.id.workoutListMenu)
         menu.setOnMenuButtonLongClickListener(OnLongClickListener {
@@ -103,6 +107,18 @@ class ListWorkoutsActivity : FitoTrackActivity(), WorkoutAdapterListener {
         findViewById<View>(R.id.workoutListRecord).setOnClickListener { showWorkoutSelection() }
         findViewById<View>(R.id.workoutListEnter).setOnClickListener { startEnterWorkoutActivity() }
         findViewById<View>(R.id.workoutListImport).setOnClickListener { showImportDialog() }
+
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(filter: String?): Boolean {
+                adapter.setFilter(filter)
+                return false
+            }
+
+            override fun onQueryTextChange(filter: String?): Boolean {
+                adapter.setFilter(filter)
+                return false
+            }
+        })
 
         checkFirstStart()
         refresh()
