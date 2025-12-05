@@ -47,6 +47,7 @@ public class WorkoutTypeManager {
     public static final String WORKOUT_TYPE_ID_PUSH_UPS = "push-ups";
     public static final String WORKOUT_TYPE_ID_PULL_UPS = "pull-ups";
     public static final String WORKOUT_TYPE_ID_CLIMBING = "climbing";
+    public static final String WORKOUT_TYPE_ID_SKIING = "skiing";
     public static final String WORKOUT_TYPE_ID_SNOWBOARDING = "snowboarding";
     public static final String WORKOUT_TYPE_ID_SNOWSHOEING = "snowshoeing";
     public static final String WORKOUT_TYPE_ID_WINDSURFING = "windsurfing";
@@ -227,6 +228,12 @@ public class WorkoutTypeManager {
                         Icon.CLIMB.name,
                         8, RecordingType.INDOOR.id,
                         R.plurals.workoutClimb),
+                new WorkoutType(WORKOUT_TYPE_ID_SKIING,
+                        context.getString(R.string.workoutTypeSkiing),
+                        1,
+                        context.getResources().getColor(R.color.colorPrimary),
+                        Icon.DOWNHILL_SKI.name,
+                        5, RecordingType.GPS.id),
                 new WorkoutType(WORKOUT_TYPE_ID_SNOWBOARDING,
                         context.getString(R.string.workoutTypeSnowboarding),
                         1,

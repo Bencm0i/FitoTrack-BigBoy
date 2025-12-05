@@ -146,6 +146,7 @@
         <item quantity="one">Climb</item>
         <item quantity="other">Climbs</item>
     </plurals>
+    <string name="workoutTypeSkiing">Skiing</string>
     <string name="workoutTypeSnowboarding">Snowboarding</string>
     <string name="workoutTypeSnowshoeing">Snowshoeing</string>
     <string name="workoutTypeWindsurfing">Windsurfing</string>
