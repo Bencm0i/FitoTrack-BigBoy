@@ -21,6 +21,7 @@ package de.tadris.fitness.data
 import android.content.Context
 import de.tadris.fitness.Instance
 import de.tadris.fitness.data.preferences.UserMeasurements.Companion.from
+import de.tadris.fitness.healthconnect.HealthConnectManager
 import de.tadris.fitness.util.calorie.CalorieCalculator
 import java.util.Calendar
 import java.util.UUID
@@ -79,6 +80,7 @@ class WorkoutBuilder(context: Context?) {
         } else {
             insertWorkout(context, workout)
         }
+        HealthConnectManager.enqueueWorkout(context, workout)
         return workout
     }
 

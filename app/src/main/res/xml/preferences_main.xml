@@ -43,6 +43,12 @@
         app:fragment="de.tadris.fitness.ui.settings.BackupSettingsFragment" />
 
     <Preference
+        android:key="healthConnectSettings"
+        android:summary="@string/preferencesHealthConnectSummary"
+        android:title="@string/healthConnect"
+        app:fragment="de.tadris.fitness.ui.settings.HealthConnectSettingsFragment" />
+
+    <Preference
         android:key="debugSettings"
         android:title="@string/preferencesDebugTitle"
         app:fragment="de.tadris.fitness.ui.settings.DebugSettingsFragment" />

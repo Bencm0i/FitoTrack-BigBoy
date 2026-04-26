@@ -21,6 +21,7 @@ package de.tadris.fitness.data
 
 import android.content.Context
 import de.tadris.fitness.Instance
+import de.tadris.fitness.healthconnect.HealthConnectManager
 import de.tadris.fitness.recording.component.AutoPauseComponent
 import de.tadris.fitness.util.calorie.CalorieCalculator
 
@@ -118,10 +119,12 @@ abstract class AbstractWorkoutSaver(
 
     protected fun insertWorkoutIntoDatabase(){
         Instance.getInstance(context).db.workoutDao().insertWorkoutData(getCurrentWorkoutData())
+        HealthConnectManager.enqueueWorkout(context, workout)
     }
 
     protected fun updateWorkoutAndSamples(){
         Instance.getInstance(context).db.workoutDao().updateWorkoutData(getCurrentWorkoutData())
+        HealthConnectManager.enqueueWorkout(context, workout)
     }
 
     protected fun getCurrentWorkoutData() = WorkoutData(workout, routeSamples, pauses, emptyList(), emptyList(), hrSamples)

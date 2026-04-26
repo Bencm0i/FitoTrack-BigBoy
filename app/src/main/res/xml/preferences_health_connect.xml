@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:key="healthConnectGeneral"
+        android:title="@string/generalSettings"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_health_connect_heart"
+            android:key="healthConnectEnabled"
+            android:title="@string/healthConnectEnableExport"
+            app:iconSpaceReserved="true" />
+
+        <Preference
+            android:icon="@drawable/ic_health_connect_database"
+            android:key="healthConnectExportAll"
+            android:summary="@string/healthConnectExportAllSummary"
+            android:title="@string/healthConnectExportAll"
+            app:iconSpaceReserved="true" />
+
+        <Preference
+            android:icon="@drawable/ic_health_connect_database"
+            android:key="healthConnectManageData"
+            android:title="@string/healthConnectManageData"
+            app:iconSpaceReserved="true" />
+
+        <Preference
+            android:icon="@drawable/ic_health_connect_settings"
+            android:key="healthConnectAndroidSettings"
+            android:summary="@string/healthConnectAndroidSettingsSummary"
+            android:title="@string/healthConnectAndroidSettings"
+            app:iconSpaceReserved="true" />
+
+        <Preference
+            android:icon="@drawable/ic_health_connect_info"
+            android:key="healthConnectDisableNotice"
+            android:summary="@string/healthConnectDisableNotice"
+            app:iconSpaceReserved="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="healthConnectSynchronization"
+        android:title="@string/synchronization"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="healthConnectSyncStatus"
+            android:selectable="false"
+            android:title="@string/healthConnectSyncStatus"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="healthConnectAutoExport"
+            android:summary="@string/healthConnectAutoExportSummary"
+            android:title="@string/healthConnectAutoExport"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="healthConnectDetailedExport"
+            android:summary="@string/healthConnectDetailedExportSummary"
+            android:title="@string/healthConnectDetailedExport"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:icon="@drawable/ic_health_connect_info"
+            android:key="healthConnectSyncNotice"
+            android:summary="@string/healthConnectSyncNotice"
+            app:iconSpaceReserved="true" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -134,6 +134,9 @@ dependencies {
     implementation "androidx.work:work-runtime:$work_version"
     implementation "androidx.work:work-runtime-ktx:$work_version"
 
+    // Android Health Connect
+    implementation 'androidx.health.connect:connect-client:1.1.0'
+
     // support for the new language APIs
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 
