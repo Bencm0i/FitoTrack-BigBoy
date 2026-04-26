@@ -34,12 +34,12 @@ public class CalorieCalculatorTest {
     public void testFallbackCalculation() {
         UserMeasurements measurements = new UserMeasurements(80, 0.7f);
 
-        GpsWorkout workout = new GpsWorkout();
-        workout.avgSpeed = 2.7d;
-        workout.workoutTypeId = "running";
-        workout.duration = 1000L * 60 * 10;
+        double speed = 2.7d;
+        String workoutTypeId = "running";
+        long duration = 1000L * 60 * 10;
 
-        int calorie = new CalorieCalculator(Collections.singletonList(FallbackMETProvider.INSTANCE)).calculateCalories(measurements, workout);
+        double calorie = new CalorieCalculator(Collections.singletonList(FallbackMETProvider.INSTANCE))
+                .calculateCalories(measurements, duration, 0, workoutTypeId, speed);
         Assert.assertEquals(130, calorie, 50);
     }
 

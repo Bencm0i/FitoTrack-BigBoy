@@ -79,7 +79,7 @@ class HealthConnectExporter(
                 endTime = end,
                 endZoneOffset = endOffset,
                 metadata = metadata(workout, "session"),
-                exerciseType = exerciseTypeFor(workout),
+                exerciseType = HealthConnectWorkoutTypeMapper.exerciseTypeFor(workout.workoutTypeId),
                 title = workout.getWorkoutType(context).title,
                 notes = workout.comment,
                 exerciseRoute = route,
@@ -299,21 +299,4 @@ class HealthConnectExporter(
             clientRecordVersion
         )
 
-    private fun exerciseTypeFor(workout: Workout): Int =
-        when (workout.workoutTypeId) {
-            WorkoutTypeManager.WORKOUT_TYPE_ID_RUNNING -> ExerciseSessionRecord.EXERCISE_TYPE_RUNNING
-            WorkoutTypeManager.WORKOUT_TYPE_ID_WALKING -> ExerciseSessionRecord.EXERCISE_TYPE_WALKING
-            WorkoutTypeManager.WORKOUT_TYPE_ID_HIKING -> ExerciseSessionRecord.EXERCISE_TYPE_HIKING
-            WorkoutTypeManager.WORKOUT_TYPE_ID_CYCLING -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING
-            WorkoutTypeManager.WORKOUT_TYPE_ID_INLINE_SKATING,
-            WorkoutTypeManager.WORKOUT_TYPE_ID_SKATEBOARDING -> ExerciseSessionRecord.EXERCISE_TYPE_SKATING
-            WorkoutTypeManager.WORKOUT_TYPE_ID_ROWING -> ExerciseSessionRecord.EXERCISE_TYPE_ROWING
-            WorkoutTypeManager.WORKOUT_TYPE_ID_SWIMMING -> ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER
-            WorkoutTypeManager.WORKOUT_TYPE_ID_TREADMILL -> ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL
-            WorkoutTypeManager.WORKOUT_TYPE_ID_ROPE_SKIPPING -> ExerciseSessionRecord.EXERCISE_TYPE_GYMNASTICS
-            WorkoutTypeManager.WORKOUT_TYPE_ID_TRAMPOLINE_JUMPING -> ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS
-            WorkoutTypeManager.WORKOUT_TYPE_ID_PUSH_UPS,
-            WorkoutTypeManager.WORKOUT_TYPE_ID_PULL_UPS -> ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
-            else -> ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
-        }
 }
