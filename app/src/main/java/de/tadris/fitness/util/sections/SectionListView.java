@@ -96,9 +96,8 @@ public class SectionListView extends LinearLayout implements SectionListContract
         typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                SectionListModel.SectionCriterion criterion = SectionListModel.SectionCriterion.values()[i];
                 for (SectionListContract.IListViewListener listener : listeners) {
-                    listener.sectionCriterionChanged(criterion);
+                    listener.sectionCriterionChanged(i);
                 }
             }
 
@@ -177,5 +176,12 @@ public class SectionListView extends LinearLayout implements SectionListContract
     @Override
     public void subscribe(SectionListContract.IListViewListener listener) {
         listeners.add(listener);
+    }
+
+    @Override
+    public void setSectionInputControlsVisible(boolean visible) {
+        int visibility = visible ? View.VISIBLE : View.INVISIBLE;
+        unitSpinner.setVisibility(visibility);
+        lengthEdit.setVisibility(visibility);
     }
 }

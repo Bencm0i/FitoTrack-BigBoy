@@ -19,33 +19,62 @@
 
 package de.tadris.fitness.util.sections;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class SectionListPresenter implements SectionListContract.IListViewListener {
     private SectionListModel listModel;
     private SectionListContract.IListView view;
     private DistanceTranslator translator;
+    private List<SectionListModel.SectionCriterion> availableCriteria;
 
     public SectionListPresenter(SectionListContract.IListView view, SectionListModel model) {
         this.listModel = model;
         this.view = view;
         translator = new DistanceTranslator(view.getDistanceUnitUtils(), model);
+
+        availableCriteria = new ArrayList<>();
+        availableCriteria.add(SectionListModel.SectionCriterion.DISTANCE);
+        availableCriteria.add(SectionListModel.SectionCriterion.TIME);
+        availableCriteria.add(SectionListModel.SectionCriterion.ASCENT);
+        availableCriteria.add(SectionListModel.SectionCriterion.DESCENT);
+        if (model.hasIntervalData()) {
+            availableCriteria.add(SectionListModel.SectionCriterion.INTERVALS);
+        }
+
         view.subscribe(this);
         loadDefaults();
-        view.setSectionTypes(view.getLocalizedTypeNames());
+
+        // Build localized names in the same order as availableCriteria
+        List<String> allNames = view.getLocalizedTypeNames();
+        List<String> availableNames = new ArrayList<>();
+        for (SectionListModel.SectionCriterion c : availableCriteria) {
+            availableNames.add(allNames.get(c.getId()));
+        }
+        view.setSectionTypes(availableNames);
     }
 
     private void loadDefaults() {
-        double length;
+        double length = 0;
         int uid = listModel.getSelectedUnitID();
-        if (listModel.getCriterion() == SectionListModel.SectionCriterion.TIME) {
-            listModel.setUnits(translator.timeUnits());
-            length = translator.getDefaultValueForTime(uid);
-            length = translator.getNormalizedLength(listModel.getCriterion(), uid, length);
-        } else {
-            listModel.setUnits(translator.distanceUnits());
-            length = translator.getDefaultValueForDistance(uid);
-            length = translator.getNormalizedLength(listModel.getCriterion(), uid, length);
+        switch(listModel.getCriterion()) {
+            case TIME:
+            case INTERVALS:
+                listModel.setUnits(translator.timeUnits());
+                length = translator.getDefaultValueForTime(uid);
+                length = translator.getNormalizedLength(listModel.getCriterion(), uid, length);
+                break;
+            case DISTANCE:
+            case ASCENT:
+            case DESCENT:
+                listModel.setUnits(translator.distanceUnits());
+                length = translator.getDefaultValueForDistance(uid);
+                length = translator.getNormalizedLength(listModel.getCriterion(), uid, length);
+                break;
         }
         listModel.setSectionLength(length);
+
+        view.setSectionInputControlsVisible(listModel.getCriterion() != SectionListModel.SectionCriterion.INTERVALS);
     }
 
     @Override
@@ -66,6 +95,7 @@ public class SectionListPresenter implements SectionListContract.IListViewListen
         listModel.setSelectedUnitID(selectedUnitID);
         switch (listModel.getCriterion()) {
             case TIME:
+            case INTERVALS:
                 double timeVal = translator.getDefaultValueForTime(selectedUnitID);
                 timeVal = translator.getNormalizedLength(listModel.getCriterion(), selectedUnitID, timeVal);
                 listModel.setSectionLength(timeVal);
@@ -82,9 +112,18 @@ public class SectionListPresenter implements SectionListContract.IListViewListen
     }
 
     @Override
-    public void sectionCriterionChanged(SectionListModel.SectionCriterion criterion) {
+    public void sectionCriterionChanged(int position) {
+        if(position > availableCriteria.size() || position < 0) {
+            return;
+        }
+        SectionListModel.SectionCriterion criterion = availableCriteria.get(position);
+
         listModel.setCriterion(criterion);
+        view.setSectionInputControlsVisible(true);
+
         switch (criterion) {
+            case INTERVALS:
+                view.setSectionInputControlsVisible(false);
             case TIME:
                 listModel.setUnits(translator.timeUnits());
                 listModel.setSelectedUnitID(1); // default: min

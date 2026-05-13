@@ -32,7 +32,7 @@ public interface SectionListContract {
 
         void sectionUnitChanged(int selectedUnitID);
 
-        void sectionCriterionChanged(SectionListModel.SectionCriterion criterion);
+        void sectionCriterionChanged(int position);
     }
 
     interface IListView {
@@ -54,6 +54,8 @@ public interface SectionListContract {
         void setSectionType(SectionListModel.SectionCriterion criterion);
 
         void setSelectedUnitColumnHeader(SectionListModel.SectionCriterion criterion);
+
+        void setSectionInputControlsVisible(boolean visible);
 
         void subscribe(IListViewListener listener);
     }

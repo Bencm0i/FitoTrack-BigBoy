@@ -426,6 +426,7 @@
     <string name="scanning">Scannen…</string>
     <string name="scanFailed">Scan fehlgeschlagen</string>
     <string name="invalidNumberFormat">Ungültiges Zahlenformat.</string>
+    <string name="workoutIntervals">Intervall</string>
     <string name="workoutMinHeight">Min. Höhe</string>
     <string name="workoutMaxHeight">Max. Höhe</string>
     <string name="trackStyle">Routenstil</string>

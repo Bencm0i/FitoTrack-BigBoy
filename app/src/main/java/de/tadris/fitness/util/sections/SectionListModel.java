@@ -28,23 +28,32 @@ import de.tadris.fitness.R;
 import de.tadris.fitness.data.RouteSample;
 import de.tadris.fitness.data.Workout;
 import de.tadris.fitness.data.WorkoutData;
+import de.tadris.fitness.data.WorkoutEvent;
 
 public class SectionListModel {
     private WorkoutData data;
     private List<String> units = new ArrayList<>();
     private SectionCriterion criterion = SectionCriterion.DISTANCE;
     private double sectionLength = 1;
+    private List<Long> intervalStartTimes = new ArrayList<>();
     private int selectedUnitID = 1;
     private boolean paceToggle = true;
 
     public SectionListModel(WorkoutData data) {
         this.data = data;
+
+        for (WorkoutEvent event : data.getEvents()) {
+            if (WorkoutEvent.TYPE_ID_INTERVAL.equals(event.getTypeId())) {
+                intervalStartTimes.add(event.getRelativeTime());
+            }
+        }
     }
 
     public void setCriterion(SectionCriterion criterion) {
         this.criterion = criterion;
         switch (criterion) {
             case TIME:
+            case INTERVALS:
                 setSelectedUnitID(1); // default: min
                 break;
             case DISTANCE:
@@ -93,6 +102,10 @@ public class SectionListModel {
         return data;
     }
 
+    public boolean hasIntervalData() {
+        return !intervalStartTimes.isEmpty();
+    }
+
     public void setUnits(List<String> units) {
         this.units = units;
     }
@@ -122,6 +135,7 @@ public class SectionListModel {
                 currentSection.ascent += sample.getElevation() - previous.getElevation();
 
             double currentCriteriaLength;
+            double criteriaSectionLength = sectionLength;
             switch (criterion) {
                 case ASCENT:
                     currentCriteriaLength = currentSection.ascent;
@@ -129,6 +143,13 @@ public class SectionListModel {
                 case DESCENT:
                     currentCriteriaLength = currentSection.descent;
                     break;
+                case INTERVALS:
+                    criteriaSectionLength = getIntervalSectionLength(previous.getRelativeTime());
+                    if (criteriaSectionLength < 0) {
+                        // Sample before the first interval started, skip
+                        currentSection = new Section();
+                        continue;
+                    }
                 case TIME:
                     currentCriteriaLength = currentSection.time;
                     break;
@@ -138,9 +159,9 @@ public class SectionListModel {
                     break;
             }
 
-            if (currentCriteriaLength >= sectionLength) {
+            if (currentCriteriaLength >= criteriaSectionLength) {
                 // interpolate to find actual values
-                double interpolate = sectionLength/currentCriteriaLength;
+                double interpolate = criteriaSectionLength/currentCriteriaLength;
                 Section saveSection = currentSection.copy();
                 saveSection.dist *= interpolate;
                 saveSection.time *= interpolate;
@@ -185,6 +206,26 @@ public class SectionListModel {
         return sections;
     }
 
+    private double getIntervalSectionLength(long sampleTime) {
+        if(intervalStartTimes.isEmpty()) {
+            return sectionLength;
+        }
+
+        if(sampleTime < intervalStartTimes.get(0)) {
+            return -1;
+        }
+
+        for(int i = 1; i < intervalStartTimes.size(); i++) {
+            long nextIntervalStartTime = intervalStartTimes.get(i);
+
+            if(sampleTime < nextIntervalStartTime) {
+                return nextIntervalStartTime - intervalStartTimes.get(i - 1);
+            }
+        }
+
+        return Double.POSITIVE_INFINITY;
+    }
+
     private static boolean isSectionBetter(Section section, Section compareTo) {
         return section.getPace() <= compareTo.getPace();
     }
@@ -193,7 +234,8 @@ public class SectionListModel {
         DISTANCE(0),
         TIME(1),
         ASCENT(2),
-        DESCENT(3);
+        DESCENT(3),
+        INTERVALS(4);
 
         private int id;
 
@@ -211,6 +253,7 @@ public class SectionListModel {
             criteria.add(context.getString(R.string.workoutTime));
             criteria.add(context.getString(R.string.workoutAscent));
             criteria.add(context.getString(R.string.workoutDescent));
+            criteria.add(context.getString(R.string.workoutIntervals));
             return criteria;
         }
     }

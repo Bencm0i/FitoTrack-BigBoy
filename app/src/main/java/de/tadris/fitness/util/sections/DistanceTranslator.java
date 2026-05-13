@@ -81,6 +81,7 @@ public class DistanceTranslator {
     public double getNormalizedLength(SectionListModel.SectionCriterion criterion, int selectedUnit, double length) {
         switch (criterion) {
             case TIME: // for time like units, use as standard microseconds
+            case INTERVALS:
                 if (selectedUnit == 0) // h
                     length *= 3600000;
                 else if (selectedUnit == 1) // min
@@ -112,6 +113,7 @@ public class DistanceTranslator {
     public double getDisplayLength(SectionListModel.SectionCriterion criterion, int selectedUnit, double length) {
         switch (criterion) {
             case TIME: // for time like units, use as standard microseconds
+            case INTERVALS:
                 if (selectedUnit == 0) // h
                     length /= 3600000;
                 else if (selectedUnit == 1) // min

@@ -160,6 +160,9 @@ public class SectionAdapter extends ArrayAdapter<SectionListModel.Section> {
                 viewHolder.criterionText.setText(TimeFormatter.formatDuration((long) (accumulatedCriterionValue / 1000)));
                 viewHolder.timeLayout.setVisibility(View.GONE);
                 break;
+            case INTERVALS:
+                viewHolder.criterionText.setText(String.format("#%d", position + 1));
+                break;
             case DISTANCE:
             default:
                 accumulatedCriterionValue += section.dist;
