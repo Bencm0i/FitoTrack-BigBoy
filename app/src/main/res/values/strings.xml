@@ -180,6 +180,11 @@
     <string name="prefTrackStyleUsageTitle">Use track coloring automatically</string>
     <string name="waiting_gps">Waiting for GPS</string>
     <string name="actionUploadToOSM">Upload to OSM</string>
+    <string name="actionUploadToEndurain">Upload to Endurain</string>
+    <string name="endurainBaseUrl">Endurain URL</string>
+    <string name="endurainUploadSuccessful">Workout uploaded to Endurain.</string>
+    <string name="apiKey">API key</string>
+    <string name="enterApiKey">Enter an API key</string>
     <string name="cut">Cut the first/last 300 m</string>
     <string name="trackVisibilityPref">Track Visibility</string>
     <string name="description">Description</string>

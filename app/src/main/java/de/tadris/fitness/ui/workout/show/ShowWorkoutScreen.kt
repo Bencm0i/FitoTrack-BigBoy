@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -63,6 +64,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -89,6 +92,7 @@ import de.tadris.fitness.ui.workout.diagram.SpeedConverter
 import de.tadris.fitness.ui.workout.diagram.WorkoutDiagram
 import de.tadris.fitness.ui.map.WorkoutMap
 import de.tadris.fitness.util.unit.UnitUtils
+import java.net.URI
 import java.util.Date
 import kotlin.math.roundToInt
 
@@ -116,6 +120,7 @@ fun ShowWorkoutScreen(
         }
     )
     val state by vm.uiState.collectAsState()
+    val endurainUploadState by vm.endurainUploadState.collectAsState()
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
@@ -141,9 +146,12 @@ fun ShowWorkoutScreen(
 
         is WorkoutUiState.Success -> ShowWorkoutContent(
             state = s,
+            endurainUploadState = endurainUploadState,
             onBack = onBack,
             onUpdateComment = { vm.updateComment(it) },
             onDelete = { vm.deleteWorkout(onBack) },
+            onUploadToEndurain = { baseUrl, apiKey -> vm.uploadToEndurain(baseUrl, apiKey) },
+            onResetEndurainUploadState = { vm.resetEndurainUploadState() },
             onResumeWorkout = { onResumeWorkout(s.workout) },
             onShowFullscreenMap = { onShowFullscreenMap(s.workout.id) },
             onShowDiagram = { diagramType -> onShowDiagram(s.workout.id, diagramType) },
@@ -158,9 +166,12 @@ fun ShowWorkoutScreen(
 @Composable
 private fun ShowWorkoutContent(
     state: WorkoutUiState.Success,
+    endurainUploadState: EndurainUploadUiState,
     onBack: () -> Unit,
     onUpdateComment: (String) -> Unit,
     onDelete: () -> Unit,
+    onUploadToEndurain: (String, String) -> Unit,
+    onResetEndurainUploadState: () -> Unit,
     onResumeWorkout: () -> Unit,
     onShowFullscreenMap: () -> Unit = {},
     onShowDiagram: (DiagramType) -> Unit = {},
@@ -185,6 +196,7 @@ private fun ShowWorkoutContent(
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var showResumeDialog by rememberSaveable { mutableStateOf(false) }
     var showOsmUploadDialog by rememberSaveable { mutableStateOf(false) }
+    var showEndurainUploadDialog by rememberSaveable { mutableStateOf(false) }
     val gpxExport = rememberGpxExportState(data)
 
     val oauthLauncher = rememberLauncherForActivityResult(
@@ -229,6 +241,13 @@ private fun ShowWorkoutContent(
                                 onClick = {
                                     showMenu = false
                                     gpxExport.onExport()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.actionUploadToEndurain)) },
+                                onClick = {
+                                    showMenu = false
+                                    showEndurainUploadDialog = true
                                 }
                             )
                             DropdownMenuItem(
@@ -577,5 +596,128 @@ private fun ShowWorkoutContent(
             onDismiss = { showOsmUploadDialog = false },
         )
     }
+
+    if (showEndurainUploadDialog) {
+        EndurainUploadDialog(
+            onDismiss = { showEndurainUploadDialog = false },
+            onUpload = { baseUrl, apiKey ->
+                showEndurainUploadDialog = false
+                onUploadToEndurain(baseUrl, apiKey)
+            },
+        )
+    }
+
+    when (endurainUploadState) {
+        EndurainUploadUiState.Idle -> Unit
+        EndurainUploadUiState.Uploading -> AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.uploading)) },
+            text = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            },
+            confirmButton = {},
+        )
+
+        is EndurainUploadUiState.Success -> AlertDialog(
+            onDismissRequest = onResetEndurainUploadState,
+            title = { Text(stringResource(R.string.uploadSuccessful)) },
+            text = {
+                Text(
+                    endurainUploadState.message.ifBlank {
+                        stringResource(R.string.endurainUploadSuccessful)
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = onResetEndurainUploadState) {
+                    Text(stringResource(R.string.okay))
+                }
+            },
+        )
+
+        is EndurainUploadUiState.Failure -> AlertDialog(
+            onDismissRequest = onResetEndurainUploadState,
+            title = { Text(stringResource(R.string.uploadFailed)) },
+            text = { Text(endurainUploadState.message) },
+            confirmButton = {
+                TextButton(onClick = onResetEndurainUploadState) {
+                    Text(stringResource(R.string.okay))
+                }
+            },
+        )
+    }
 }
 
+@Composable
+private fun EndurainUploadDialog(
+    onDismiss: () -> Unit,
+    onUpload: (String, String) -> Unit,
+) {
+    var baseUrl by rememberSaveable { mutableStateOf("") }
+    var apiKey by rememberSaveable { mutableStateOf("") }
+    var baseUrlError by rememberSaveable { mutableStateOf(false) }
+    var apiKeyError by rememberSaveable { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.actionUploadToEndurain)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.defaultFull)) {
+                OutlinedTextField(
+                    value = baseUrl,
+                    onValueChange = { baseUrl = it; baseUrlError = false },
+                    label = { Text(stringResource(R.string.endurainBaseUrl)) },
+                    placeholder = { Text("https://endurain.example.com") },
+                    isError = baseUrlError,
+                    supportingText = if (baseUrlError) {
+                        { Text(stringResource(R.string.enterValidUrl)) }
+                    } else null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = apiKey,
+                    onValueChange = { apiKey = it; apiKeyError = false },
+                    label = { Text(stringResource(R.string.apiKey)) },
+                    isError = apiKeyError,
+                    supportingText = if (apiKeyError) {
+                        { Text(stringResource(R.string.enterApiKey)) }
+                    } else null,
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val trimmedBaseUrl = baseUrl.trim()
+                val trimmedApiKey = apiKey.trim()
+                baseUrlError = !trimmedBaseUrl.isHttpUrl()
+                apiKeyError = trimmedApiKey.isEmpty()
+                if (!baseUrlError && !apiKeyError) {
+                    onUpload(trimmedBaseUrl, trimmedApiKey)
+                }
+            }) { Text(stringResource(R.string.upload)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+private fun String.isHttpUrl(): Boolean = try {
+    val uri = URI(this)
+    (uri.scheme == "http" || uri.scheme == "https") && !uri.host.isNullOrBlank()
+} catch (_: Exception) {
+    false
+}

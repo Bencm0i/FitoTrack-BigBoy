@@ -69,7 +69,7 @@ public class GpxExporter implements IWorkoutExporter {
         Track track = getTrackFromWorkout(data, 0);
         ArrayList<Track> tracks = new ArrayList<>();
         tracks.add(track);
-        Metadata meta = new Metadata(workout.toString(), workout.getComment(), getDateTime(workout.getStart()));
+        Metadata meta = new Metadata(getWorkoutName(workout), workout.getComment(), getDateTime(workout.getStart()));
         return new Gpx("1.1", "FitoTrack", meta, tracks);
     }
 
@@ -77,7 +77,7 @@ public class GpxExporter implements IWorkoutExporter {
         Workout workout = data.getWorkout();
         Track track = new Track();
         track.setNumber(number);
-        track.setName(workout.getComment());
+        track.setName(getWorkoutName(workout));
         track.setCmt(workout.getComment());
         track.setDesc(workout.getComment());
         track.setSrc("FitoTrack");
@@ -112,6 +112,14 @@ public class GpxExporter implements IWorkoutExporter {
             }
         }
         return 0;
+    }
+
+    private String getWorkoutName(Workout workout) {
+        String comment = workout.getComment();
+        String name = comment == null || comment.trim().isEmpty()
+                ? workout.getWorkoutTypeId() + " " + getDateTime(workout.getStart())
+                : comment.trim();
+        return name.length() > 250 ? name.substring(0, 250) : name;
     }
 
     private String getDateTime(long time) {

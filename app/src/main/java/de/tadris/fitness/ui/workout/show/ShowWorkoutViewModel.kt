@@ -27,6 +27,8 @@ import de.tadris.fitness.data.CalculatedValues
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutCalculator
 import de.tadris.fitness.data.WorkoutData
+import de.tadris.fitness.data.endurain.EndurainClient
+import de.tadris.fitness.data.endurain.EndurainWorkoutExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +47,13 @@ sealed interface WorkoutUiState {
     ) : WorkoutUiState
 }
 
+sealed interface EndurainUploadUiState {
+    data object Idle : EndurainUploadUiState
+    data object Uploading : EndurainUploadUiState
+    data class Success(val message: String) : EndurainUploadUiState
+    data class Failure(val message: String) : EndurainUploadUiState
+}
+
 class ShowWorkoutViewModel(
     application: Application,
     private val workoutId: Long,
@@ -52,6 +61,10 @@ class ShowWorkoutViewModel(
 
     private val _uiState = MutableStateFlow<WorkoutUiState>(WorkoutUiState.Loading)
     val uiState: StateFlow<WorkoutUiState> = _uiState
+
+    private val _endurainUploadState =
+        MutableStateFlow<EndurainUploadUiState>(EndurainUploadUiState.Idle)
+    val endurainUploadState: StateFlow<EndurainUploadUiState> = _endurainUploadState
 
     init {
         loadWorkout()
@@ -101,5 +114,42 @@ class ShowWorkoutViewModel(
             }
             onDeleted()
         }
+    }
+
+    fun uploadToEndurain(baseUrl: String, apiKey: String) {
+        if (_endurainUploadState.value is EndurainUploadUiState.Uploading) return
+
+        viewModelScope.launch {
+            _endurainUploadState.value = EndurainUploadUiState.Uploading
+            _endurainUploadState.value = withContext(Dispatchers.IO) {
+                try {
+                    val context = getApplication<Application>()
+                    val file = EndurainWorkoutExporter().exportWorkout(context, workoutId)
+                    val result = EndurainClient().uploadGpx(baseUrl, apiKey, file)
+                    if (result.success) {
+                        EndurainUploadUiState.Success(
+                            result.remoteId?.let { "ID: $it" }.orEmpty().withoutSecret(apiKey)
+                        )
+                    } else {
+                        EndurainUploadUiState.Failure(
+                            "HTTP ${result.httpStatus}: ${result.message}".withoutSecret(apiKey)
+                        )
+                    }
+                } catch (e: Exception) {
+                    EndurainUploadUiState.Failure(
+                        (e.message ?: "Upload failed").withoutSecret(apiKey)
+                    )
+                }
+            }
+        }
+    }
+
+    fun resetEndurainUploadState() {
+        _endurainUploadState.value = EndurainUploadUiState.Idle
+    }
+
+    private fun String.withoutSecret(secret: String): String {
+        if (secret.isBlank()) return this
+        return replace(secret, "****")
     }
 }
