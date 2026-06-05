@@ -28,7 +28,10 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(version = 18, entities = {
+import de.tadris.fitness.data.endurain.EndurainUploadQueueDao;
+import de.tadris.fitness.data.endurain.EndurainUploadQueueEntity;
+
+@Database(version = 19, entities = {
         Workout.class,
         RouteSample.class,
         WorkoutPause.class,
@@ -39,6 +42,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
         IntervalSet.class,
         WorkoutType.class,
         ExportTargetConfiguration.class,
+        EndurainUploadQueueEntity.class,
 }, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -51,6 +55,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract IntervalDao intervalDao();
 
     public abstract ExportTargetDao exportTargetDao();
+
+    public abstract EndurainUploadQueueDao endurainUploadQueueDao();
 
     public long getLastWorkoutTimeByType(String type) {
         Workout workout = workoutDao().getLastWorkoutByType(type);
@@ -69,6 +75,7 @@ public abstract class AppDatabase extends RoomDatabase {
             db.execSQL("DELETE FROM repetition_sample");
             db.execSQL("DELETE FROM route_sample");
             db.execSQL("DELETE FROM workout_pause");
+            db.execSQL("DELETE FROM endurain_upload_queue");
             db.execSQL("DELETE FROM interval");
             db.execSQL("DELETE FROM interval_set");
             db.execSQL("DELETE FROM workout_type");
@@ -591,6 +598,32 @@ public abstract class AppDatabase extends RoomDatabase {
                             db.execSQL("create index index_workout_event_workoutId on workout_event (workoutId)");
                             db.execSQL("create index index_workout_pause_workoutId on workout_pause (workoutId)");
                             db.execSQL("create index index_repetition_sample_workoutId on repetition_sample (workoutId)");
+
+                            db.setTransactionSuccessful();
+                        } finally {
+                            db.endTransaction();
+                        }
+                    }
+                }, new Migration(18, 19) {
+                    @Override
+                    public void migrate(@NonNull SupportSQLiteDatabase db) {
+                        try {
+                            db.beginTransaction();
+
+                            db.execSQL("CREATE TABLE endurain_upload_queue (" +
+                                    "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL," +
+                                    "workoutId INTEGER NOT NULL," +
+                                    "status TEXT NOT NULL," +
+                                    "attempts INTEGER NOT NULL," +
+                                    "lastError TEXT," +
+                                    "createdAt INTEGER NOT NULL," +
+                                    "updatedAt INTEGER NOT NULL," +
+                                    "uploadedAt INTEGER," +
+                                    "FOREIGN KEY (workoutId) REFERENCES workout(id) ON DELETE CASCADE);");
+                            db.execSQL("CREATE UNIQUE INDEX index_endurain_upload_queue_workoutId " +
+                                    "ON endurain_upload_queue (workoutId);");
+                            db.execSQL("CREATE INDEX index_endurain_upload_queue_status " +
+                                    "ON endurain_upload_queue (status);");
 
                             db.setTransactionSuccessful();
                         } finally {
