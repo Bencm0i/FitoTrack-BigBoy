@@ -183,6 +183,12 @@
     <string name="actionUploadToEndurain">Upload to Endurain</string>
     <string name="endurainBaseUrl">Endurain URL</string>
     <string name="endurainUploadSuccessful">Workout uploaded to Endurain.</string>
+    <string name="endurainSettingsTitle">Endurain</string>
+    <string name="endurainSettingsSummary">Configure Endurain uploads</string>
+    <string name="endurainEnabled">Enable Endurain uploads</string>
+    <string name="endurainAutoUpload">Upload new workouts automatically</string>
+    <string name="endurainAutoUploadSummary">Queue upload after a workout is saved</string>
+    <string name="endurainNotConfigured">Endurain is disabled or missing a valid URL/API key.</string>
     <string name="apiKey">API key</string>
     <string name="enterApiKey">Enter an API key</string>
     <string name="cut">Cut the first/last 300 m</string>

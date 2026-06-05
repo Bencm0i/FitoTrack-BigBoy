@@ -23,11 +23,13 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.tadris.fitness.Instance
+import de.tadris.fitness.R
 import de.tadris.fitness.data.CalculatedValues
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutCalculator
 import de.tadris.fitness.data.WorkoutData
 import de.tadris.fitness.data.endurain.EndurainClient
+import de.tadris.fitness.data.endurain.EndurainSettingsRepository
 import de.tadris.fitness.data.endurain.EndurainWorkoutExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,7 +118,7 @@ class ShowWorkoutViewModel(
         }
     }
 
-    fun uploadToEndurain(baseUrl: String, apiKey: String) {
+    fun uploadToEndurain() {
         if (_endurainUploadState.value is EndurainUploadUiState.Uploading) return
 
         viewModelScope.launch {
@@ -124,20 +126,24 @@ class ShowWorkoutViewModel(
             _endurainUploadState.value = withContext(Dispatchers.IO) {
                 try {
                     val context = getApplication<Application>()
+                    val config = EndurainSettingsRepository(context).getUploadConfiguration()
+                        ?: return@withContext EndurainUploadUiState.Failure(
+                            context.getString(R.string.endurainNotConfigured)
+                        )
                     val file = EndurainWorkoutExporter().exportWorkout(context, workoutId)
-                    val result = EndurainClient().uploadGpx(baseUrl, apiKey, file)
+                    val result = EndurainClient().uploadGpx(config.baseUrl, config.apiKey, file)
                     if (result.success) {
                         EndurainUploadUiState.Success(
-                            result.remoteId?.let { "ID: $it" }.orEmpty().withoutSecret(apiKey)
+                            result.remoteId?.let { "ID: $it" }.orEmpty().withoutSecret(config.apiKey)
                         )
                     } else {
                         EndurainUploadUiState.Failure(
-                            "HTTP ${result.httpStatus}: ${result.message}".withoutSecret(apiKey)
+                            "HTTP ${result.httpStatus}: ${result.message}".withoutSecret(config.apiKey)
                         )
                     }
                 } catch (e: Exception) {
                     EndurainUploadUiState.Failure(
-                        (e.message ?: "Upload failed").withoutSecret(apiKey)
+                        e.message ?: "Upload failed"
                     )
                 }
             }
