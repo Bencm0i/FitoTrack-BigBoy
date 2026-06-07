@@ -24,6 +24,7 @@ data class EndurainSettings(
     val baseUrl: String,
     val apiKeyConfigured: Boolean,
     val autoUploadEnabled: Boolean,
+    val wifiOnly: Boolean,
 ) {
     val baseUrlValid: Boolean get() = baseUrl.isEndurainHttpUrl()
     val configured: Boolean get() = baseUrlValid && apiKeyConfigured
@@ -34,4 +35,5 @@ data class EndurainSettings(
 data class EndurainUploadConfiguration(
     val baseUrl: String,
     val apiKey: String,
+    val wifiOnly: Boolean,
 )

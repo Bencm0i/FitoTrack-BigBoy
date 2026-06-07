@@ -56,6 +56,7 @@ class EndurainSettingsRepository(context: Context) {
             baseUrl = baseUrl,
             apiKeyConfigured = apiKeyConfigured,
             autoUploadEnabled = preferences.getBoolean(KEY_AUTO_UPLOAD, false),
+            wifiOnly = preferences.getBoolean(KEY_WIFI_ONLY, true),
         )
     }
 
@@ -64,6 +65,7 @@ class EndurainSettingsRepository(context: Context) {
         baseUrl: String,
         apiKeyReplacement: String?,
         autoUploadEnabled: Boolean,
+        wifiOnly: Boolean,
     ): Result<Unit> = runCatching {
         val normalizedBaseUrl = baseUrl.trim().trimEnd('/')
         val existingApiKey = getApiKey()
@@ -80,6 +82,7 @@ class EndurainSettingsRepository(context: Context) {
             putBoolean(KEY_ENABLED, enabled && canEnable)
             putString(KEY_BASE_URL, normalizedBaseUrl)
             putBoolean(KEY_AUTO_UPLOAD, autoUploadEnabled && enabled && canEnable)
+            putBoolean(KEY_WIFI_ONLY, wifiOnly)
         }
     }
 
@@ -87,7 +90,7 @@ class EndurainSettingsRepository(context: Context) {
         val settings = getSettings()
         val apiKey = getApiKey()
         if (!settings.canUpload || apiKey.isNullOrBlank()) return null
-        return EndurainUploadConfiguration(settings.baseUrl, apiKey)
+        return EndurainUploadConfiguration(settings.baseUrl, apiKey, settings.wifiOnly)
     }
 
     private fun getApiKey(): String? =
@@ -98,6 +101,7 @@ class EndurainSettingsRepository(context: Context) {
         private const val KEY_ENABLED = "endurain_enabled"
         private const val KEY_BASE_URL = "endurain_base_url"
         private const val KEY_AUTO_UPLOAD = "endurain_auto_upload"
+        private const val KEY_WIFI_ONLY = "endurain_wifi_only"
         private const val KEY_API_KEY = "endurain_api_key"
     }
 }

@@ -65,4 +65,14 @@ interface EndurainUploadQueueDao {
 
     @Query("SELECT COUNT(*) FROM endurain_upload_queue WHERE status = :status")
     fun countByStatus(status: EndurainUploadStatus): Int
+
+    @Query(
+        "UPDATE endurain_upload_queue SET status = :newStatus, lastError = NULL, " +
+            "updatedAt = :updatedAt, uploadedAt = NULL WHERE status = :currentStatus"
+    )
+    fun updateAllByStatus(
+        currentStatus: EndurainUploadStatus,
+        newStatus: EndurainUploadStatus,
+        updatedAt: Long,
+    ): Int
 }

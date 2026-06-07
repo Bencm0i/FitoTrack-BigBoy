@@ -23,6 +23,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import de.tadris.fitness.Instance
+import de.tadris.fitness.util.WorkoutLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -38,10 +39,12 @@ class EndurainUploadWorker(
         val database = Instance.getInstance(applicationContext).db
         val queueRepository = EndurainUploadQueueRepository(database)
         val item = queueRepository.claimNextPending() ?: return@withContext Result.success()
+        WorkoutLogger.log(TAG, "Claimed queue=${item.id} workout=${item.workoutId} attempt=${item.attempts}")
 
         try {
             if (database.workoutDao().findById(item.workoutId) == null) {
                 queueRepository.markSkipped(item.id, "Workout not found")
+                WorkoutLogger.log(TAG, "Skipped queue=${item.id}: workout not found")
                 scheduleNextIfPending(queueRepository)
                 return@withContext Result.success()
             }
@@ -56,39 +59,58 @@ class EndurainUploadWorker(
             when {
                 uploadResult.success -> {
                     queueRepository.markUploaded(item.id)
+                    WorkoutLogger.log(TAG, "Uploaded queue=${item.id} status=${uploadResult.httpStatus}")
                     scheduleNextIfPending(queueRepository)
                     Result.success()
                 }
 
-                uploadResult.httpStatus == 401 || uploadResult.httpStatus == 403 -> {
-                    queueRepository.markFailed(
-                        item.id,
-                        "Endurain authentication failed (${uploadResult.httpStatus})"
-                    )
+                uploadResult.httpStatus == 409 -> {
+                    queueRepository.markUploaded(item.id)
+                    WorkoutLogger.log(TAG, "Marked duplicate as uploaded queue=${item.id}")
                     scheduleNextIfPending(queueRepository)
                     Result.success()
+                }
+
+                EndurainUploadErrorMapper.shouldRetryHttpFailure(uploadResult.httpStatus) -> {
+                    queueRepository.markRetry(
+                        item.id,
+                        EndurainUploadErrorMapper.messageForHttpFailure(
+                            uploadResult.httpStatus,
+                            uploadResult.message,
+                        )
+                            .withoutSecret(configuration.apiKey)
+                    )
+                    WorkoutLogger.log(TAG, "Retryable failure queue=${item.id} status=${uploadResult.httpStatus}")
+                    Result.retry()
                 }
 
                 else -> {
-                    queueRepository.markRetry(
+                    queueRepository.markFailed(
                         item.id,
-                        "HTTP ${uploadResult.httpStatus}: ${uploadResult.message}"
-                            .withoutSecret(configuration.apiKey)
+                        EndurainUploadErrorMapper.messageForHttpFailure(
+                            uploadResult.httpStatus,
+                            uploadResult.message,
+                        ).withoutSecret(configuration.apiKey)
                     )
-                    Result.retry()
+                    WorkoutLogger.log(TAG, "Permanent failure queue=${item.id} status=${uploadResult.httpStatus}")
+                    scheduleNextIfPending(queueRepository)
+                    Result.success()
                 }
             }
         } catch (e: IOException) {
             queueRepository.markRetry(
                 item.id,
-                (e.message ?: "Network upload failed").withoutSecret(configuration.apiKey)
+                EndurainUploadErrorMapper.messageForNetworkFailure(e.message)
+                    .withoutSecret(configuration.apiKey)
             )
+            WorkoutLogger.log(TAG, "Network retry queue=${item.id}: ${e.javaClass.simpleName}")
             Result.retry()
         } catch (e: Exception) {
             queueRepository.markFailed(
                 item.id,
                 (e.message ?: "Upload failed").withoutSecret(configuration.apiKey)
             )
+            WorkoutLogger.log(TAG, "Permanent exception queue=${item.id}: ${e.javaClass.simpleName}")
             scheduleNextIfPending(queueRepository)
             Result.success()
         }
@@ -103,5 +125,9 @@ class EndurainUploadWorker(
     private fun String.withoutSecret(secret: String): String {
         if (secret.isBlank()) return this
         return replace(secret, "****")
+    }
+
+    companion object {
+        private const val TAG = "EndurainWorker"
     }
 }

@@ -26,14 +26,17 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import de.tadris.fitness.util.WorkoutLogger
 import java.util.concurrent.TimeUnit
 
 class EndurainUploadScheduler(private val context: Context) {
 
     fun scheduleNow(force: Boolean = false) {
-        if (!force && !EndurainSettingsRepository(context).getSettings().canUpload) return
+        val settings = EndurainSettingsRepository(context).getSettings()
+        if (!force && !settings.canUpload) return
+        val networkType = if (settings.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED
         val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiredNetworkType(networkType)
             .build()
         val request = OneTimeWorkRequestBuilder<EndurainUploadWorker>()
             .setConstraints(constraints)
@@ -44,9 +47,11 @@ class EndurainUploadScheduler(private val context: Context) {
             ExistingWorkPolicy.APPEND_OR_REPLACE,
             request,
         )
+        WorkoutLogger.log(TAG, "Scheduled Endurain upload work network=$networkType force=$force")
     }
 
     companion object {
+        private const val TAG = "EndurainScheduler"
         private const val UNIQUE_WORK_NAME = "endurain_upload"
     }
 }

@@ -75,6 +75,7 @@ import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutTypeManager
+import de.tadris.fitness.data.endurain.EndurainUploadStatus
 import de.tadris.fitness.data.preferences.UserMeasurements
 import de.tadris.fitness.util.osm.OAuthAuthentication
 import de.tadris.fitness.ui.sections.SectionListModel
@@ -117,6 +118,7 @@ fun ShowWorkoutScreen(
     )
     val state by vm.uiState.collectAsState()
     val endurainUploadState by vm.endurainUploadState.collectAsState()
+    val endurainQueueState by vm.endurainQueueState.collectAsState()
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
@@ -143,10 +145,12 @@ fun ShowWorkoutScreen(
         is WorkoutUiState.Success -> ShowWorkoutContent(
             state = s,
             endurainUploadState = endurainUploadState,
+            endurainQueueState = endurainQueueState,
             onBack = onBack,
             onUpdateComment = { vm.updateComment(it) },
             onDelete = { vm.deleteWorkout(onBack) },
             onUploadToEndurain = { vm.uploadToEndurain() },
+            onRetryEndurainUpload = { vm.retryEndurainUpload() },
             onResetEndurainUploadState = { vm.resetEndurainUploadState() },
             onResumeWorkout = { onResumeWorkout(s.workout) },
             onShowFullscreenMap = { onShowFullscreenMap(s.workout.id) },
@@ -163,10 +167,12 @@ fun ShowWorkoutScreen(
 private fun ShowWorkoutContent(
     state: WorkoutUiState.Success,
     endurainUploadState: EndurainUploadUiState,
+    endurainQueueState: EndurainQueueUiState,
     onBack: () -> Unit,
     onUpdateComment: (String) -> Unit,
     onDelete: () -> Unit,
     onUploadToEndurain: () -> Unit,
+    onRetryEndurainUpload: () -> Unit,
     onResetEndurainUploadState: () -> Unit,
     onResumeWorkout: () -> Unit,
     onShowFullscreenMap: () -> Unit = {},
@@ -192,6 +198,7 @@ private fun ShowWorkoutContent(
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     var showResumeDialog by rememberSaveable { mutableStateOf(false) }
     var showOsmUploadDialog by rememberSaveable { mutableStateOf(false) }
+    var showEndurainReuploadDialog by rememberSaveable { mutableStateOf(false) }
     val gpxExport = rememberGpxExportState(data)
 
     val oauthLauncher = rememberLauncherForActivityResult(
@@ -242,7 +249,11 @@ private fun ShowWorkoutContent(
                                 text = { Text(stringResource(R.string.actionUploadToEndurain)) },
                                 onClick = {
                                     showMenu = false
-                                    onUploadToEndurain()
+                                    if (endurainQueueState.isUploadedToEndurain()) {
+                                        showEndurainReuploadDialog = true
+                                    } else {
+                                        onUploadToEndurain()
+                                    }
                                 }
                             )
                             DropdownMenuItem(
@@ -299,6 +310,10 @@ private fun ShowWorkoutContent(
                     .fillMaxWidth()
                     .clickable { showCommentDialog = true }
                     .padding(vertical = 12.dp)
+            )
+            EndurainStatusRow(
+                state = endurainQueueState,
+                onRetry = onRetryEndurainUpload,
             )
 
             // Time
@@ -592,6 +607,25 @@ private fun ShowWorkoutContent(
         )
     }
 
+    if (showEndurainReuploadDialog) {
+        AlertDialog(
+            onDismissRequest = { showEndurainReuploadDialog = false },
+            title = { Text(stringResource(R.string.endurainReuploadTitle)) },
+            text = { Text(stringResource(R.string.endurainReuploadMessage)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showEndurainReuploadDialog = false
+                    onUploadToEndurain()
+                }) { Text(stringResource(R.string.endurainReuploadConfirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showEndurainReuploadDialog = false
+                }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+
     when (endurainUploadState) {
         EndurainUploadUiState.Idle -> Unit
         EndurainUploadUiState.Uploading -> AlertDialog(
@@ -637,5 +671,53 @@ private fun ShowWorkoutContent(
                 }
             },
         )
+    }
+}
+
+private fun EndurainQueueUiState.isUploadedToEndurain(): Boolean =
+    (this as? EndurainQueueUiState.Queued)?.status == EndurainUploadStatus.UPLOADED
+
+@Composable
+private fun EndurainStatusRow(
+    state: EndurainQueueUiState,
+    onRetry: () -> Unit,
+) {
+    val statusText = when (state) {
+        EndurainQueueUiState.NotQueued -> stringResource(R.string.endurainStatusNotQueued)
+        is EndurainQueueUiState.Queued -> when (state.status) {
+            EndurainUploadStatus.PENDING -> stringResource(R.string.endurainStatusPending)
+            EndurainUploadStatus.UPLOADING -> stringResource(R.string.endurainStatusUploading)
+            EndurainUploadStatus.UPLOADED -> stringResource(R.string.endurainStatusUploaded)
+            EndurainUploadStatus.FAILED -> stringResource(R.string.endurainStatusFailed)
+            EndurainUploadStatus.SKIPPED -> stringResource(R.string.endurainStatusSkipped)
+        }
+    }
+    val errorText = (state as? EndurainQueueUiState.Queued)
+        ?.lastError
+        ?.takeIf { it.isNotBlank() }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.endurainSyncStatus, statusText),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (errorText != null) {
+            Text(
+                text = errorText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        if ((state as? EndurainQueueUiState.Queued)?.status == EndurainUploadStatus.FAILED) {
+            TextButton(onClick = onRetry) {
+                Text(stringResource(R.string.retry))
+            }
+        }
     }
 }

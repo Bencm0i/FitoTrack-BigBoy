@@ -20,6 +20,7 @@
 package de.tadris.fitness.data.endurain
 
 import de.tadris.fitness.data.AppDatabase
+import de.tadris.fitness.data.Workout
 
 data class EndurainUploadQueueSummary(
     val uploaded: Int,
@@ -36,8 +37,13 @@ class EndurainUploadQueueRepository(
     private val dao get() = database.endurainUploadQueueDao()
 
     fun enqueueWorkout(workoutId: Long): EndurainUploadQueueEntity {
+        insertPendingWorkoutIfAbsent(workoutId)
+        return dao.findByWorkoutId(workoutId)!!
+    }
+
+    private fun insertPendingWorkoutIfAbsent(workoutId: Long): Long {
         val now = clock()
-        dao.insertIfAbsent(
+        return dao.insertIfAbsent(
             EndurainUploadQueueEntity(
                 workoutId = workoutId,
                 status = EndurainUploadStatus.PENDING,
@@ -48,7 +54,17 @@ class EndurainUploadQueueRepository(
                 uploadedAt = null,
             )
         )
-        return dao.findByWorkoutId(workoutId)!!
+    }
+
+    fun queueAllUnsyncedFinishedWorkouts(): Int = database.runInTransaction<Int> {
+        val workouts = database.workoutDao().getWorkouts()
+        val alreadyQueuedWorkoutIds = workouts
+            .mapNotNull { workout -> dao.findByWorkoutId(workout.id)?.workoutId }
+            .toSet()
+
+        eligibleBackfillWorkoutIds(workouts, alreadyQueuedWorkoutIds).count { workoutId ->
+            insertPendingWorkoutIfAbsent(workoutId) != -1L
+        }
     }
 
     fun findByWorkoutId(workoutId: Long): EndurainUploadQueueEntity? =
@@ -88,9 +104,23 @@ class EndurainUploadQueueRepository(
         dao.updateStatus(id, EndurainUploadStatus.SKIPPED, error, clock(), null)
     }
 
-    fun markRetry(id: Long, error: String) {
+    fun markRetry(id: Long, error: String?) {
         dao.updateStatus(id, EndurainUploadStatus.PENDING, error, clock(), null)
     }
+
+    fun retryFailedWorkout(workoutId: Long): Boolean {
+        val queueItem = dao.findByWorkoutId(workoutId) ?: return false
+        if (queueItem.status != EndurainUploadStatus.FAILED) return false
+        markRetry(queueItem.id, null)
+        return true
+    }
+
+    fun retryAllFailed(): Int =
+        dao.updateAllByStatus(
+            currentStatus = EndurainUploadStatus.FAILED,
+            newStatus = EndurainUploadStatus.PENDING,
+            updatedAt = clock(),
+        )
 
     fun hasPending(): Boolean =
         dao.countByStatus(EndurainUploadStatus.PENDING) > 0
@@ -103,4 +133,14 @@ class EndurainUploadQueueRepository(
             failed = dao.countByStatus(EndurainUploadStatus.FAILED),
             skipped = dao.countByStatus(EndurainUploadStatus.SKIPPED),
         )
+
+    companion object {
+        fun eligibleBackfillWorkoutIds(
+            workouts: List<Workout>,
+            alreadyQueuedWorkoutIds: Set<Long>,
+        ): List<Long> = workouts
+            .filter { workout -> workout.end != -1L }
+            .map { workout -> workout.id }
+            .filterNot { workoutId -> workoutId in alreadyQueuedWorkoutIds }
+    }
 }

@@ -183,11 +183,39 @@
     <string name="actionUploadToEndurain">Upload to Endurain</string>
     <string name="endurainBaseUrl">Endurain URL</string>
     <string name="endurainUploadSuccessful">Workout uploaded to Endurain.</string>
+    <string name="endurainReuploadTitle">Upload again?</string>
+    <string name="endurainReuploadMessage">This workout is already marked as uploaded to Endurain. Uploading again may create a duplicate activity.</string>
+    <string name="endurainReuploadConfirm">Upload again</string>
     <string name="endurainSettingsTitle">Endurain</string>
     <string name="endurainSettingsSummary">Configure Endurain uploads</string>
     <string name="endurainEnabled">Enable Endurain uploads</string>
     <string name="endurainAutoUpload">Upload recorded GPS workouts automatically</string>
     <string name="endurainAutoUploadSummary">Queue upload after a GPS workout is saved</string>
+    <string name="endurainWifiOnly">Upload over Wi-Fi only</string>
+    <string name="endurainWifiOnlySummary">Use an unmetered network for background uploads</string>
+    <string name="endurainBackfillWorkouts">Queue all old workouts</string>
+    <string name="endurainBackfillWorkoutsSummary">Add finished workouts that are not already in the Endurain queue</string>
+    <string name="endurainBackfillFailed">Failed to queue old workouts</string>
+    <string name="endurainRetryFailed">Retry failed uploads</string>
+    <string name="endurainRetryFailedSummary">Move failed Endurain uploads back to the pending queue</string>
+    <string name="endurainRetryFailedError">Failed to retry Endurain uploads</string>
+    <string name="endurainQueueSummary">Upload queue</string>
+    <string name="endurainQueueSummaryCounts">Uploaded: %1$d | Pending: %2$d | Failed: %3$d | Skipped: %4$d</string>
+    <string name="endurainSyncStatus">Endurain: %1$s</string>
+    <string name="endurainStatusNotQueued">Not queued</string>
+    <string name="endurainStatusPending">Pending</string>
+    <string name="endurainStatusUploading">Uploading</string>
+    <string name="endurainStatusUploaded">Uploaded</string>
+    <string name="endurainStatusFailed">Failed</string>
+    <string name="endurainStatusSkipped">Skipped</string>
+    <plurals name="endurainBackfillQueued">
+        <item quantity="one">%d workout queued for Endurain upload.</item>
+        <item quantity="other">%d workouts queued for Endurain upload.</item>
+    </plurals>
+    <plurals name="endurainRetryQueued">
+        <item quantity="one">%d failed upload queued for retry.</item>
+        <item quantity="other">%d failed uploads queued for retry.</item>
+    </plurals>
     <string name="endurainNotConfigured">Endurain is disabled or missing a valid URL/API key.</string>
     <string name="apiKey">API key</string>
     <string name="enterApiKey">Enter an API key</string>
@@ -208,6 +236,7 @@
     <string name="start">Start</string>
     <string name="cannotStart">Cannot start</string>
     <string name="add">Add</string>
+    <string name="retry">Retry</string>
     <string name="add_interval">Add Interval</string>
     <string name="edit_interval">Edit Interval</string>
     <string name="manageIntervalSets">Manage Interval Sets</string>
