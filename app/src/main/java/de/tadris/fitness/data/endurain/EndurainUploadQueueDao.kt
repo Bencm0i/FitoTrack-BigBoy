@@ -23,6 +23,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface EndurainUploadQueueDao {
@@ -32,6 +33,17 @@ interface EndurainUploadQueueDao {
 
     @Query("SELECT * FROM endurain_upload_queue WHERE workoutId = :workoutId")
     fun findByWorkoutId(workoutId: Long): EndurainUploadQueueEntity?
+
+    @Query("SELECT * FROM endurain_upload_queue WHERE workoutId = :workoutId")
+    fun observeByWorkoutId(workoutId: Long): Flow<EndurainUploadQueueEntity?>
+
+    @Query(
+        "SELECT workout.id FROM workout " +
+            "LEFT JOIN endurain_upload_queue ON endurain_upload_queue.workoutId = workout.id " +
+            "WHERE workout.`end` != -1 AND endurain_upload_queue.id IS NULL " +
+            "ORDER BY workout.start DESC"
+    )
+    fun findFinishedWorkoutIdsWithoutQueueRows(): List<Long>
 
     @Query(
         "SELECT * FROM endurain_upload_queue " +
@@ -65,6 +77,16 @@ interface EndurainUploadQueueDao {
 
     @Query("SELECT COUNT(*) FROM endurain_upload_queue WHERE status = :status")
     fun countByStatus(status: EndurainUploadStatus): Int
+
+    @Query(
+        "SELECT " +
+            "COUNT(CASE WHEN status = 'UPLOADED' THEN 1 END) AS uploaded, " +
+            "COUNT(CASE WHEN status IN ('PENDING', 'UPLOADING') THEN 1 END) AS pendingOrUploading, " +
+            "COUNT(CASE WHEN status = 'FAILED' THEN 1 END) AS failed, " +
+            "COUNT(CASE WHEN status = 'SKIPPED' THEN 1 END) AS skipped " +
+            "FROM endurain_upload_queue"
+    )
+    fun observeSummary(): Flow<EndurainUploadQueueSummary>
 
     @Query(
         "UPDATE endurain_upload_queue SET status = :newStatus, lastError = NULL, " +

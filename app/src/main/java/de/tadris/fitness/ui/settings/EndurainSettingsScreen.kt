@@ -38,39 +38,27 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import de.tadris.fitness.Instance
+import androidx.lifecycle.viewmodel.compose.viewModel
 import de.tadris.fitness.R
-import de.tadris.fitness.data.endurain.EndurainSettingsRepository
-import de.tadris.fitness.data.endurain.EndurainUploadQueueSummary
-import de.tadris.fitness.data.endurain.EndurainUploadQueueRepository
-import de.tadris.fitness.data.endurain.EndurainUploadScheduler
 import de.tadris.fitness.data.endurain.isEndurainHttpUrl
 import de.tadris.fitness.ui.theme.spacing
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EndurainSettingsScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
-    val repository = remember { EndurainSettingsRepository(context) }
-    val queueRepository = remember { EndurainUploadQueueRepository(Instance.getInstance(context).db) }
-    val uploadScheduler = remember { EndurainUploadScheduler(context) }
-    var settings by remember { mutableStateOf(repository.getSettings()) }
+    val viewModel: EndurainSettingsViewModel = viewModel()
+    val uiState by viewModel.uiState.collectAsState()
+    val settings = uiState.settings
 
     var enabled by rememberSaveable { mutableStateOf(settings.enabled) }
     var baseUrl by rememberSaveable { mutableStateOf(settings.baseUrl) }
@@ -80,33 +68,16 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
     var apiKey by rememberSaveable { mutableStateOf("") }
     var baseUrlError by rememberSaveable { mutableStateOf(false) }
     var apiKeyError by rememberSaveable { mutableStateOf(false) }
-    var saveMessage by rememberSaveable { mutableStateOf<String?>(null) }
-    var backfillRunning by rememberSaveable { mutableStateOf(false) }
-    var retryFailedRunning by rememberSaveable { mutableStateOf(false) }
-    var queueSummary by remember { mutableStateOf(EndurainUploadQueueSummary(0, 0, 0, 0)) }
 
-    fun refreshQueueSummary() {
-        coroutineScope.launch {
-            queueSummary = withContext(Dispatchers.IO) {
-                queueRepository.summary()
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        queueSummary = withContext(Dispatchers.IO) {
-            queueRepository.summary()
-        }
-    }
-
-    fun refreshSettings() {
-        settings = repository.getSettings()
+    LaunchedEffect(settings) {
         enabled = settings.enabled
         baseUrl = settings.baseUrl
         autoUploadEnabled = settings.autoUploadEnabled
         wifiOnly = settings.wifiOnly
         replacingApiKey = !settings.apiKeyConfigured
         apiKey = ""
+        baseUrlError = false
+        apiKeyError = false
     }
 
     fun save() {
@@ -121,81 +92,13 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
         apiKeyError = enabled && !hasApiKey
         if (baseUrlError || apiKeyError) return
 
-        repository.save(
+        viewModel.save(
             enabled = enabled,
             baseUrl = baseUrl,
             apiKeyReplacement = apiKeyReplacement,
             autoUploadEnabled = autoUploadEnabled,
             wifiOnly = wifiOnly,
-        ).fold(
-            onSuccess = {
-                refreshSettings()
-                saveMessage = context.getString(R.string.savedSuccessfully)
-            },
-            onFailure = {
-                saveMessage = it.message ?: context.getString(R.string.savingFailed)
-            },
         )
-    }
-
-    fun queueOldWorkouts() {
-        if (backfillRunning || !settings.canUpload) return
-
-        backfillRunning = true
-        saveMessage = null
-        coroutineScope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    queueRepository.queueAllUnsyncedFinishedWorkouts()
-                }
-            }.fold(
-                onSuccess = { queuedCount ->
-                    if (queuedCount > 0) {
-                        uploadScheduler.scheduleNow()
-                    }
-                    refreshQueueSummary()
-                    saveMessage = context.resources.getQuantityString(
-                        R.plurals.endurainBackfillQueued,
-                        queuedCount,
-                        queuedCount,
-                    )
-                },
-                onFailure = {
-                    saveMessage = it.message ?: context.getString(R.string.endurainBackfillFailed)
-                },
-            )
-            backfillRunning = false
-        }
-    }
-
-    fun retryFailedUploads() {
-        if (retryFailedRunning || !settings.canUpload || queueSummary.failed == 0) return
-
-        retryFailedRunning = true
-        saveMessage = null
-        coroutineScope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    queueRepository.retryAllFailed()
-                }
-            }.fold(
-                onSuccess = { retryCount ->
-                    if (retryCount > 0) {
-                        uploadScheduler.scheduleNow()
-                    }
-                    refreshQueueSummary()
-                    saveMessage = context.resources.getQuantityString(
-                        R.plurals.endurainRetryQueued,
-                        retryCount,
-                        retryCount,
-                    )
-                },
-                onFailure = {
-                    saveMessage = it.message ?: context.getString(R.string.endurainRetryFailedError)
-                },
-            )
-            retryFailedRunning = false
-        }
     }
 
     Scaffold(
@@ -220,7 +123,7 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                     checked = enabled,
                     onCheckedChange = {
                         enabled = it
-                        saveMessage = null
+                        viewModel.clearMessage()
                     },
                 )
             }
@@ -235,7 +138,7 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                         onValueChange = {
                             baseUrl = it
                             baseUrlError = false
-                            saveMessage = null
+                            viewModel.clearMessage()
                         },
                         label = { Text(stringResource(R.string.endurainBaseUrl)) },
                         placeholder = { Text("https://endurain.example.com") },
@@ -265,7 +168,7 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                             trailingIcon = {
                                 TextButton(onClick = {
                                     replacingApiKey = true
-                                    saveMessage = null
+                                    viewModel.clearMessage()
                                 }) {
                                     Text(stringResource(R.string.replace))
                                 }
@@ -278,7 +181,7 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                             onValueChange = {
                                 apiKey = it
                                 apiKeyError = false
-                                saveMessage = null
+                                viewModel.clearMessage()
                             },
                             label = { Text(stringResource(R.string.apiKey)) },
                             isError = apiKeyError,
@@ -301,7 +204,7 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                     enabled = enabled,
                     onCheckedChange = {
                         autoUploadEnabled = it
-                        saveMessage = null
+                        viewModel.clearMessage()
                     },
                 )
             }
@@ -313,7 +216,7 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                     enabled = enabled,
                     onCheckedChange = {
                         wifiOnly = it
-                        saveMessage = null
+                        viewModel.clearMessage()
                     },
                 )
             }
@@ -322,10 +225,10 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                     title = stringResource(R.string.endurainQueueSummary),
                     supporting = stringResource(
                         R.string.endurainQueueSummaryCounts,
-                        queueSummary.uploaded,
-                        queueSummary.pendingOrUploading,
-                        queueSummary.failed,
-                        queueSummary.skipped,
+                        uiState.queueSummary.uploaded,
+                        uiState.queueSummary.pendingOrUploading,
+                        uiState.queueSummary.failed,
+                        uiState.queueSummary.skipped,
                     ),
                     enabled = false,
                     onClick = {},
@@ -335,8 +238,8 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                 ClickableSettingsItem(
                     title = stringResource(R.string.endurainRetryFailed),
                     supporting = stringResource(R.string.endurainRetryFailedSummary),
-                    enabled = settings.canUpload && queueSummary.failed > 0 && !retryFailedRunning,
-                    onClick = { retryFailedUploads() },
+                    enabled = settings.canUpload && uiState.queueSummary.failed > 0 && !uiState.retryFailedRunning,
+                    onClick = { viewModel.retryFailedUploads() },
                 )
             }
             item {
@@ -347,8 +250,8 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                     } else {
                         stringResource(R.string.endurainNotConfigured)
                     },
-                    enabled = settings.canUpload && !backfillRunning,
-                    onClick = { queueOldWorkouts() },
+                    enabled = settings.canUpload && !uiState.backfillRunning,
+                    onClick = { viewModel.queueOldWorkouts() },
                 )
             }
             item {
@@ -361,7 +264,7 @@ fun EndurainSettingsScreen(onBack: () -> Unit) {
                     Text(stringResource(R.string.save))
                 }
             }
-            saveMessage?.let { message ->
+            uiState.message?.let { message ->
                 item {
                     Text(
                         text = message,

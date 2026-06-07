@@ -90,7 +90,7 @@ class EndurainSettingsRepository(context: Context) {
         val settings = getSettings()
         val apiKey = getApiKey()
         if (!settings.canUpload || apiKey.isNullOrBlank()) return null
-        return EndurainUploadConfiguration(settings.baseUrl, apiKey, settings.wifiOnly)
+        return EndurainUploadConfiguration(settings.baseUrl, apiKey)
     }
 
     private fun getApiKey(): String? =

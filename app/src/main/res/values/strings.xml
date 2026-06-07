@@ -183,6 +183,8 @@
     <string name="actionUploadToEndurain">Upload to Endurain</string>
     <string name="endurainBaseUrl">Endurain URL</string>
     <string name="endurainUploadSuccessful">Workout uploaded to Endurain.</string>
+    <string name="endurainUploadQueuedTitle">Upload queued</string>
+    <string name="endurainUploadQueued">Workout queued for Endurain upload.</string>
     <string name="endurainReuploadTitle">Upload again?</string>
     <string name="endurainReuploadMessage">This workout is already marked as uploaded to Endurain. Uploading again may create a duplicate activity.</string>
     <string name="endurainReuploadConfirm">Upload again</string>

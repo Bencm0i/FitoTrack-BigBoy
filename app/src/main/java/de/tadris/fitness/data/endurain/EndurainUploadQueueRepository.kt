@@ -20,7 +20,7 @@
 package de.tadris.fitness.data.endurain
 
 import de.tadris.fitness.data.AppDatabase
-import de.tadris.fitness.data.Workout
+import kotlinx.coroutines.flow.Flow
 
 data class EndurainUploadQueueSummary(
     val uploaded: Int,
@@ -41,6 +41,22 @@ class EndurainUploadQueueRepository(
         return dao.findByWorkoutId(workoutId)!!
     }
 
+    fun queueWorkoutForUpload(workoutId: Long, forceUploaded: Boolean = false): EndurainUploadQueueEntity =
+        database.runInTransaction<EndurainUploadQueueEntity> {
+            val existing = dao.findByWorkoutId(workoutId)
+            when {
+                existing == null -> enqueueWorkout(workoutId)
+                existing.status == EndurainUploadStatus.FAILED ||
+                    existing.status == EndurainUploadStatus.SKIPPED ||
+                    (existing.status == EndurainUploadStatus.UPLOADED && forceUploaded) -> {
+                    markRetry(existing.id, null)
+                    dao.findByWorkoutId(workoutId)!!
+                }
+
+                else -> existing
+            }
+        }
+
     private fun insertPendingWorkoutIfAbsent(workoutId: Long): Long {
         val now = clock()
         return dao.insertIfAbsent(
@@ -57,18 +73,16 @@ class EndurainUploadQueueRepository(
     }
 
     fun queueAllUnsyncedFinishedWorkouts(): Int = database.runInTransaction<Int> {
-        val workouts = database.workoutDao().getWorkouts()
-        val alreadyQueuedWorkoutIds = workouts
-            .mapNotNull { workout -> dao.findByWorkoutId(workout.id)?.workoutId }
-            .toSet()
-
-        eligibleBackfillWorkoutIds(workouts, alreadyQueuedWorkoutIds).count { workoutId ->
+        dao.findFinishedWorkoutIdsWithoutQueueRows().count { workoutId ->
             insertPendingWorkoutIfAbsent(workoutId) != -1L
         }
     }
 
     fun findByWorkoutId(workoutId: Long): EndurainUploadQueueEntity? =
         dao.findByWorkoutId(workoutId)
+
+    fun observeByWorkoutId(workoutId: Long): Flow<EndurainUploadQueueEntity?> =
+        dao.observeByWorkoutId(workoutId)
 
     fun claimNextPending(): EndurainUploadQueueEntity? = database.runInTransaction<EndurainUploadQueueEntity?> {
         val pending = dao.findNextByStatus(EndurainUploadStatus.PENDING) ?: return@runInTransaction null
@@ -134,13 +148,6 @@ class EndurainUploadQueueRepository(
             skipped = dao.countByStatus(EndurainUploadStatus.SKIPPED),
         )
 
-    companion object {
-        fun eligibleBackfillWorkoutIds(
-            workouts: List<Workout>,
-            alreadyQueuedWorkoutIds: Set<Long>,
-        ): List<Long> = workouts
-            .filter { workout -> workout.end != -1L }
-            .map { workout -> workout.id }
-            .filterNot { workoutId -> workoutId in alreadyQueuedWorkoutIds }
-    }
+    fun observeSummary(): Flow<EndurainUploadQueueSummary> =
+        dao.observeSummary()
 }

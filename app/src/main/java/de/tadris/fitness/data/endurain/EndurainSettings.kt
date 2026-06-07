@@ -35,5 +35,4 @@ data class EndurainSettings(
 data class EndurainUploadConfiguration(
     val baseUrl: String,
     val apiKey: String,
-    val wifiOnly: Boolean,
 )

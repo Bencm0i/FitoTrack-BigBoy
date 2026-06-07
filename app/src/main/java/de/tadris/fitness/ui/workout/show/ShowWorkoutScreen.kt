@@ -149,7 +149,7 @@ fun ShowWorkoutScreen(
             onBack = onBack,
             onUpdateComment = { vm.updateComment(it) },
             onDelete = { vm.deleteWorkout(onBack) },
-            onUploadToEndurain = { vm.uploadToEndurain() },
+            onUploadToEndurain = { forceUploaded -> vm.uploadToEndurain(forceUploaded) },
             onRetryEndurainUpload = { vm.retryEndurainUpload() },
             onResetEndurainUploadState = { vm.resetEndurainUploadState() },
             onResumeWorkout = { onResumeWorkout(s.workout) },
@@ -171,7 +171,7 @@ private fun ShowWorkoutContent(
     onBack: () -> Unit,
     onUpdateComment: (String) -> Unit,
     onDelete: () -> Unit,
-    onUploadToEndurain: () -> Unit,
+    onUploadToEndurain: (forceUploaded: Boolean) -> Unit,
     onRetryEndurainUpload: () -> Unit,
     onResetEndurainUploadState: () -> Unit,
     onResumeWorkout: () -> Unit,
@@ -252,7 +252,7 @@ private fun ShowWorkoutContent(
                                     if (endurainQueueState.isUploadedToEndurain()) {
                                         showEndurainReuploadDialog = true
                                     } else {
-                                        onUploadToEndurain()
+                                        onUploadToEndurain(false)
                                     }
                                 }
                             )
@@ -615,7 +615,7 @@ private fun ShowWorkoutContent(
             confirmButton = {
                 TextButton(onClick = {
                     showEndurainReuploadDialog = false
-                    onUploadToEndurain()
+                    onUploadToEndurain(true)
                 }) { Text(stringResource(R.string.endurainReuploadConfirm)) }
             },
             dismissButton = {
@@ -642,6 +642,17 @@ private fun ShowWorkoutContent(
                 }
             },
             confirmButton = {},
+        )
+
+        is EndurainUploadUiState.Queued -> AlertDialog(
+            onDismissRequest = onResetEndurainUploadState,
+            title = { Text(stringResource(R.string.endurainUploadQueuedTitle)) },
+            text = { Text(endurainUploadState.message) },
+            confirmButton = {
+                TextButton(onClick = onResetEndurainUploadState) {
+                    Text(stringResource(R.string.okay))
+                }
+            },
         )
 
         is EndurainUploadUiState.Success -> AlertDialog(

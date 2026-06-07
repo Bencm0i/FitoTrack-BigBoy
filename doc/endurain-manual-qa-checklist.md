@@ -13,9 +13,10 @@ Use a local or test Endurain instance and an API key with `activities:upload` sc
 
 - Open a finished GPS workout.
 - Use the overflow menu and tap `Upload to Endurain`.
-- Expected app result: upload progress is shown, then a success dialog.
+- Expected app result: a queued confirmation is shown and the Endurain status changes to `Pending` or `Uploading`.
+- Expected queue summary: pending count increases, then uploaded count increases after the worker succeeds.
 - Expected Endurain result: one new activity appears with matching route data.
-- Expected workout detail state: Endurain status is `Not queued` for direct manual uploads unless the workout was already queued by another flow.
+- Expected workout detail state: Endurain status eventually changes to `Uploaded`, or `Failed` with a safe error message.
 
 ## Manual Reupload Confirmation
 
@@ -26,7 +27,8 @@ Use a local or test Endurain instance and an API key with `activities:upload` sc
 - Tap `Cancel`.
 - Expected app result: no upload starts and no new Endurain activity is created.
 - Tap `Upload to Endurain` again, then confirm `Upload again`.
-- Expected app result: upload progress is shown, then a success or failure dialog.
+- Expected app result: a queued confirmation is shown, then the queue status moves through `Pending` or `Uploading`.
+- Expected queue behavior: the existing queue row is reused; no second local queue row is created.
 - Expected Endurain result: a duplicate activity may be created, confirming that the user explicitly accepted the risk.
 
 ## Auto Upload After Recording

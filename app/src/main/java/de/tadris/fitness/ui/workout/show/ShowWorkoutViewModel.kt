@@ -28,13 +28,10 @@ import de.tadris.fitness.data.CalculatedValues
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutCalculator
 import de.tadris.fitness.data.WorkoutData
-import de.tadris.fitness.data.endurain.EndurainClient
 import de.tadris.fitness.data.endurain.EndurainSettingsRepository
-import de.tadris.fitness.data.endurain.EndurainUploadErrorMapper
 import de.tadris.fitness.data.endurain.EndurainUploadQueueRepository
 import de.tadris.fitness.data.endurain.EndurainUploadScheduler
 import de.tadris.fitness.data.endurain.EndurainUploadStatus
-import de.tadris.fitness.data.endurain.EndurainWorkoutExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +53,7 @@ sealed interface WorkoutUiState {
 sealed interface EndurainUploadUiState {
     data object Idle : EndurainUploadUiState
     data object Uploading : EndurainUploadUiState
+    data class Queued(val message: String) : EndurainUploadUiState
     data class Success(val message: String) : EndurainUploadUiState
     data class Failure(val message: String) : EndurainUploadUiState
 }
@@ -86,7 +84,7 @@ class ShowWorkoutViewModel(
 
     init {
         loadWorkout()
-        loadEndurainQueueStatus()
+        observeEndurainQueueStatus()
     }
 
     private fun loadWorkout() {
@@ -122,7 +120,6 @@ class ShowWorkoutViewModel(
 
     fun refresh() {
         loadWorkout()
-        loadEndurainQueueStatus()
     }
 
     fun deleteWorkout(onDeleted: () -> Unit) {
@@ -136,7 +133,7 @@ class ShowWorkoutViewModel(
         }
     }
 
-    fun uploadToEndurain() {
+    fun uploadToEndurain(forceUploaded: Boolean = false) {
         if (_endurainUploadState.value is EndurainUploadUiState.Uploading) return
 
         viewModelScope.launch {
@@ -144,40 +141,23 @@ class ShowWorkoutViewModel(
             _endurainUploadState.value = withContext(Dispatchers.IO) {
                 try {
                     val context = getApplication<Application>()
-                    val config = EndurainSettingsRepository(context).getUploadConfiguration()
+                    EndurainSettingsRepository(context).getUploadConfiguration()
                         ?: return@withContext EndurainUploadUiState.Failure(
                             context.getString(R.string.endurainNotConfigured)
                         )
-                    val file = EndurainWorkoutExporter().exportWorkout(context, workoutId)
-                    val result = EndurainClient().uploadGpx(config.baseUrl, config.apiKey, file)
-                    if (result.success || result.httpStatus == 409) {
-                        val message = result.remoteId?.let { "ID: $it" }
-                            ?: if (result.httpStatus == 409) {
-                                EndurainUploadErrorMapper.messageForHttpFailure(
-                                    result.httpStatus,
-                                    result.message,
-                                )
-                            } else {
-                                ""
-                            }
-                        EndurainUploadUiState.Success(
-                            message.withoutSecret(config.apiKey)
-                        )
-                    } else {
-                        EndurainUploadUiState.Failure(
-                            EndurainUploadErrorMapper.messageForHttpFailure(
-                                result.httpStatus,
-                                result.message,
-                            ).withoutSecret(config.apiKey)
-                        )
-                    }
+                    val database = Instance.getInstance(context).db
+                    EndurainUploadQueueRepository(database).queueWorkoutForUpload(
+                        workoutId = workoutId,
+                        forceUploaded = forceUploaded,
+                    )
+                    EndurainUploadScheduler(context).scheduleNow()
+                    EndurainUploadUiState.Queued(context.getString(R.string.endurainUploadQueued))
                 } catch (e: Exception) {
                     EndurainUploadUiState.Failure(
-                        EndurainUploadErrorMapper.messageForNetworkFailure(e.message)
+                        e.message ?: "Upload failed"
                     )
                 }
             }
-            loadEndurainQueueStatus()
         }
     }
 
@@ -193,25 +173,21 @@ class ShowWorkoutViewModel(
                 EndurainUploadQueueRepository(database).retryFailedWorkout(workoutId)
             }
             if (retried) {
-                loadEndurainQueueStatus()
                 EndurainUploadScheduler(getApplication<Application>()).scheduleNow()
             }
         }
     }
 
-    private fun loadEndurainQueueStatus() {
+    private fun observeEndurainQueueStatus() {
         viewModelScope.launch {
-            _endurainQueueState.value = withContext(Dispatchers.IO) {
-                val database = Instance.getInstance(getApplication()).db
-                val queueItem = EndurainUploadQueueRepository(database).findByWorkoutId(workoutId)
-                    ?: return@withContext EndurainQueueUiState.NotQueued
-                EndurainQueueUiState.Queued(queueItem.status, queueItem.lastError)
+            val database = withContext(Dispatchers.IO) {
+                Instance.getInstance(getApplication<Application>()).db
+            }
+            EndurainUploadQueueRepository(database).observeByWorkoutId(workoutId).collect { queueItem ->
+                _endurainQueueState.value = queueItem?.let {
+                    EndurainQueueUiState.Queued(it.status, it.lastError)
+                } ?: EndurainQueueUiState.NotQueued
             }
         }
-    }
-
-    private fun String.withoutSecret(secret: String): String {
-        if (secret.isBlank()) return this
-        return replace(secret, "****")
     }
 }
