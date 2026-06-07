@@ -72,6 +72,7 @@ Use a local or test Endurain instance and an API key with `activities:upload` sc
 - Tap `Queue all old workouts`.
 - Expected app result: the message reports the number of newly queued finished workouts.
 - Expected queue summary: pending count increases by that number.
+- Expected skipped data: finished workouts without GPS route samples are not queued.
 - Tap `Queue all old workouts` again.
 - Expected app result: the message reports zero newly queued workouts.
 - Expected Endurain result: old activities upload once, without duplicate queue rows.
@@ -83,6 +84,12 @@ Use a local or test Endurain instance and an API key with `activities:upload` sc
 - Open Endurain settings and tap `Retry failed uploads`.
 - Expected app result: failed count drops and pending count increases.
 - Expected Endurain result: retried activities appear after background upload.
+
+## Interrupted Upload Recovery
+
+- Queue a GPS workout and interrupt the app/process or emulator while the status is `Uploading`.
+- Reopen the app after enough time has passed for stale upload recovery.
+- Expected app result: the stuck upload returns to the queue and is retried instead of remaining `Uploading` forever.
 
 ## Wi-Fi Only
 

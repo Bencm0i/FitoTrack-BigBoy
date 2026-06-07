@@ -23,12 +23,14 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.tadris.fitness.data.AppDatabase
+import de.tadris.fitness.data.RouteSample
 import de.tadris.fitness.data.Workout
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -36,6 +38,7 @@ class EndurainUploadQueueRepositoryAndroidTest {
 
     private lateinit var database: AppDatabase
     private lateinit var repository: EndurainUploadQueueRepository
+    private var now = 1_000L
 
     @Before
     fun setUp() {
@@ -43,7 +46,8 @@ class EndurainUploadQueueRepositoryAndroidTest {
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        repository = EndurainUploadQueueRepository(database, clock = { 1_000 })
+        now = 1_000L
+        repository = EndurainUploadQueueRepository(database, clock = { now })
     }
 
     @After
@@ -56,14 +60,40 @@ class EndurainUploadQueueRepositoryAndroidTest {
         insertWorkout(id = 1, end = 2_000)
         insertWorkout(id = 2, end = 3_000)
         insertWorkout(id = 3, end = -1)
+        insertWorkout(id = 4, end = 4_000)
+        insertRouteSample(workoutId = 2)
+        insertRouteSample(workoutId = 3)
+        insertRouteSample(workoutId = 4)
         repository.enqueueWorkout(2)
 
         assertEquals(1, repository.queueAllUnsyncedFinishedWorkouts())
-        assertNotNull(repository.findByWorkoutId(1))
+        assertNull(repository.findByWorkoutId(1))
         assertNotNull(repository.findByWorkoutId(2))
-        assertEquals(null, repository.findByWorkoutId(3))
+        assertNull(repository.findByWorkoutId(3))
+        assertNotNull(repository.findByWorkoutId(4))
 
         assertEquals(0, repository.queueAllUnsyncedFinishedWorkouts())
+    }
+
+    @Test
+    fun claimNextPendingRetriesStaleUploadingRows() {
+        insertWorkout(id = 1)
+        insertRouteSample(workoutId = 1)
+        val queued = repository.enqueueWorkout(1)
+
+        val claimed = repository.claimNextPending()
+        assertEquals(queued.id, claimed!!.id)
+        assertEquals(EndurainUploadStatus.UPLOADING, claimed.status)
+        assertEquals(1, claimed.attempts)
+        assertNull(repository.claimNextPending())
+
+        now += 16 * 60 * 1_000L
+
+        val reclaimed = repository.claimNextPending()
+        assertEquals(queued.id, reclaimed!!.id)
+        assertEquals(EndurainUploadStatus.UPLOADING, reclaimed.status)
+        assertEquals(2, reclaimed.attempts)
+        assertNull(reclaimed.lastError)
     }
 
     @Test
@@ -143,6 +173,23 @@ class EndurainUploadQueueRepositoryAndroidTest {
                 energy = 0.0,
                 workoutTypeId = "running",
                 intervalSetUsedId = -1,
+            )
+        )
+    }
+
+    private fun insertRouteSample(workoutId: Long) {
+        database.workoutDao().insertSample(
+            RouteSample(
+                workoutId = workoutId,
+                id = workoutId * 100,
+                timestamp = 1_000,
+                relativeTime = 0,
+                latitude = 52.0,
+                longitude = 21.0,
+                elevation = 100.0,
+                elevationMSL = 100.0,
+                speed = 2.0,
+                pressure = -1f,
             )
         )
     }

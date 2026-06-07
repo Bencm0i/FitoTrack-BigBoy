@@ -655,23 +655,6 @@ private fun ShowWorkoutContent(
             },
         )
 
-        is EndurainUploadUiState.Success -> AlertDialog(
-            onDismissRequest = onResetEndurainUploadState,
-            title = { Text(stringResource(R.string.uploadSuccessful)) },
-            text = {
-                Text(
-                    endurainUploadState.message.ifBlank {
-                        stringResource(R.string.endurainUploadSuccessful)
-                    }
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = onResetEndurainUploadState) {
-                    Text(stringResource(R.string.okay))
-                }
-            },
-        )
-
         is EndurainUploadUiState.Failure -> AlertDialog(
             onDismissRequest = onResetEndurainUploadState,
             title = { Text(stringResource(R.string.uploadFailed)) },

@@ -41,6 +41,9 @@ interface EndurainUploadQueueDao {
         "SELECT workout.id FROM workout " +
             "LEFT JOIN endurain_upload_queue ON endurain_upload_queue.workoutId = workout.id " +
             "WHERE workout.`end` != -1 AND endurain_upload_queue.id IS NULL " +
+            "AND EXISTS (" +
+            "SELECT 1 FROM route_sample WHERE route_sample.workoutId = workout.id LIMIT 1" +
+            ") " +
             "ORDER BY workout.start DESC"
     )
     fun findFinishedWorkoutIdsWithoutQueueRows(): List<Long>
@@ -74,6 +77,19 @@ interface EndurainUploadQueueDao {
         updatedAt: Long,
         uploadedAt: Long?,
     )
+
+    @Query(
+        "UPDATE endurain_upload_queue SET status = :newStatus, lastError = :lastError, " +
+            "updatedAt = :updatedAt, uploadedAt = NULL " +
+            "WHERE status = :currentStatus AND updatedAt < :updatedBefore"
+    )
+    fun updateStaleStatus(
+        currentStatus: EndurainUploadStatus,
+        newStatus: EndurainUploadStatus,
+        updatedBefore: Long,
+        updatedAt: Long,
+        lastError: String?,
+    ): Int
 
     @Query("SELECT COUNT(*) FROM endurain_upload_queue WHERE status = :status")
     fun countByStatus(status: EndurainUploadStatus): Int

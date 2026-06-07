@@ -85,19 +85,21 @@ class EndurainUploadQueueRepository(
         dao.observeByWorkoutId(workoutId)
 
     fun claimNextPending(): EndurainUploadQueueEntity? = database.runInTransaction<EndurainUploadQueueEntity?> {
+        resetStaleUploading()
         val pending = dao.findNextByStatus(EndurainUploadStatus.PENDING) ?: return@runInTransaction null
+        val now = clock()
         val claimed = dao.markUploadingIfStatus(
             id = pending.id,
             currentStatus = EndurainUploadStatus.PENDING,
             newStatus = EndurainUploadStatus.UPLOADING,
-            updatedAt = clock(),
+            updatedAt = now,
         )
         if (claimed == 1) {
             pending.copy(
                 status = EndurainUploadStatus.UPLOADING,
                 attempts = pending.attempts + 1,
                 lastError = null,
-                updatedAt = clock(),
+                updatedAt = now,
                 uploadedAt = null,
             )
         } else {
@@ -150,4 +152,19 @@ class EndurainUploadQueueRepository(
 
     fun observeSummary(): Flow<EndurainUploadQueueSummary> =
         dao.observeSummary()
+
+    private fun resetStaleUploading(): Int {
+        val now = clock()
+        return dao.updateStaleStatus(
+            currentStatus = EndurainUploadStatus.UPLOADING,
+            newStatus = EndurainUploadStatus.PENDING,
+            updatedBefore = now - STALE_UPLOADING_TIMEOUT_MS,
+            updatedAt = now,
+            lastError = "Upload interrupted; queued for retry",
+        )
+    }
+
+    companion object {
+        private const val STALE_UPLOADING_TIMEOUT_MS = 15 * 60 * 1_000L
+    }
 }

@@ -24,6 +24,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import de.tadris.fitness.Instance
 import de.tadris.fitness.util.WorkoutLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -105,6 +106,8 @@ class EndurainUploadWorker(
             )
             WorkoutLogger.log(TAG, "Network retry queue=${item.id}: ${e.javaClass.simpleName}")
             Result.retry()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             queueRepository.markFailed(
                 item.id,

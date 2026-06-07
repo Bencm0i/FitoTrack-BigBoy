@@ -54,7 +54,6 @@ sealed interface EndurainUploadUiState {
     data object Idle : EndurainUploadUiState
     data object Uploading : EndurainUploadUiState
     data class Queued(val message: String) : EndurainUploadUiState
-    data class Success(val message: String) : EndurainUploadUiState
     data class Failure(val message: String) : EndurainUploadUiState
 }
 
