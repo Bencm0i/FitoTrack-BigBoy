@@ -73,5 +73,6 @@ class EndurainAutoUploadPlannerTest {
         baseUrl = "https://endurain.example.com",
         apiKeyConfigured = true,
         autoUploadEnabled = autoUploadEnabled,
+        wifiOnly = true,
     )
 }
