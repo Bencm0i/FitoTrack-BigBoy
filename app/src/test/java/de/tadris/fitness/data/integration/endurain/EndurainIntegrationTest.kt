@@ -20,6 +20,7 @@
 package de.tadris.fitness.data.integration.endurain
 
 import de.tadris.fitness.data.Workout
+import de.tadris.fitness.data.integration.WorkoutEnqueueContext
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,13 +31,16 @@ class EndurainIntegrationTest {
 
     @Test
     fun workoutWithRouteDataCanBeEnqueued() {
-        assertTrue(integration.shouldEnqueue(workout(), hasRouteData = true))
+        assertTrue(integration.shouldEnqueue(workout(), enqueueContext(hasRouteData = true)))
     }
 
     @Test
     fun workoutWithoutRouteDataCannotBeEnqueued() {
-        assertFalse(integration.shouldEnqueue(workout(), hasRouteData = false))
+        assertFalse(integration.shouldEnqueue(workout(), enqueueContext(hasRouteData = false)))
     }
+
+    private fun enqueueContext(hasRouteData: Boolean): WorkoutEnqueueContext =
+        WorkoutEnqueueContext(hasRouteData = hasRouteData)
 
     private fun workout(): Workout =
         Workout(

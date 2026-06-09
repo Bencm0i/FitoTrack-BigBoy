@@ -20,6 +20,7 @@
 package de.tadris.fitness.data.integration
 
 import de.tadris.fitness.data.AppDatabase
+import de.tadris.fitness.data.Workout
 import kotlinx.coroutines.flow.Flow
 
 data class WorkoutSyncQueueSummary(
@@ -78,9 +79,13 @@ class WorkoutSyncQueueRepository(
         )
     }
 
-    fun queueAllUnsyncedFinishedWorkouts(): Int = database.runInTransaction<Int> {
-        dao.findFinishedWorkoutIdsWithoutQueueRows(integrationId, direction).count { workoutId ->
-            insertPendingWorkoutIfAbsent(workoutId) != -1L
+    fun queueAllUnsyncedFinishedWorkouts(
+        shouldEnqueue: (Workout, WorkoutEnqueueContext) -> Boolean = { _, _ -> true },
+    ): Int = database.runInTransaction<Int> {
+        dao.findFinishedWorkoutsWithoutQueueRows(integrationId, direction).count { workout ->
+            val hasRouteData = database.workoutDao().getAllSamplesOfWorkout(workout.id).isNotEmpty()
+            val enqueueContext = WorkoutEnqueueContext(hasRouteData = hasRouteData)
+            shouldEnqueue(workout, enqueueContext) && insertPendingWorkoutIfAbsent(workout.id) != -1L
         }
     }
 

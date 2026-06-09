@@ -26,6 +26,7 @@ import de.tadris.fitness.data.endurain.EndurainUploadErrorMapper
 import de.tadris.fitness.data.integration.IntegrationConfig
 import de.tadris.fitness.data.integration.SecretRedactor
 import de.tadris.fitness.data.integration.SyncResult
+import de.tadris.fitness.data.integration.WorkoutEnqueueContext
 import de.tadris.fitness.data.integration.WorkoutIntegration
 import de.tadris.fitness.data.integration.artifact.FitoTrackWorkoutArtifactProvider
 import de.tadris.fitness.data.integration.artifact.WorkoutArtifactFormat
@@ -50,7 +51,8 @@ class EndurainIntegration(
             config.baseUrl.isNotBlank() &&
             config.apiKey.isNotBlank()
 
-    override fun shouldEnqueue(workout: Workout, hasRouteData: Boolean): Boolean = hasRouteData
+    override fun shouldEnqueue(workout: Workout, context: WorkoutEnqueueContext): Boolean =
+        context.hasRouteData
 
     override suspend fun syncWorkout(
         context: Context,

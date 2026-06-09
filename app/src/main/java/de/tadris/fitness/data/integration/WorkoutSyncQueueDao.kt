@@ -23,6 +23,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import de.tadris.fitness.data.Workout
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -52,20 +53,17 @@ interface WorkoutSyncQueueDao {
     ): Flow<WorkoutSyncQueueEntity?>
 
     @Query(
-        "SELECT workout.id FROM workout " +
+        "SELECT workout.* FROM workout " +
             "LEFT JOIN workout_sync_queue ON workout_sync_queue.workoutId = workout.id " +
             "AND workout_sync_queue.integrationId = :integrationId " +
             "AND workout_sync_queue.direction = :direction " +
             "WHERE workout.`end` != -1 AND workout_sync_queue.id IS NULL " +
-            "AND EXISTS (" +
-            "SELECT 1 FROM route_sample WHERE route_sample.workoutId = workout.id LIMIT 1" +
-            ") " +
             "ORDER BY workout.start DESC"
     )
-    fun findFinishedWorkoutIdsWithoutQueueRows(
+    fun findFinishedWorkoutsWithoutQueueRows(
         integrationId: String,
         direction: WorkoutSyncDirection,
-    ): List<Long>
+    ): List<Workout>
 
     @Query(
         "SELECT * FROM workout_sync_queue " +

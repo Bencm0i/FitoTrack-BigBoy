@@ -61,7 +61,7 @@ class WorkoutSyncQueueRepositoryAndroidTest {
     }
 
     @Test
-    fun backfillQueuesOnlyFinishedWorkoutsWithoutQueueRows() {
+    fun backfillQueuesFinishedWorkoutsWithoutQueueRows() {
         insertWorkout(id = 1, end = 2_000)
         insertWorkout(id = 2, end = 3_000)
         insertWorkout(id = 3, end = -1)
@@ -71,13 +71,28 @@ class WorkoutSyncQueueRepositoryAndroidTest {
         insertRouteSample(workoutId = 4)
         repository.enqueueWorkout(2)
 
-        assertEquals(1, repository.queueAllUnsyncedFinishedWorkouts())
-        assertNull(repository.findByWorkoutId(1))
+        assertEquals(2, repository.queueAllUnsyncedFinishedWorkouts())
+        assertNotNull(repository.findByWorkoutId(1))
         assertNotNull(repository.findByWorkoutId(2))
         assertNull(repository.findByWorkoutId(3))
         assertNotNull(repository.findByWorkoutId(4))
 
         assertEquals(0, repository.queueAllUnsyncedFinishedWorkouts())
+    }
+
+    @Test
+    fun backfillUsesIntegrationEligibility() {
+        insertWorkout(id = 1, end = 2_000)
+        insertWorkout(id = 2, end = 3_000)
+        insertRouteSample(workoutId = 2)
+
+        val queued = repository.queueAllUnsyncedFinishedWorkouts(
+            shouldEnqueue = EndurainIntegration()::shouldEnqueue,
+        )
+
+        assertEquals(1, queued)
+        assertNull(repository.findByWorkoutId(1))
+        assertNotNull(repository.findByWorkoutId(2))
     }
 
     @Test

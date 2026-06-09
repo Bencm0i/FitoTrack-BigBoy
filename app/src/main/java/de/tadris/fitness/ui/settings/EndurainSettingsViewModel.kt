@@ -118,7 +118,9 @@ class EndurainSettingsViewModel(application: Application) : AndroidViewModel(app
         viewModelScope.launch {
             val result = runCatching {
                 withContext(Dispatchers.IO) {
-                    queueRepository.queueAllUnsyncedFinishedWorkouts()
+                    queueRepository.queueAllUnsyncedFinishedWorkouts(
+                        shouldEnqueue = EndurainIntegration()::shouldEnqueue,
+                    )
                 }
             }
             result.fold(

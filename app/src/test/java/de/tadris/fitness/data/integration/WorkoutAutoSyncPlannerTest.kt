@@ -101,7 +101,7 @@ class WorkoutAutoSyncPlannerTest {
 
             override fun isConfigured(config: IntegrationConfig): Boolean = isConfigured
 
-            override fun shouldEnqueue(workout: Workout, hasRouteData: Boolean): Boolean = true
+            override fun shouldEnqueue(workout: Workout, context: WorkoutEnqueueContext): Boolean = true
 
             override suspend fun syncWorkout(
                 context: Context,

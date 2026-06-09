@@ -22,12 +22,16 @@ package de.tadris.fitness.data.integration
 import android.content.Context
 import de.tadris.fitness.data.Workout
 
+data class WorkoutEnqueueContext(
+    val hasRouteData: Boolean,
+)
+
 interface WorkoutIntegration {
     val id: String
 
     fun isConfigured(config: IntegrationConfig): Boolean
 
-    fun shouldEnqueue(workout: Workout, hasRouteData: Boolean): Boolean
+    fun shouldEnqueue(workout: Workout, context: WorkoutEnqueueContext): Boolean
 
     suspend fun syncWorkout(
         context: Context,
