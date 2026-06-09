@@ -25,8 +25,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.preference.PreferenceManager
 import androidx.core.content.edit
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import de.tadris.fitness.data.integration.IntegrationSecretStore
+import de.tadris.fitness.data.integration.endurain.EndurainIntegration
 import java.net.URI
 
 class EndurainSettingsRepository(context: Context) {
@@ -34,18 +34,10 @@ class EndurainSettingsRepository(context: Context) {
     private val appContext = context.applicationContext
     private val preferences: SharedPreferences =
         PreferenceManager.getDefaultSharedPreferences(appContext)
+    private val secretStore = IntegrationSecretStore(appContext)
 
-    private val encryptedPreferences: SharedPreferences by lazy {
-        val masterKey = MasterKey.Builder(appContext, MasterKey.DEFAULT_MASTER_KEY_ALIAS)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-        EncryptedSharedPreferences.create(
-            appContext,
-            ENCRYPTED_PREFS_NAME,
-            masterKey,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-        )
+    private val legacyEncryptedPreferences: SharedPreferences by lazy {
+        IntegrationSecretStore.createEncryptedPreferences(appContext, ENCRYPTED_PREFS_NAME)
     }
 
     fun getSettings(): EndurainSettings {
@@ -73,9 +65,12 @@ class EndurainSettingsRepository(context: Context) {
         val canEnable = normalizedBaseUrl.isEndurainHttpUrl() && !nextApiKey.isNullOrBlank()
 
         if (apiKeyReplacement != null) {
-            encryptedPreferences.edit {
-                if (apiKeyReplacement.isBlank()) remove(KEY_API_KEY)
-                else putString(KEY_API_KEY, apiKeyReplacement.trim())
+            if (apiKeyReplacement.isBlank()) {
+                secretStore.removeSecret(EndurainIntegration.ID, SECRET_API_KEY)
+                legacyEncryptedPreferences.edit { remove(KEY_API_KEY) }
+            } else {
+                secretStore.putSecret(EndurainIntegration.ID, SECRET_API_KEY, apiKeyReplacement.trim())
+                legacyEncryptedPreferences.edit { remove(KEY_API_KEY) }
             }
         }
         preferences.edit {
@@ -94,7 +89,14 @@ class EndurainSettingsRepository(context: Context) {
     }
 
     private fun getApiKey(): String? =
-        runCatching { encryptedPreferences.getString(KEY_API_KEY, null) }.getOrNull()
+        secretStore.getSecret(EndurainIntegration.ID, SECRET_API_KEY)
+            ?: getLegacyApiKey()?.also { apiKey ->
+                secretStore.putSecret(EndurainIntegration.ID, SECRET_API_KEY, apiKey)
+                legacyEncryptedPreferences.edit { remove(KEY_API_KEY) }
+            }
+
+    private fun getLegacyApiKey(): String? =
+        runCatching { legacyEncryptedPreferences.getString(KEY_API_KEY, null) }.getOrNull()
 
     companion object {
         private const val ENCRYPTED_PREFS_NAME = "endurain_encrypted_settings"
@@ -103,6 +105,7 @@ class EndurainSettingsRepository(context: Context) {
         private const val KEY_AUTO_UPLOAD = "endurain_auto_upload"
         private const val KEY_WIFI_ONLY = "endurain_wifi_only"
         private const val KEY_API_KEY = "endurain_api_key"
+        private const val SECRET_API_KEY = "api_key"
     }
 }
 

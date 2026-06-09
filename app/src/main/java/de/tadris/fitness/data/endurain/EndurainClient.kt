@@ -24,16 +24,22 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
+import de.tadris.fitness.data.integration.artifact.WorkoutArtifactFormat
+import de.tadris.fitness.data.integration.http.HttpStatusMapper
+import de.tadris.fitness.data.integration.http.MultipartUploadClient
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.UUID
 
-class EndurainClient(
-    private val connectionFactory: (URL) -> HttpURLConnection = { url ->
-        url.openConnection() as HttpURLConnection
-    },
+class EndurainClient private constructor(
+    private val multipartUploadClient: MultipartUploadClient,
 ) {
+
+    constructor() : this(MultipartUploadClient())
+
+    constructor(
+        connectionFactory: (URL) -> HttpURLConnection,
+    ) : this(MultipartUploadClient(connectionFactory))
 
     fun uploadGpx(baseUrl: String, apiKey: String, file: File): EndurainUploadResult {
         val normalizedBaseUrl = baseUrl.trim().trimEnd('/')
@@ -41,55 +47,22 @@ class EndurainClient(
         require(apiKey.isNotBlank()) { "Endurain API key is required" }
         require(file.exists()) { "GPX file does not exist" }
 
-        val boundary = "fitotrack-${UUID.randomUUID()}"
-        val connection = connectionFactory(
-            URL("$normalizedBaseUrl/api/v1/activities/create/upload")
+        val response = multipartUploadClient.postFile(
+            url = URL("$normalizedBaseUrl/api/v1/activities/create/upload"),
+            headers = mapOf("X-API-Key" to apiKey),
+            filePart = MultipartUploadClient.FilePart(
+                name = "file",
+                file = file,
+                contentType = WorkoutArtifactFormat.GPX.contentType,
+            ),
         )
 
-        return try {
-            connection.requestMethod = "POST"
-            connection.doOutput = true
-            connection.connectTimeout = CONNECT_TIMEOUT_MS
-            connection.readTimeout = READ_TIMEOUT_MS
-            connection.setRequestProperty("X-API-Key", apiKey)
-            connection.setRequestProperty(
-                "Content-Type",
-                "multipart/form-data; boundary=$boundary"
-            )
-
-            connection.outputStream.buffered().use { output ->
-                output.write("--$boundary\r\n".toByteArray())
-                output.write(
-                    (
-                        "Content-Disposition: form-data; name=\"file\"; " +
-                            "filename=\"${file.name}\"\r\n"
-                        ).toByteArray()
-                )
-                output.write("Content-Type: application/gpx+xml\r\n\r\n".toByteArray())
-                file.inputStream().use { input -> input.copyTo(output) }
-                output.write("\r\n--$boundary--\r\n".toByteArray())
-            }
-
-            val status = connection.responseCode
-            val body = readResponseBody(connection, status)
-            EndurainUploadResult(
-                success = status in 200..299,
-                httpStatus = status,
-                message = body.ifBlank { connection.responseMessage.orEmpty() },
-                remoteId = body.extractRemoteId(),
-            )
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    private fun readResponseBody(connection: HttpURLConnection, status: Int): String {
-        val stream = if (status in 200..299) {
-            runCatching { connection.inputStream }.getOrNull()
-        } else {
-            connection.errorStream ?: runCatching { connection.inputStream }.getOrNull()
-        } ?: return ""
-        return stream.bufferedReader().use { it.readText() }
+        return EndurainUploadResult(
+            success = HttpStatusMapper.isSuccessful(response.statusCode),
+            httpStatus = response.statusCode,
+            message = response.message,
+            remoteId = response.body.extractRemoteId(),
+        )
     }
 
     private fun String.extractRemoteId(): String? = try {
@@ -106,8 +79,4 @@ class EndurainClient(
         return value.contentOrNull
     }
 
-    companion object {
-        private const val CONNECT_TIMEOUT_MS = 15_000
-        private const val READ_TIMEOUT_MS = 60_000
-    }
 }

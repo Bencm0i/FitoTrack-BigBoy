@@ -17,12 +17,11 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration.artifact
 
-enum class EndurainUploadStatus {
-    PENDING,
-    UPLOADING,
-    UPLOADED,
-    FAILED,
-    SKIPPED,
+enum class WorkoutArtifactFormat(
+    val fileExtension: String,
+    val contentType: String,
+) {
+    GPX("gpx", "application/gpx+xml"),
 }

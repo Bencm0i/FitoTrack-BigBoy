@@ -29,9 +29,10 @@ import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutCalculator
 import de.tadris.fitness.data.WorkoutData
 import de.tadris.fitness.data.endurain.EndurainSettingsRepository
-import de.tadris.fitness.data.endurain.EndurainUploadQueueRepository
-import de.tadris.fitness.data.endurain.EndurainUploadScheduler
-import de.tadris.fitness.data.endurain.EndurainUploadStatus
+import de.tadris.fitness.data.integration.WorkoutSyncQueueRepository
+import de.tadris.fitness.data.integration.WorkoutSyncScheduler
+import de.tadris.fitness.data.integration.WorkoutSyncStatus
+import de.tadris.fitness.data.integration.endurain.EndurainIntegration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,7 +61,7 @@ sealed interface EndurainUploadUiState {
 sealed interface EndurainQueueUiState {
     data object NotQueued : EndurainQueueUiState
     data class Queued(
-        val status: EndurainUploadStatus,
+        val status: WorkoutSyncStatus,
         val lastError: String?,
     ) : EndurainQueueUiState
 }
@@ -143,13 +144,13 @@ class ShowWorkoutViewModel(
                     EndurainSettingsRepository(context).getUploadConfiguration()
                         ?: return@withContext EndurainUploadUiState.Failure(
                             context.getString(R.string.endurainNotConfigured)
-                        )
-                    val database = Instance.getInstance(context).db
-                    EndurainUploadQueueRepository(database).queueWorkoutForUpload(
-                        workoutId = workoutId,
-                        forceUploaded = forceUploaded,
                     )
-                    EndurainUploadScheduler(context).scheduleNow()
+                    val database = Instance.getInstance(context).db
+                    WorkoutSyncQueueRepository(database, EndurainIntegration.ID).queueWorkoutForSync(
+                        workoutId = workoutId,
+                        forceSynced = forceUploaded,
+                    )
+                    WorkoutSyncScheduler(context).scheduleNow(EndurainIntegration.ID)
                     EndurainUploadUiState.Queued(context.getString(R.string.endurainUploadQueued))
                 } catch (e: Exception) {
                     EndurainUploadUiState.Failure(
@@ -169,10 +170,10 @@ class ShowWorkoutViewModel(
             val retried = withContext(Dispatchers.IO) {
                 val context = getApplication<Application>()
                 val database = Instance.getInstance(context).db
-                EndurainUploadQueueRepository(database).retryFailedWorkout(workoutId)
+                WorkoutSyncQueueRepository(database, EndurainIntegration.ID).retryFailedWorkout(workoutId)
             }
             if (retried) {
-                EndurainUploadScheduler(getApplication<Application>()).scheduleNow()
+                WorkoutSyncScheduler(getApplication<Application>()).scheduleNow(EndurainIntegration.ID)
             }
         }
     }
@@ -182,7 +183,7 @@ class ShowWorkoutViewModel(
             val database = withContext(Dispatchers.IO) {
                 Instance.getInstance(getApplication<Application>()).db
             }
-            EndurainUploadQueueRepository(database).observeByWorkoutId(workoutId).collect { queueItem ->
+            WorkoutSyncQueueRepository(database, EndurainIntegration.ID).observeByWorkoutId(workoutId).collect { queueItem ->
                 _endurainQueueState.value = queueItem?.let {
                     EndurainQueueUiState.Queued(it.status, it.lastError)
                 } ?: EndurainQueueUiState.NotQueued

@@ -17,7 +17,7 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -26,7 +26,7 @@ import androidx.room.PrimaryKey
 import de.tadris.fitness.data.Workout
 
 @Entity(
-    tableName = "endurain_upload_queue",
+    tableName = "workout_sync_queue",
     foreignKeys = [
         ForeignKey(
             entity = Workout::class,
@@ -36,18 +36,23 @@ import de.tadris.fitness.data.Workout
         )
     ],
     indices = [
-        Index(value = ["workoutId"], unique = true),
+        Index(value = ["integrationId", "direction", "workoutId"], unique = true),
+        Index(value = ["integrationId", "status"]),
         Index(value = ["status"]),
+        Index(value = ["workoutId"]),
     ],
 )
-data class EndurainUploadQueueEntity(
+data class WorkoutSyncQueueEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val integrationId: String,
+    val direction: WorkoutSyncDirection,
     val workoutId: Long,
-    val status: EndurainUploadStatus,
+    val status: WorkoutSyncStatus,
     val attempts: Int,
     val lastError: String?,
+    val remoteId: String?,
     val createdAt: Long,
     val updatedAt: Long,
-    val uploadedAt: Long?,
+    val syncedAt: Long?,
 )

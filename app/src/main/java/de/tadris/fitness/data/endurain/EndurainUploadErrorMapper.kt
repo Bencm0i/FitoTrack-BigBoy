@@ -19,6 +19,8 @@
 
 package de.tadris.fitness.data.endurain
 
+import de.tadris.fitness.data.integration.http.HttpStatusMapper
+
 object EndurainUploadErrorMapper {
 
     fun messageForHttpFailure(status: Int, _message: String): String = when (status) {
@@ -34,6 +36,20 @@ object EndurainUploadErrorMapper {
         "Network upload failed. Check the connection and Endurain URL." +
             message?.takeIf { it.isNotBlank() }?.let { " $it" }.orEmpty()
 
+    fun isDuplicateFailure(status: Int, message: String): Boolean =
+        status == 409 || (status == 400 && message.isDuplicateMessage())
+
     fun shouldRetryHttpFailure(status: Int): Boolean =
-        status !in setOf(401, 403, 404, 409, 413)
+        status == 400 ||
+            HttpStatusMapper.shouldRetry(
+                status,
+                nonRetryableStatuses = setOf(401, 403, 404, 409, 413),
+            )
+
+    private fun String.isDuplicateMessage(): Boolean {
+        val normalized = lowercase()
+        return "duplicate" in normalized ||
+            "already exist" in normalized ||
+            "already uploaded" in normalized
+    }
 }

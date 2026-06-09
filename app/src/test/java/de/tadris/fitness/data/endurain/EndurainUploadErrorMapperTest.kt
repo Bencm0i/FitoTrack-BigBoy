@@ -47,6 +47,23 @@ class EndurainUploadErrorMapperTest {
         val message = EndurainUploadErrorMapper.messageForHttpFailure(409, "Conflict")
 
         assertTrue(message.contains("already exist"))
+        assertTrue(EndurainUploadErrorMapper.isDuplicateFailure(409, "Conflict"))
         assertFalse(EndurainUploadErrorMapper.shouldRetryHttpFailure(409))
+    }
+
+    @Test
+    fun endurainDuplicateBadRequestIsTreatedAsDuplicate() {
+        assertTrue(
+            EndurainUploadErrorMapper.isDuplicateFailure(
+                400,
+                """{"detail":"Activity already exists"}""",
+            )
+        )
+    }
+
+    @Test
+    fun otherBadRequestsStayRetryableToMatchEndurainUploadBehavior() {
+        assertFalse(EndurainUploadErrorMapper.isDuplicateFailure(400, "Bad Request"))
+        assertTrue(EndurainUploadErrorMapper.shouldRetryHttpFailure(400))
     }
 }

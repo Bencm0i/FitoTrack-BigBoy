@@ -75,7 +75,7 @@ import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutTypeManager
-import de.tadris.fitness.data.endurain.EndurainUploadStatus
+import de.tadris.fitness.data.integration.WorkoutSyncStatus
 import de.tadris.fitness.data.preferences.UserMeasurements
 import de.tadris.fitness.util.osm.OAuthAuthentication
 import de.tadris.fitness.ui.sections.SectionListModel
@@ -669,7 +669,7 @@ private fun ShowWorkoutContent(
 }
 
 private fun EndurainQueueUiState.isUploadedToEndurain(): Boolean =
-    (this as? EndurainQueueUiState.Queued)?.status == EndurainUploadStatus.UPLOADED
+    (this as? EndurainQueueUiState.Queued)?.status == WorkoutSyncStatus.SYNCED
 
 @Composable
 private fun EndurainStatusRow(
@@ -679,11 +679,12 @@ private fun EndurainStatusRow(
     val statusText = when (state) {
         EndurainQueueUiState.NotQueued -> stringResource(R.string.endurainStatusNotQueued)
         is EndurainQueueUiState.Queued -> when (state.status) {
-            EndurainUploadStatus.PENDING -> stringResource(R.string.endurainStatusPending)
-            EndurainUploadStatus.UPLOADING -> stringResource(R.string.endurainStatusUploading)
-            EndurainUploadStatus.UPLOADED -> stringResource(R.string.endurainStatusUploaded)
-            EndurainUploadStatus.FAILED -> stringResource(R.string.endurainStatusFailed)
-            EndurainUploadStatus.SKIPPED -> stringResource(R.string.endurainStatusSkipped)
+            WorkoutSyncStatus.PENDING -> stringResource(R.string.endurainStatusPending)
+            WorkoutSyncStatus.SYNCING -> stringResource(R.string.endurainStatusUploading)
+            WorkoutSyncStatus.SYNCED -> stringResource(R.string.endurainStatusUploaded)
+            WorkoutSyncStatus.FAILED -> stringResource(R.string.endurainStatusFailed)
+            WorkoutSyncStatus.SKIPPED -> stringResource(R.string.endurainStatusSkipped)
+            WorkoutSyncStatus.NEEDS_USER_ACTION -> stringResource(R.string.endurainStatusFailed)
         }
     }
     val errorText = (state as? EndurainQueueUiState.Queued)
@@ -708,7 +709,9 @@ private fun EndurainStatusRow(
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        if ((state as? EndurainQueueUiState.Queued)?.status == EndurainUploadStatus.FAILED) {
+        if ((state as? EndurainQueueUiState.Queued)?.status in
+            setOf(WorkoutSyncStatus.FAILED, WorkoutSyncStatus.NEEDS_USER_ACTION)
+        ) {
             TextButton(onClick = onRetry) {
                 Text(stringResource(R.string.retry))
             }

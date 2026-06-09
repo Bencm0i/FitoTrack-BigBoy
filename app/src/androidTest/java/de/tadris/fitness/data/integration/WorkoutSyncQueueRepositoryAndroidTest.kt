@@ -17,7 +17,7 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration
 
 import android.content.Context
 import androidx.room.Room
@@ -25,6 +25,7 @@ import androidx.test.core.app.ApplicationProvider
 import de.tadris.fitness.data.AppDatabase
 import de.tadris.fitness.data.RouteSample
 import de.tadris.fitness.data.Workout
+import de.tadris.fitness.data.integration.endurain.EndurainIntegration
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -34,10 +35,10 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-class EndurainUploadQueueRepositoryAndroidTest {
+class WorkoutSyncQueueRepositoryAndroidTest {
 
     private lateinit var database: AppDatabase
-    private lateinit var repository: EndurainUploadQueueRepository
+    private lateinit var repository: WorkoutSyncQueueRepository
     private var now = 1_000L
 
     @Before
@@ -47,7 +48,11 @@ class EndurainUploadQueueRepositoryAndroidTest {
             .allowMainThreadQueries()
             .build()
         now = 1_000L
-        repository = EndurainUploadQueueRepository(database, clock = { now })
+        repository = WorkoutSyncQueueRepository(
+            database = database,
+            integrationId = EndurainIntegration.ID,
+            clock = { now },
+        )
     }
 
     @After
@@ -76,14 +81,14 @@ class EndurainUploadQueueRepositoryAndroidTest {
     }
 
     @Test
-    fun claimNextPendingRetriesStaleUploadingRows() {
+    fun claimNextPendingRetriesStaleSyncingRows() {
         insertWorkout(id = 1)
         insertRouteSample(workoutId = 1)
         val queued = repository.enqueueWorkout(1)
 
         val claimed = repository.claimNextPending()
         assertEquals(queued.id, claimed!!.id)
-        assertEquals(EndurainUploadStatus.UPLOADING, claimed.status)
+        assertEquals(WorkoutSyncStatus.SYNCING, claimed.status)
         assertEquals(1, claimed.attempts)
         assertNull(repository.claimNextPending())
 
@@ -91,34 +96,34 @@ class EndurainUploadQueueRepositoryAndroidTest {
 
         val reclaimed = repository.claimNextPending()
         assertEquals(queued.id, reclaimed!!.id)
-        assertEquals(EndurainUploadStatus.UPLOADING, reclaimed.status)
+        assertEquals(WorkoutSyncStatus.SYNCING, reclaimed.status)
         assertEquals(2, reclaimed.attempts)
         assertNull(reclaimed.lastError)
     }
 
     @Test
-    fun queueWorkoutForUploadRequeuesOnlyAllowedStatuses() {
+    fun queueWorkoutForSyncRequeuesOnlyAllowedStatuses() {
         insertWorkout(id = 1)
         insertWorkout(id = 2)
         insertWorkout(id = 3)
         val failed = repository.enqueueWorkout(1)
-        val uploaded = repository.enqueueWorkout(2)
+        val synced = repository.enqueueWorkout(2)
         val pending = repository.enqueueWorkout(3)
         repository.markFailed(failed.id, "failed")
-        repository.markUploaded(uploaded.id)
+        repository.markSynced(synced.id)
 
-        repository.queueWorkoutForUpload(1)
-        repository.queueWorkoutForUpload(2)
-        repository.queueWorkoutForUpload(3)
+        repository.queueWorkoutForSync(1)
+        repository.queueWorkoutForSync(2)
+        repository.queueWorkoutForSync(3)
 
-        assertEquals(EndurainUploadStatus.PENDING, repository.findByWorkoutId(1)!!.status)
-        assertEquals(EndurainUploadStatus.UPLOADED, repository.findByWorkoutId(2)!!.status)
-        assertEquals(EndurainUploadStatus.PENDING, repository.findByWorkoutId(3)!!.status)
+        assertEquals(WorkoutSyncStatus.PENDING, repository.findByWorkoutId(1)!!.status)
+        assertEquals(WorkoutSyncStatus.SYNCED, repository.findByWorkoutId(2)!!.status)
+        assertEquals(WorkoutSyncStatus.PENDING, repository.findByWorkoutId(3)!!.status)
 
-        repository.queueWorkoutForUpload(2, forceUploaded = true)
+        repository.queueWorkoutForSync(2, forceSynced = true)
 
-        assertEquals(EndurainUploadStatus.PENDING, repository.findByWorkoutId(2)!!.status)
-        assertEquals(EndurainUploadStatus.PENDING, repository.findByWorkoutId(pending.workoutId)!!.status)
+        assertEquals(WorkoutSyncStatus.PENDING, repository.findByWorkoutId(2)!!.status)
+        assertEquals(WorkoutSyncStatus.PENDING, repository.findByWorkoutId(pending.workoutId)!!.status)
     }
 
     @Test
@@ -127,17 +132,17 @@ class EndurainUploadQueueRepositoryAndroidTest {
         insertWorkout(id = 2)
         insertWorkout(id = 3)
         val failed = repository.enqueueWorkout(1)
-        val uploaded = repository.enqueueWorkout(2)
+        val synced = repository.enqueueWorkout(2)
         val skipped = repository.enqueueWorkout(3)
         repository.markFailed(failed.id, "failed")
-        repository.markUploaded(uploaded.id)
+        repository.markSynced(synced.id)
         repository.markSkipped(skipped.id, "skipped")
 
         assertEquals(1, repository.retryAllFailed())
 
-        assertEquals(EndurainUploadStatus.PENDING, repository.findByWorkoutId(1)!!.status)
-        assertEquals(EndurainUploadStatus.UPLOADED, repository.findByWorkoutId(2)!!.status)
-        assertEquals(EndurainUploadStatus.SKIPPED, repository.findByWorkoutId(3)!!.status)
+        assertEquals(WorkoutSyncStatus.PENDING, repository.findByWorkoutId(1)!!.status)
+        assertEquals(WorkoutSyncStatus.SYNCED, repository.findByWorkoutId(2)!!.status)
+        assertEquals(WorkoutSyncStatus.SKIPPED, repository.findByWorkoutId(3)!!.status)
     }
 
     @Test
@@ -146,10 +151,10 @@ class EndurainUploadQueueRepositoryAndroidTest {
         insertWorkout(id = 2)
         insertWorkout(id = 3)
         val failed = repository.enqueueWorkout(1)
-        val uploaded = repository.enqueueWorkout(2)
+        val synced = repository.enqueueWorkout(2)
         repository.enqueueWorkout(3)
         repository.markFailed(failed.id, "failed")
-        repository.markUploaded(uploaded.id)
+        repository.markSynced(synced.id)
 
         val summary = repository.observeSummary().first()
 

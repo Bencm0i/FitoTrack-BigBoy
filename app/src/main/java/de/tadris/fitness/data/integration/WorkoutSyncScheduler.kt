@@ -17,7 +17,7 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration
 
 import android.content.Context
 import androidx.work.BackoffPolicy
@@ -26,32 +26,37 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import de.tadris.fitness.util.WorkoutLogger
 import java.util.concurrent.TimeUnit
 
-class EndurainUploadScheduler(private val context: Context) {
+class WorkoutSyncScheduler(private val context: Context) {
 
-    fun scheduleNow(force: Boolean = false) {
-        val settings = EndurainSettingsRepository(context).getSettings()
-        if (!force && !settings.canUpload) return
+    fun scheduleNow(integrationId: String, force: Boolean = false) {
+        val settingsRepository = WorkoutIntegrationSettingsRepository(context)
+        val settings = settingsRepository.getCommonSettings(integrationId)
+        if (!force && settingsRepository.getSyncConfiguration(integrationId) == null) return
+
         val networkType = if (settings.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(networkType)
             .build()
-        val request = OneTimeWorkRequestBuilder<EndurainUploadWorker>()
+        val request = OneTimeWorkRequestBuilder<WorkoutSyncWorker>()
+            .setInputData(workDataOf(WorkoutSyncWorker.KEY_INTEGRATION_ID to integrationId))
             .setConstraints(constraints)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
-            UNIQUE_WORK_NAME,
+            uniqueWorkName(integrationId),
             ExistingWorkPolicy.APPEND_OR_REPLACE,
             request,
         )
-        WorkoutLogger.log(TAG, "Scheduled Endurain upload work network=$networkType force=$force")
+        WorkoutLogger.log(TAG, "Scheduled workout sync integration=$integrationId network=$networkType force=$force")
     }
 
+    private fun uniqueWorkName(integrationId: String): String = "workout_sync_$integrationId"
+
     companion object {
-        private const val TAG = "EndurainScheduler"
-        private const val UNIQUE_WORK_NAME = "endurain_upload"
+        private const val TAG = "WorkoutSyncScheduler"
     }
 }

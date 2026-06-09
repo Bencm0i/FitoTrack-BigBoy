@@ -26,9 +26,10 @@ import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.endurain.EndurainSettings
 import de.tadris.fitness.data.endurain.EndurainSettingsRepository
-import de.tadris.fitness.data.endurain.EndurainUploadQueueRepository
-import de.tadris.fitness.data.endurain.EndurainUploadQueueSummary
-import de.tadris.fitness.data.endurain.EndurainUploadScheduler
+import de.tadris.fitness.data.integration.WorkoutSyncQueueRepository
+import de.tadris.fitness.data.integration.WorkoutSyncQueueSummary
+import de.tadris.fitness.data.integration.WorkoutSyncScheduler
+import de.tadris.fitness.data.integration.endurain.EndurainIntegration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,7 +45,7 @@ data class EndurainSettingsUiState(
         autoUploadEnabled = false,
         wifiOnly = true,
     ),
-    val queueSummary: EndurainUploadQueueSummary = EndurainUploadQueueSummary(0, 0, 0, 0),
+    val queueSummary: WorkoutSyncQueueSummary = WorkoutSyncQueueSummary(0, 0, 0, 0),
     val loading: Boolean = true,
     val backfillRunning: Boolean = false,
     val retryFailedRunning: Boolean = false,
@@ -55,8 +56,8 @@ class EndurainSettingsViewModel(application: Application) : AndroidViewModel(app
 
     private val repository = EndurainSettingsRepository(application)
     private val database = Instance.getInstance(application).db
-    private val queueRepository = EndurainUploadQueueRepository(database)
-    private val uploadScheduler = EndurainUploadScheduler(application)
+    private val queueRepository = WorkoutSyncQueueRepository(database, EndurainIntegration.ID)
+    private val syncScheduler = WorkoutSyncScheduler(application)
 
     private val _uiState = MutableStateFlow(EndurainSettingsUiState())
     val uiState: StateFlow<EndurainSettingsUiState> = _uiState
@@ -123,7 +124,7 @@ class EndurainSettingsViewModel(application: Application) : AndroidViewModel(app
             result.fold(
                 onSuccess = { queuedCount ->
                     if (queuedCount > 0) {
-                        withContext(Dispatchers.IO) { uploadScheduler.scheduleNow() }
+                        withContext(Dispatchers.IO) { syncScheduler.scheduleNow(EndurainIntegration.ID) }
                     }
                     _uiState.update {
                         it.copy(
@@ -163,7 +164,7 @@ class EndurainSettingsViewModel(application: Application) : AndroidViewModel(app
             result.fold(
                 onSuccess = { retryCount ->
                     if (retryCount > 0) {
-                        withContext(Dispatchers.IO) { uploadScheduler.scheduleNow() }
+                        withContext(Dispatchers.IO) { syncScheduler.scheduleNow(EndurainIntegration.ID) }
                     }
                     _uiState.update {
                         it.copy(

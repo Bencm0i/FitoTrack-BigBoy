@@ -17,20 +17,18 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration
 
-import android.content.Context
-import de.tadris.fitness.Instance
-import de.tadris.fitness.data.autoexport.source.WorkoutGpxExportSource
-import java.io.File
+import de.tadris.fitness.data.integration.endurain.EndurainIntegration
 
-class EndurainWorkoutExporter {
+object WorkoutIntegrationRegistry {
 
-    fun exportWorkout(context: Context, workoutId: Long): File {
-        val workout = Instance.getInstance(context).db.workoutDao().getWorkoutById(workoutId)
-            ?: throw IllegalArgumentException("Workout not found")
-        val file = WorkoutGpxExportSource(workout.id).provideFile(context).file
-        require(file.extension == "gpx") { "Exported workout file is not a GPX file" }
-        return file
-    }
+    private val integrations: List<WorkoutIntegration> = listOf(
+        EndurainIntegration(),
+    )
+
+    fun all(): List<WorkoutIntegration> = integrations
+
+    fun get(id: String): WorkoutIntegration? =
+        integrations.firstOrNull { it.id == id }
 }

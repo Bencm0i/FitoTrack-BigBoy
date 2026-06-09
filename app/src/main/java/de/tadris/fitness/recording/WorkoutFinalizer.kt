@@ -27,7 +27,7 @@ import de.tadris.fitness.data.WorkoutDao
 import de.tadris.fitness.data.WorkoutData
 import de.tadris.fitness.data.autoexport.AutoExportPlanner
 import de.tadris.fitness.data.calorie.CalorieCalculator
-import de.tadris.fitness.data.endurain.EndurainAutoUploadPlanner
+import de.tadris.fitness.data.integration.WorkoutAutoSyncPlanner
 import de.tadris.fitness.data.preferences.UserMeasurements
 import de.tadris.fitness.util.AltitudeCorrection
 import de.tadris.fitness.util.WorkoutLogger
@@ -59,9 +59,9 @@ class WorkoutFinalizer(val context: Context, val workoutDao: WorkoutDao, val wor
         workoutDao.updateWorkout(finalVersion)
         AutoExportPlanner(context).onWorkoutRecorded(finalVersion)
         try {
-            EndurainAutoUploadPlanner(context).onRecordedWorkoutFinalized(finalVersion)
+            WorkoutAutoSyncPlanner(context).onRecordedWorkoutFinalized(finalVersion)
         } catch (e: Exception) {
-            WorkoutLogger.log("WorkoutFinalizer", "Failed to enqueue Endurain upload: ${e.message}")
+            WorkoutLogger.log("WorkoutFinalizer", "Failed to enqueue workout sync: ${e.message}")
         }
     }
 

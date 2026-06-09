@@ -17,19 +17,19 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class EndurainAutoUploadPlannerTest {
+class WorkoutAutoSyncPlannerTest {
 
     @Test
-    fun enabledAutoUploadWithRouteDataEnqueues() {
+    fun enabledAutoSyncWithRouteDataEnqueues() {
         assertTrue(
-            EndurainAutoUploadPlanner.shouldAutoEnqueue(
-                settings = settings(enabled = true, autoUploadEnabled = true),
+            WorkoutAutoSyncPlanner.shouldAutoEnqueue(
+                canAutoSync = true,
                 hasRouteData = true,
             )
         )
@@ -38,18 +38,8 @@ class EndurainAutoUploadPlannerTest {
     @Test
     fun disabledSettingsDoNotEnqueue() {
         assertFalse(
-            EndurainAutoUploadPlanner.shouldAutoEnqueue(
-                settings = settings(enabled = false, autoUploadEnabled = true),
-                hasRouteData = true,
-            )
-        )
-    }
-
-    @Test
-    fun disabledAutoUploadDoesNotEnqueue() {
-        assertFalse(
-            EndurainAutoUploadPlanner.shouldAutoEnqueue(
-                settings = settings(enabled = true, autoUploadEnabled = false),
+            WorkoutAutoSyncPlanner.shouldAutoEnqueue(
+                canAutoSync = false,
                 hasRouteData = true,
             )
         )
@@ -58,21 +48,10 @@ class EndurainAutoUploadPlannerTest {
     @Test
     fun workoutWithoutRouteDataDoesNotEnqueue() {
         assertFalse(
-            EndurainAutoUploadPlanner.shouldAutoEnqueue(
-                settings = settings(enabled = true, autoUploadEnabled = true),
+            WorkoutAutoSyncPlanner.shouldAutoEnqueue(
+                canAutoSync = true,
                 hasRouteData = false,
             )
         )
     }
-
-    private fun settings(
-        enabled: Boolean,
-        autoUploadEnabled: Boolean,
-    ) = EndurainSettings(
-        enabled = enabled,
-        baseUrl = "https://endurain.example.com",
-        apiKeyConfigured = true,
-        autoUploadEnabled = autoUploadEnabled,
-        wifiOnly = true,
-    )
 }
