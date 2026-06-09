@@ -40,11 +40,10 @@ object EndurainUploadErrorMapper {
         status == 409 || (status == 400 && message.isDuplicateMessage())
 
     fun shouldRetryHttpFailure(status: Int): Boolean =
-        status == 400 ||
-            HttpStatusMapper.shouldRetry(
-                status,
-                nonRetryableStatuses = setOf(401, 403, 404, 409, 413),
-            )
+        HttpStatusMapper.shouldRetry(
+            status,
+            nonRetryableStatuses = setOf(400, 401, 403, 404, 409, 413),
+        )
 
     private fun String.isDuplicateMessage(): Boolean {
         val normalized = lowercase()

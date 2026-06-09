@@ -62,8 +62,8 @@ class EndurainUploadErrorMapperTest {
     }
 
     @Test
-    fun otherBadRequestsStayRetryableToMatchEndurainUploadBehavior() {
+    fun otherBadRequestsAreNonRetryable() {
         assertFalse(EndurainUploadErrorMapper.isDuplicateFailure(400, "Bad Request"))
-        assertTrue(EndurainUploadErrorMapper.shouldRetryHttpFailure(400))
+        assertFalse(EndurainUploadErrorMapper.shouldRetryHttpFailure(400))
     }
 }

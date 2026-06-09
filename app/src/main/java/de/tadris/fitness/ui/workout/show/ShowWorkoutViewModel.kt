@@ -166,14 +166,31 @@ class ShowWorkoutViewModel(
     }
 
     fun retryEndurainUpload() {
+        if (_endurainUploadState.value is EndurainUploadUiState.Uploading) return
+
         viewModelScope.launch {
-            val retried = withContext(Dispatchers.IO) {
-                val context = getApplication<Application>()
-                val database = Instance.getInstance(context).db
-                WorkoutSyncQueueRepository(database, EndurainIntegration.ID).retryFailedWorkout(workoutId)
-            }
-            if (retried) {
-                WorkoutSyncScheduler(getApplication<Application>()).scheduleNow(EndurainIntegration.ID)
+            _endurainUploadState.value = EndurainUploadUiState.Uploading
+            _endurainUploadState.value = withContext(Dispatchers.IO) {
+                try {
+                    val context = getApplication<Application>()
+                    EndurainSettingsRepository(context).getUploadConfiguration()
+                        ?: return@withContext EndurainUploadUiState.Failure(
+                            context.getString(R.string.endurainNotConfigured)
+                        )
+                    val database = Instance.getInstance(context).db
+                    val retried = WorkoutSyncQueueRepository(database, EndurainIntegration.ID)
+                        .retryFailedWorkout(workoutId)
+                    if (retried) {
+                        WorkoutSyncScheduler(context).scheduleNow(EndurainIntegration.ID)
+                        EndurainUploadUiState.Queued(context.getString(R.string.endurainUploadQueued))
+                    } else {
+                        EndurainUploadUiState.Idle
+                    }
+                } catch (e: Exception) {
+                    EndurainUploadUiState.Failure(
+                        e.message ?: "Upload failed"
+                    )
+                }
             }
         }
     }
