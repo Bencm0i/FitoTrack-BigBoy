@@ -19,6 +19,8 @@
 
 package de.tadris.fitness.data.integration
 
+import android.content.Context
+import de.tadris.fitness.data.Workout
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,11 +28,12 @@ import org.junit.Test
 class WorkoutAutoSyncPlannerTest {
 
     @Test
-    fun enabledAutoSyncWithRouteDataEnqueues() {
+    fun enabledAutoSyncWithConfiguredIntegrationEnqueues() {
         assertTrue(
             WorkoutAutoSyncPlanner.shouldAutoEnqueue(
-                canAutoSync = true,
-                hasRouteData = true,
+                settings = settings(enabled = true, autoSyncEnabled = true),
+                configuration = TestIntegrationConfig,
+                integration = configuredIntegration,
             )
         )
     }
@@ -39,19 +42,75 @@ class WorkoutAutoSyncPlannerTest {
     fun disabledSettingsDoNotEnqueue() {
         assertFalse(
             WorkoutAutoSyncPlanner.shouldAutoEnqueue(
-                canAutoSync = false,
-                hasRouteData = true,
+                settings = settings(enabled = false, autoSyncEnabled = true),
+                configuration = TestIntegrationConfig,
+                integration = configuredIntegration,
             )
         )
     }
 
     @Test
-    fun workoutWithoutRouteDataDoesNotEnqueue() {
+    fun disabledAutoSyncDoesNotEnqueue() {
         assertFalse(
             WorkoutAutoSyncPlanner.shouldAutoEnqueue(
-                canAutoSync = true,
-                hasRouteData = false,
+                settings = settings(enabled = true, autoSyncEnabled = false),
+                configuration = TestIntegrationConfig,
+                integration = configuredIntegration,
             )
         )
+    }
+
+    @Test
+    fun missingConfigurationDoesNotEnqueue() {
+        assertFalse(
+            WorkoutAutoSyncPlanner.shouldAutoEnqueue(
+                settings = settings(enabled = true, autoSyncEnabled = true),
+                configuration = null,
+                integration = configuredIntegration,
+            )
+        )
+    }
+
+    @Test
+    fun invalidConfigurationDoesNotEnqueue() {
+        assertFalse(
+            WorkoutAutoSyncPlanner.shouldAutoEnqueue(
+                settings = settings(enabled = true, autoSyncEnabled = true),
+                configuration = TestIntegrationConfig,
+                integration = unconfiguredIntegration,
+            )
+        )
+    }
+
+    private fun settings(
+        enabled: Boolean,
+        autoSyncEnabled: Boolean,
+    ): CommonIntegrationSettings =
+        CommonIntegrationSettings(
+            enabled = enabled,
+            autoSyncEnabled = autoSyncEnabled,
+            wifiOnly = true,
+        )
+
+    private val configuredIntegration = testIntegration(isConfigured = true)
+    private val unconfiguredIntegration = testIntegration(isConfigured = false)
+
+    private fun testIntegration(isConfigured: Boolean): WorkoutIntegration =
+        object : WorkoutIntegration {
+            override val id: String = "test"
+
+            override fun isConfigured(config: IntegrationConfig): Boolean = isConfigured
+
+            override fun shouldEnqueue(workout: Workout, hasRouteData: Boolean): Boolean = true
+
+            override suspend fun syncWorkout(
+                context: Context,
+                workoutId: Long,
+                config: IntegrationConfig,
+            ): SyncResult = SyncResult.Success()
+        }
+
+    private object TestIntegrationConfig : IntegrationConfig {
+        override val integrationId: String = "test"
     }
 }

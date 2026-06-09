@@ -33,9 +33,8 @@ class WorkoutAutoSyncPlanner(private val context: Context) {
 
         WorkoutIntegrationRegistry.all().forEach { integration ->
             val settings = settingsRepository.getCommonSettings(integration.id)
-            val canAutoSync = settings.autoSyncEnabled &&
-                settingsRepository.getSyncConfiguration(integration.id) != null
-            if (!shouldAutoEnqueue(canAutoSync, hasRouteData)) {
+            val configuration = settingsRepository.getSyncConfiguration(integration.id)
+            if (!shouldAutoEnqueue(settings, configuration, integration)) {
                 WorkoutLogger.log(TAG, "Auto enqueue skipped integration=${integration.id} workout=${workout.id}")
                 return@forEach
             }
@@ -54,8 +53,13 @@ class WorkoutAutoSyncPlanner(private val context: Context) {
         private const val TAG = "WorkoutAutoSync"
 
         internal fun shouldAutoEnqueue(
-            canAutoSync: Boolean,
-            hasRouteData: Boolean,
-        ): Boolean = canAutoSync && hasRouteData
+            settings: CommonIntegrationSettings,
+            configuration: IntegrationConfig?,
+            integration: WorkoutIntegration,
+        ): Boolean =
+            settings.enabled &&
+                settings.autoSyncEnabled &&
+                configuration != null &&
+                integration.isConfigured(configuration)
     }
 }
