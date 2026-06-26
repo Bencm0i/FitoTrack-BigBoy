@@ -17,18 +17,10 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.integration.http
+package de.tadris.fitness.util.http
 
-object HttpStatusMapper {
-
-    fun isSuccessful(status: Int): Boolean = status in 200..299
-
-    fun isUsuallyRetryable(status: Int): Boolean =
-        status == 408 || status == 429 || status in 500..599
-
-    fun shouldRetry(
-        status: Int,
-        nonRetryableStatuses: Set<Int> = emptySet(),
-    ): Boolean =
-        status !in nonRetryableStatuses && isUsuallyRetryable(status)
-}
+data class HttpResponse(
+    val statusCode: Int,
+    val message: String,
+    val body: String,
+)

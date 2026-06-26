@@ -19,7 +19,7 @@
 
 package de.tadris.fitness.data.integration.endurain
 
-import de.tadris.fitness.data.integration.http.HttpStatusMapper
+import de.tadris.fitness.util.http.HttpStatusMapper
 
 object EndurainUploadErrorMapper {
 

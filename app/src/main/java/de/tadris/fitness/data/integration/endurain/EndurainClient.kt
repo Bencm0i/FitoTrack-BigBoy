@@ -25,8 +25,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import de.tadris.fitness.data.integration.artifact.WorkoutArtifactFormat
-import de.tadris.fitness.data.integration.http.HttpStatusMapper
-import de.tadris.fitness.data.integration.http.MultipartUploadClient
+import de.tadris.fitness.util.http.HttpStatusMapper
+import de.tadris.fitness.util.http.MultipartUploadClient
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL

@@ -17,7 +17,7 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.integration.http
+package de.tadris.fitness.util.http
 
 import java.io.File
 import java.net.HttpURLConnection
