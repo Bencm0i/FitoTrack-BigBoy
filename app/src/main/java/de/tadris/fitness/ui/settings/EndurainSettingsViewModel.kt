@@ -24,8 +24,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
-import de.tadris.fitness.data.endurain.EndurainSettings
-import de.tadris.fitness.data.endurain.EndurainSettingsRepository
+import de.tadris.fitness.data.integration.endurain.EndurainSettings
+import de.tadris.fitness.data.integration.endurain.EndurainSettingsRepository
 import de.tadris.fitness.data.integration.WorkoutSyncQueueRepository
 import de.tadris.fitness.data.integration.WorkoutSyncQueueSummary
 import de.tadris.fitness.data.integration.WorkoutSyncScheduler

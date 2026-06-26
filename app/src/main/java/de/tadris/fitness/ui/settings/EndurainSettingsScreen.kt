@@ -50,7 +50,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.tadris.fitness.R
-import de.tadris.fitness.data.endurain.isEndurainHttpUrl
+import de.tadris.fitness.data.integration.endurain.isEndurainHttpUrl
 import de.tadris.fitness.ui.theme.spacing
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -19,6 +19,7 @@
 
 package de.tadris.fitness.data.endurain
 
+import de.tadris.fitness.data.integration.endurain.EndurainClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -17,7 +17,7 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration.endurain
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

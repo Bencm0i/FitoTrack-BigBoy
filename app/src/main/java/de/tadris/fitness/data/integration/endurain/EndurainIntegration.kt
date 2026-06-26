@@ -21,9 +21,6 @@ package de.tadris.fitness.data.integration.endurain
 
 import android.content.Context
 import de.tadris.fitness.data.Workout
-import de.tadris.fitness.data.endurain.EndurainClient
-import de.tadris.fitness.data.endurain.EndurainSettingsRepository
-import de.tadris.fitness.data.endurain.EndurainUploadErrorMapper
 import de.tadris.fitness.data.integration.CommonIntegrationSettings
 import de.tadris.fitness.data.integration.IntegrationConfig
 import de.tadris.fitness.data.integration.SecretRedactor

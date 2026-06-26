@@ -28,7 +28,7 @@ import de.tadris.fitness.data.CalculatedValues
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutCalculator
 import de.tadris.fitness.data.WorkoutData
-import de.tadris.fitness.data.endurain.EndurainSettingsRepository
+import de.tadris.fitness.data.integration.endurain.EndurainSettingsRepository
 import de.tadris.fitness.data.integration.WorkoutSyncQueueRepository
 import de.tadris.fitness.data.integration.WorkoutSyncScheduler
 import de.tadris.fitness.data.integration.WorkoutSyncStatus

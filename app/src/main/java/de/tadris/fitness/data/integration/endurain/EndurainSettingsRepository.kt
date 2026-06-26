@@ -19,14 +19,13 @@
 
 @file:Suppress("DEPRECATION")
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration.endurain
 
 import android.content.Context
 import android.content.SharedPreferences
 import android.preference.PreferenceManager
 import androidx.core.content.edit
 import de.tadris.fitness.data.integration.IntegrationSecretStore
-import de.tadris.fitness.data.integration.endurain.EndurainIntegration
 import java.net.URI
 
 class EndurainSettingsRepository(context: Context) {

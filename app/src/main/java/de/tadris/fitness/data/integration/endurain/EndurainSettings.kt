@@ -17,11 +17,22 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration.endurain
 
-data class EndurainUploadResult(
-    val success: Boolean,
-    val httpStatus: Int,
-    val message: String,
-    val remoteId: String? = null,
+data class EndurainSettings(
+    val enabled: Boolean,
+    val baseUrl: String,
+    val apiKeyConfigured: Boolean,
+    val autoUploadEnabled: Boolean,
+    val wifiOnly: Boolean,
+) {
+    val baseUrlValid: Boolean get() = baseUrl.isEndurainHttpUrl()
+    val configured: Boolean get() = baseUrlValid && apiKeyConfigured
+    val canUpload: Boolean get() = enabled && configured
+    val canAutoUpload: Boolean get() = canUpload && autoUploadEnabled
+}
+
+data class EndurainUploadConfiguration(
+    val baseUrl: String,
+    val apiKey: String,
 )
