@@ -43,6 +43,7 @@ import de.tadris.fitness.ui.record.IndoorRecordingRoute
 import de.tadris.fitness.ui.settings.AboutScreen
 import de.tadris.fitness.ui.settings.BackupSettingsScreen
 import de.tadris.fitness.ui.settings.ConfigureExportTargetsScreen
+import de.tadris.fitness.ui.settings.EndurainSettingsScreen
 import de.tadris.fitness.ui.settings.InterfaceSettingsScreen
 import de.tadris.fitness.ui.settings.RecordingSettingsScreen
 import de.tadris.fitness.ui.settings.SettingsScreen
@@ -99,6 +100,9 @@ sealed interface Route {
 
     @Serializable
     data object BackupSettings : Route
+
+    @Serializable
+    data object EndurainSettings : Route
 
     @Serializable
     data class ConfigureExportTargets(val sourceId: String) : Route
@@ -222,6 +226,9 @@ fun AppNavigation(
                 onNavigateToBackupSettings = {
                     navController.navigate(Route.BackupSettings)
                 },
+                onNavigateToEndurainSettings = {
+                    navController.navigate(Route.EndurainSettings)
+                },
                 onNavigateToWorkoutTypes = {
                     navController.navigate(Route.ManageWorkoutTypes)
                 },
@@ -249,6 +256,11 @@ fun AppNavigation(
                 onNavigateToConfigureExportTargets = { sourceId ->
                     navController.navigate(Route.ConfigureExportTargets(sourceId))
                 },
+            )
+        }
+        composable<Route.EndurainSettings> {
+            EndurainSettingsScreen(
+                onBack = { navController.popBackStack() },
             )
         }
         composable<Route.ConfigureExportTargets> { backStackEntry ->

@@ -28,7 +28,10 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(version = 18, entities = {
+import de.tadris.fitness.data.integration.WorkoutSyncQueueDao;
+import de.tadris.fitness.data.integration.WorkoutSyncQueueEntity;
+
+@Database(version = 19, entities = {
         Workout.class,
         RouteSample.class,
         WorkoutPause.class,
@@ -39,6 +42,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
         IntervalSet.class,
         WorkoutType.class,
         ExportTargetConfiguration.class,
+        WorkoutSyncQueueEntity.class,
 }, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -51,6 +55,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract IntervalDao intervalDao();
 
     public abstract ExportTargetDao exportTargetDao();
+
+    public abstract WorkoutSyncQueueDao workoutSyncQueueDao();
 
     public long getLastWorkoutTimeByType(String type) {
         Workout workout = workoutDao().getLastWorkoutByType(type);
@@ -69,6 +75,7 @@ public abstract class AppDatabase extends RoomDatabase {
             db.execSQL("DELETE FROM repetition_sample");
             db.execSQL("DELETE FROM route_sample");
             db.execSQL("DELETE FROM workout_pause");
+            db.execSQL("DELETE FROM workout_sync_queue");
             db.execSQL("DELETE FROM interval");
             db.execSQL("DELETE FROM interval_set");
             db.execSQL("DELETE FROM workout_type");
@@ -591,6 +598,39 @@ public abstract class AppDatabase extends RoomDatabase {
                             db.execSQL("create index index_workout_event_workoutId on workout_event (workoutId)");
                             db.execSQL("create index index_workout_pause_workoutId on workout_pause (workoutId)");
                             db.execSQL("create index index_repetition_sample_workoutId on repetition_sample (workoutId)");
+
+                            db.setTransactionSuccessful();
+                        } finally {
+                            db.endTransaction();
+                        }
+                    }
+                }, new Migration(18, 19) {
+                    @Override
+                    public void migrate(@NonNull SupportSQLiteDatabase db) {
+                        try {
+                            db.beginTransaction();
+
+                            db.execSQL("CREATE TABLE workout_sync_queue (" +
+                                    "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL," +
+                                    "integrationId TEXT NOT NULL," +
+                                    "direction TEXT NOT NULL," +
+                                    "workoutId INTEGER NOT NULL," +
+                                    "status TEXT NOT NULL," +
+                                    "attempts INTEGER NOT NULL," +
+                                    "lastError TEXT," +
+                                    "remoteId TEXT," +
+                                    "createdAt INTEGER NOT NULL," +
+                                    "updatedAt INTEGER NOT NULL," +
+                                    "syncedAt INTEGER," +
+                                    "FOREIGN KEY (workoutId) REFERENCES workout(id) ON DELETE CASCADE);");
+                            db.execSQL("CREATE UNIQUE INDEX index_workout_sync_queue_integrationId_direction_workoutId " +
+                                    "ON workout_sync_queue (integrationId, direction, workoutId);");
+                            db.execSQL("CREATE INDEX index_workout_sync_queue_integrationId_status " +
+                                    "ON workout_sync_queue (integrationId, status);");
+                            db.execSQL("CREATE INDEX index_workout_sync_queue_status " +
+                                    "ON workout_sync_queue (status);");
+                            db.execSQL("CREATE INDEX index_workout_sync_queue_workoutId " +
+                                    "ON workout_sync_queue (workoutId);");
 
                             db.setTransactionSuccessful();
                         } finally {

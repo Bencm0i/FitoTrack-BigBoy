@@ -39,6 +39,7 @@ fun SettingsScreen(
     onNavigateToInterfaceSettings: () -> Unit = {},
     onNavigateToRecordingSettings: () -> Unit = {},
     onNavigateToBackupSettings: () -> Unit = {},
+    onNavigateToEndurainSettings: () -> Unit = {},
     onNavigateToWorkoutTypes: () -> Unit = {},
     onNavigateToDebugSettings: () -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
@@ -84,6 +85,13 @@ fun SettingsScreen(
                     title = stringResource(R.string.preferencesBackupTitle),
                     supporting = stringResource(R.string.preferencesBackupSummary),
                     onClick = onNavigateToBackupSettings,
+                )
+            }
+            item {
+                ClickableSettingsItem(
+                    title = stringResource(R.string.endurainSettingsTitle),
+                    supporting = stringResource(R.string.endurainSettingsSummary),
+                    onClick = onNavigateToEndurainSettings,
                 )
             }
             item {
