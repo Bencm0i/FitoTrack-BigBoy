@@ -33,6 +33,10 @@ interface WorkoutIntegration {
 
     fun shouldEnqueue(workout: Workout, context: WorkoutEnqueueContext): Boolean
 
+    fun loadConfig(context: Context): IntegrationConfig?
+
+    fun loadCommonSettings(context: Context): CommonIntegrationSettings
+
     suspend fun syncWorkout(
         context: Context,
         workoutId: Long,

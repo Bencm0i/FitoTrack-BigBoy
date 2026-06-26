@@ -30,11 +30,9 @@ class WorkoutAutoSyncPlanner(private val context: Context) {
         val database = Instance.getInstance(context).db
         val hasRouteData = database.workoutDao().getAllSamplesOfWorkout(workout.id).isNotEmpty()
         val enqueueContext = WorkoutEnqueueContext(hasRouteData = hasRouteData)
-        val settingsRepository = WorkoutIntegrationSettingsRepository(context)
-
         WorkoutIntegrationRegistry.all().forEach { integration ->
-            val settings = settingsRepository.getCommonSettings(integration.id)
-            val configuration = settingsRepository.getSyncConfiguration(integration.id)
+            val settings = integration.loadCommonSettings(context)
+            val configuration = integration.loadConfig(context)
             if (!shouldAutoEnqueue(settings, configuration, integration)) {
                 WorkoutLogger.log(TAG, "Auto enqueue skipped integration=${integration.id} workout=${workout.id}")
                 return@forEach

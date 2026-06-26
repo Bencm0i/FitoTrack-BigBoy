@@ -22,7 +22,9 @@ package de.tadris.fitness.data.integration.endurain
 import android.content.Context
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.endurain.EndurainClient
+import de.tadris.fitness.data.endurain.EndurainSettingsRepository
 import de.tadris.fitness.data.endurain.EndurainUploadErrorMapper
+import de.tadris.fitness.data.integration.CommonIntegrationSettings
 import de.tadris.fitness.data.integration.IntegrationConfig
 import de.tadris.fitness.data.integration.SecretRedactor
 import de.tadris.fitness.data.integration.SyncResult
@@ -53,6 +55,19 @@ class EndurainIntegration(
 
     override fun shouldEnqueue(workout: Workout, context: WorkoutEnqueueContext): Boolean =
         context.hasRouteData
+
+    override fun loadConfig(context: Context): IntegrationConfig? =
+        EndurainSettingsRepository(context).getUploadConfiguration()
+            ?.let { EndurainIntegrationConfig(baseUrl = it.baseUrl, apiKey = it.apiKey) }
+
+    override fun loadCommonSettings(context: Context): CommonIntegrationSettings {
+        val settings = EndurainSettingsRepository(context).getSettings()
+        return CommonIntegrationSettings(
+            enabled = settings.enabled,
+            autoSyncEnabled = settings.autoUploadEnabled,
+            wifiOnly = settings.wifiOnly,
+        )
+    }
 
     override suspend fun syncWorkout(
         context: Context,

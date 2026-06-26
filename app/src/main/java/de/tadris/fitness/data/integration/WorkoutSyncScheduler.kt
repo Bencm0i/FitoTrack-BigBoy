@@ -33,9 +33,9 @@ import java.util.concurrent.TimeUnit
 class WorkoutSyncScheduler(private val context: Context) {
 
     fun scheduleNow(integrationId: String, force: Boolean = false) {
-        val settingsRepository = WorkoutIntegrationSettingsRepository(context)
-        val settings = settingsRepository.getCommonSettings(integrationId)
-        if (!force && settingsRepository.getSyncConfiguration(integrationId) == null) return
+        val integration = WorkoutIntegrationRegistry.get(integrationId) ?: return
+        val settings = integration.loadCommonSettings(context)
+        if (!force && integration.loadConfig(context) == null) return
 
         val networkType = if (settings.wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED
         val constraints = Constraints.Builder()

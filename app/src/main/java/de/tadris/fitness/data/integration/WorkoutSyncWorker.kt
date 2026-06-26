@@ -37,8 +37,7 @@ class WorkoutSyncWorker(
         val integrationId = inputData.getString(KEY_INTEGRATION_ID) ?: return@withContext Result.success()
         val integration = WorkoutIntegrationRegistry.get(integrationId)
             ?: return@withContext Result.success()
-        val configuration = WorkoutIntegrationSettingsRepository(applicationContext)
-            .getSyncConfiguration(integrationId)
+        val configuration = integration.loadConfig(applicationContext)
             ?: return@withContext Result.success()
         val database = Instance.getInstance(applicationContext).db
         val queueRepository = WorkoutSyncQueueRepository(database, integrationId)

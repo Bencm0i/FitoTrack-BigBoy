@@ -103,6 +103,11 @@ class WorkoutAutoSyncPlannerTest {
 
             override fun shouldEnqueue(workout: Workout, context: WorkoutEnqueueContext): Boolean = true
 
+            override fun loadConfig(context: Context): IntegrationConfig? = TestIntegrationConfig
+
+            override fun loadCommonSettings(context: Context): CommonIntegrationSettings =
+                CommonIntegrationSettings(enabled = false, autoSyncEnabled = false, wifiOnly = true)
+
             override suspend fun syncWorkout(
                 context: Context,
                 workoutId: Long,
