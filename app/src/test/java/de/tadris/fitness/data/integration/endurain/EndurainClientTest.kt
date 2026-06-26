@@ -17,9 +17,8 @@
  *     along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.tadris.fitness.data.endurain
+package de.tadris.fitness.data.integration.endurain
 
-import de.tadris.fitness.data.integration.endurain.EndurainClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

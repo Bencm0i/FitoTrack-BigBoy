@@ -23,7 +23,7 @@ import android.content.Context
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.integration.CommonIntegrationSettings
 import de.tadris.fitness.data.integration.IntegrationConfig
-import de.tadris.fitness.data.integration.SecretRedactor
+
 import de.tadris.fitness.data.integration.SyncResult
 import de.tadris.fitness.data.integration.WorkoutEnqueueContext
 import de.tadris.fitness.data.integration.WorkoutIntegration
@@ -118,7 +118,7 @@ class EndurainIntegration(
     }
 
     private fun String.withoutSecret(secret: String): String =
-        SecretRedactor.redact(this, secret)
+        if (secret.isBlank()) this else replace(secret, "****")
 
     companion object {
         const val ID = "endurain"
