@@ -53,7 +53,7 @@ class WorkoutSyncQueueRepository(
                     existing.status == WorkoutSyncStatus.SKIPPED ||
                     existing.status == WorkoutSyncStatus.NEEDS_USER_ACTION ||
                     (existing.status == WorkoutSyncStatus.SYNCED && forceSynced) -> {
-                    markRetry(existing.id, null)
+                    markStatus(existing.id, WorkoutSyncStatus.PENDING, null)
                     dao.findByWorkout(integrationId, direction, workoutId)!!
                 }
 
@@ -134,20 +134,8 @@ class WorkoutSyncQueueRepository(
         )
     }
 
-    fun markFailed(id: Long, error: String) {
-        dao.updateStatus(id, WorkoutSyncStatus.FAILED, error, null, clock(), null)
-    }
-
-    fun markNeedsUserAction(id: Long, error: String) {
-        dao.updateStatus(id, WorkoutSyncStatus.NEEDS_USER_ACTION, error, null, clock(), null)
-    }
-
-    fun markSkipped(id: Long, error: String?) {
-        dao.updateStatus(id, WorkoutSyncStatus.SKIPPED, error, null, clock(), null)
-    }
-
-    fun markRetry(id: Long, error: String?) {
-        dao.updateStatus(id, WorkoutSyncStatus.PENDING, error, null, clock(), null)
+    fun markStatus(id: Long, status: WorkoutSyncStatus, error: String?) {
+        dao.updateStatus(id, status, error, null, clock(), null)
     }
 
     fun retryFailedWorkout(workoutId: Long): Boolean {
@@ -157,7 +145,7 @@ class WorkoutSyncQueueRepository(
         ) {
             return false
         }
-        markRetry(queueItem.id, null)
+        markStatus(queueItem.id, WorkoutSyncStatus.PENDING, null)
         return true
     }
 

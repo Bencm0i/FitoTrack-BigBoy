@@ -124,7 +124,7 @@ class WorkoutSyncQueueRepositoryAndroidTest {
         val failed = repository.enqueueWorkout(1)
         val synced = repository.enqueueWorkout(2)
         val pending = repository.enqueueWorkout(3)
-        repository.markFailed(failed.id, "failed")
+        repository.markStatus(failed.id, WorkoutSyncStatus.FAILED, "failed")
         repository.markSynced(synced.id)
 
         repository.queueWorkoutForSync(1)
@@ -149,9 +149,9 @@ class WorkoutSyncQueueRepositoryAndroidTest {
         val failed = repository.enqueueWorkout(1)
         val synced = repository.enqueueWorkout(2)
         val skipped = repository.enqueueWorkout(3)
-        repository.markFailed(failed.id, "failed")
+        repository.markStatus(failed.id, WorkoutSyncStatus.FAILED, "failed")
         repository.markSynced(synced.id)
-        repository.markSkipped(skipped.id, "skipped")
+        repository.markStatus(skipped.id, WorkoutSyncStatus.SKIPPED, "skipped")
 
         assertEquals(1, repository.retryAllFailed())
 
@@ -168,7 +168,7 @@ class WorkoutSyncQueueRepositoryAndroidTest {
         val failed = repository.enqueueWorkout(1)
         val synced = repository.enqueueWorkout(2)
         repository.enqueueWorkout(3)
-        repository.markFailed(failed.id, "failed")
+        repository.markStatus(failed.id, WorkoutSyncStatus.FAILED, "failed")
         repository.markSynced(synced.id)
 
         val summary = repository.observeSummary().first()

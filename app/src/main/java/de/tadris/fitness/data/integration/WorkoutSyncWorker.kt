@@ -23,6 +23,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import de.tadris.fitness.Instance
+import de.tadris.fitness.data.integration.WorkoutSyncStatus
 import de.tadris.fitness.util.WorkoutLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,7 @@ class WorkoutSyncWorker(
 
         try {
             if (database.workoutDao().findById(item.workoutId) == null) {
-                queueRepository.markSkipped(item.id, "Workout not found")
+                queueRepository.markStatus(item.id, WorkoutSyncStatus.SKIPPED, "Workout not found")
                 WorkoutLogger.log(TAG, "Skipped integration=$integrationId queue=${item.id}: workout not found")
                 scheduleNextIfPending(queueRepository, integrationId)
                 return@withContext Result.success()
@@ -71,27 +72,27 @@ class WorkoutSyncWorker(
                 }
 
                 is SyncResult.RetryableFailure -> {
-                    queueRepository.markRetry(item.id, syncResult.message)
+                    queueRepository.markStatus(item.id, WorkoutSyncStatus.PENDING, syncResult.message)
                     WorkoutLogger.log(TAG, "Retryable failure integration=$integrationId queue=${item.id}")
                     Result.retry()
                 }
 
                 is SyncResult.PermanentFailure -> {
-                    queueRepository.markFailed(item.id, syncResult.message)
+                    queueRepository.markStatus(item.id, WorkoutSyncStatus.FAILED, syncResult.message)
                     WorkoutLogger.log(TAG, "Permanent failure integration=$integrationId queue=${item.id}")
                     scheduleNextIfPending(queueRepository, integrationId)
                     Result.success()
                 }
 
                 is SyncResult.Skipped -> {
-                    queueRepository.markSkipped(item.id, syncResult.message)
+                    queueRepository.markStatus(item.id, WorkoutSyncStatus.SKIPPED, syncResult.message)
                     WorkoutLogger.log(TAG, "Skipped integration=$integrationId queue=${item.id}")
                     scheduleNextIfPending(queueRepository, integrationId)
                     Result.success()
                 }
 
                 is SyncResult.NeedsUserAction -> {
-                    queueRepository.markNeedsUserAction(item.id, syncResult.message)
+                    queueRepository.markStatus(item.id, WorkoutSyncStatus.NEEDS_USER_ACTION, syncResult.message)
                     WorkoutLogger.log(TAG, "Needs user action integration=$integrationId queue=${item.id}")
                     scheduleNextIfPending(queueRepository, integrationId)
                     Result.success()
@@ -100,7 +101,7 @@ class WorkoutSyncWorker(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            queueRepository.markFailed(item.id, e.message ?: "Sync failed")
+            queueRepository.markStatus(item.id, WorkoutSyncStatus.FAILED, e.message ?: "Sync failed")
             WorkoutLogger.log(TAG, "Permanent exception integration=$integrationId queue=${item.id}: ${e.javaClass.simpleName}")
             scheduleNextIfPending(queueRepository, integrationId)
             Result.success()
