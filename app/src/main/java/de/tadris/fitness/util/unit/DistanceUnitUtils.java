@@ -26,6 +26,8 @@ import de.tadris.fitness.R;
 
 public class DistanceUnitUtils extends UnitUtils {
 
+    public static final String WORKOUT_LIST_DURATION_FORMAT_HMS = "hms";
+
     private DistanceUnitSystem distanceUnitSystem;
 
     public DistanceUnitUtils(Context context) {
@@ -89,6 +91,14 @@ public class DistanceUnitUtils extends UnitUtils {
         String minStr = (mins < 10 ? "0" : "") + mins;
         String sekStr = (secs < 10 ? "0" : "") + secs;
         return hours + ":" + minStr + ":" + sekStr;
+    }
+
+    public String getWorkoutListDurationTime(long time) {
+        String format = Instance.getInstance(context).userPreferences.getWorkoutListDurationFormat();
+        if (WORKOUT_LIST_DURATION_FORMAT_HMS.equals(format)) {
+            return getHourMinuteSecondTime(time);
+        }
+        return getHourMinuteTime(time);
     }
 
     public String getMinuteSecondTime(long time) {

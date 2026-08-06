@@ -127,6 +127,11 @@
         <item>24</item>
     </string-array>
 
+    <string-array name="pref_workout_list_duration_format_values">
+        <item>default</item>
+        <item>hms</item>
+    </string-array>
+
     <string-array name="pref_first_day_of_week_values">
         <item>system</item> <!-- default .. use locales -->
         <item>1</item> <!-- sunday -->

@@ -83,6 +83,7 @@ fun InterfaceSettingsScreen(onBack: () -> Unit) {
     var useSystemColors by remember { mutableStateOf(prefs.useSystemColors) }
     var dateFormat by remember { mutableStateOf(prefs.dateFormatSetting) }
     var timeFormat by remember { mutableStateOf(prefs.timeFormatSetting) }
+    var workoutListDurationFormat by remember { mutableStateOf(prefs.workoutListDurationFormat) }
     var firstDayOfWeek by remember { mutableStateOf(sharedPrefs.getString("firstDayOfWeek", "system") ?: "system") }
     var energyUnit by remember { mutableStateOf(prefs.energyUnit) }
 
@@ -294,6 +295,19 @@ fun InterfaceSettingsScreen(onBack: () -> Unit) {
                     onValueChange = { value ->
                         timeFormat = value
                         prefs.timeFormatSetting = value
+                    },
+                )
+            }
+
+            item {
+                ListPreferenceItem(
+                    title = stringResource(R.string.preferenceWorkoutListDurationFormat),
+                    entries = stringArrayResource(R.array.pref_workout_list_duration_format),
+                    entryValues = stringArrayResource(R.array.pref_workout_list_duration_format_values),
+                    selectedValue = workoutListDurationFormat,
+                    onValueChange = { value ->
+                        workoutListDurationFormat = value
+                        prefs.workoutListDurationFormat = value
                     },
                 )
             }

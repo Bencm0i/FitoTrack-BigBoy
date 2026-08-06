@@ -120,6 +120,10 @@
         <item>24/07/2001</item>
         <item>07/24/2001</item>
     </string-array>
+    <string-array name="pref_workout_list_duration_format">
+        <item>1 h 23 m</item>
+        <item>1:23:45</item>
+    </string-array>
     <string-array name="pref_first_day_of_week">
         <item>@string/system_default</item>
         <item>@string/sunday</item>

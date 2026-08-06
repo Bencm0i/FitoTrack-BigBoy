@@ -101,6 +101,8 @@ class UserPreferences(private val context: Context) : PreferenceProvider {
 
     var distanceUnitSystemId by StringSharedPreference("unitSystem", "1")
 
+    var workoutListDurationFormat by StringSharedPreference("workoutListDurationFormat", "default")
+
     var energyUnit by StringSharedPreference("energyUnit", "kcal")
 
     var themeSetting by StringSharedPreference("themeSetting", "0")

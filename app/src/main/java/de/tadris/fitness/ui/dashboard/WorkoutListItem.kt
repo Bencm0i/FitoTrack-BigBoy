@@ -75,7 +75,7 @@ internal fun WorkoutListItem(
     } else {
         instance.distanceUnitUtils.getDistance(workout.distance.toInt())
     }
-    val durationText = instance.distanceUnitUtils.getHourMinuteTime(workout.activeDuration)
+    val durationText = instance.distanceUnitUtils.getWorkoutListDurationTime(workout.activeDuration)
 
     Card(
         modifier = Modifier

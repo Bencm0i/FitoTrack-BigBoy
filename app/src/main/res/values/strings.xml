@@ -239,6 +239,7 @@
     <string name="preferenceCurrentSpeedAverageTimeTitle">Averaged speed</string>
     <string name="preferenceUseAverageForCurrentSpeed">Use the average speed over a certain time instead of the last single speed record for the current speed calculation.</string>
     <string name="preferenceFirstDayOfWeek">Week start</string>
+    <string name="preferenceWorkoutListDurationFormat">Duration format in workout list</string>
     <string name="workoutDiscarded">Workout discarded</string>
     <string name="timeSecondsSingular">Second</string>
     <string name="timeSecondsPlural">Seconds</string>
