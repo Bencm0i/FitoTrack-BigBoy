@@ -56,6 +56,7 @@ import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.ui.theme.FitoTrackTheme
 import de.tadris.fitness.ui.theme.spacing
 import de.tadris.fitness.util.Icon
+import de.tadris.fitness.util.unit.DistanceUnitUtils
 import java.util.Date
 
 @Composable
@@ -75,7 +76,10 @@ internal fun WorkoutListItem(
     } else {
         instance.distanceUnitUtils.getDistance(workout.distance.toInt())
     }
-    val durationText = instance.distanceUnitUtils.getWorkoutListDurationTime(workout.activeDuration)
+    val durationText = DistanceUnitUtils.formatWorkoutListDuration(
+        workout.activeDuration,
+        instance.userPreferences.workoutListDurationFormat,
+    )
 
     Card(
         modifier = Modifier

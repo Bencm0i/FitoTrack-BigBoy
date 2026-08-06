@@ -17,3 +17,6 @@
 local.properties
 
 /gradle/gradle-daemon-jvm.properties
+/fitotrack-backup*
+/CLAUDE.md
+.DS_Store

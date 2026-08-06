@@ -71,18 +71,44 @@ public class DistanceUnitUtils extends UnitUtils {
                 String hourText = hours == 1 ? getString(R.string.timeHourSingular) : getString(R.string.timeHourPlural);
                 return hours + " " + hourText + " " + getMinuteText(remainingMinutes);
             } else {
-                return hours + " h " + remainingMinutes + " m";
+                return formatHourMinuteShort(time);
             }
         } else {
             if (useLongUnits) {
                 return getMinuteText(remainingMinutes);
             } else {
-                return remainingMinutes + " min";
+                return formatHourMinuteShort(time);
             }
         }
     }
 
     public String getHourMinuteSecondTime(long time) {
+        return formatHourMinuteSecond(time);
+    }
+
+    /**
+     * Pure formatting, independent of {@link Instance}/preferences, so it can be
+     * unit-tested directly and reused by the workout list's duration format setting.
+     */
+    public static String formatWorkoutListDuration(long time, String format) {
+        if (WORKOUT_LIST_DURATION_FORMAT_HMS.equals(format)) {
+            return formatHourMinuteSecond(time);
+        }
+        return formatHourMinuteShort(time);
+    }
+
+    private static String formatHourMinuteShort(long time) {
+        long seks = time / 1000;
+        long mins = seks / 60;
+        long hours = mins / 60;
+        long remainingMinutes = mins % 60;
+        if (hours > 0) {
+            return hours + " h " + remainingMinutes + " m";
+        }
+        return remainingMinutes + " min";
+    }
+
+    private static String formatHourMinuteSecond(long time) {
         long totalSecs = time / 1000;
         long totalMins = totalSecs / 60;
         long hours = totalMins / 60;
@@ -91,14 +117,6 @@ public class DistanceUnitUtils extends UnitUtils {
         String minStr = (mins < 10 ? "0" : "") + mins;
         String sekStr = (secs < 10 ? "0" : "") + secs;
         return hours + ":" + minStr + ":" + sekStr;
-    }
-
-    public String getWorkoutListDurationTime(long time) {
-        String format = Instance.getInstance(context).userPreferences.getWorkoutListDurationFormat();
-        if (WORKOUT_LIST_DURATION_FORMAT_HMS.equals(format)) {
-            return getHourMinuteSecondTime(time);
-        }
-        return getHourMinuteTime(time);
     }
 
     public String getMinuteSecondTime(long time) {
