@@ -56,32 +56,6 @@ public class DistanceUnitUtils extends UnitUtils {
         }
     }
 
-    public String getHourMinuteTime(long time) {
-        return getHourMinuteTime(time, false);
-    }
-
-    public String getHourMinuteTime(long time, boolean useLongUnits) {
-        long seks = time / 1000;
-        long mins = seks / 60;
-        int hours = (int) mins / 60;
-        int remainingMinutes = (int) mins % 60;
-
-        if (hours > 0) {
-            if (useLongUnits) {
-                String hourText = hours == 1 ? getString(R.string.timeHourSingular) : getString(R.string.timeHourPlural);
-                return hours + " " + hourText + " " + getMinuteText(remainingMinutes);
-            } else {
-                return formatHourMinuteShort(time);
-            }
-        } else {
-            if (useLongUnits) {
-                return getMinuteText(remainingMinutes);
-            } else {
-                return formatHourMinuteShort(time);
-            }
-        }
-    }
-
     public String getHourMinuteSecondTime(long time) {
         return formatHourMinuteSecond(time);
     }
@@ -127,23 +101,6 @@ public class DistanceUnitUtils extends UnitUtils {
         String minStr = (mins < 10 ? "0" : "") + mins;
         String sekStr = (secs < 10 ? "0" : "") + secs;
         return minStr + ":" + sekStr;
-    }
-
-    public String getMinuteSecondTime(long time, boolean useLongTime) {
-        if (!useLongTime) {
-            return getMinuteSecondTime(time);
-        }
-        long totalSecs = time / 1000;
-        long totalMins = totalSecs / 60;
-        long mins = totalMins % 60;
-        long secs = totalSecs % 60;
-        String minStr = "" + mins + " " + context.getText(R.string.timeMinuteShort);
-        String sekStr = "" + secs + " " + context.getText(R.string.timeSecondsShort);
-        if (secs > 0) {
-            return minStr + " " + sekStr;
-        } else {
-            return minStr;
-        }
     }
 
     public String getPace(double metricPace) {
@@ -248,10 +205,6 @@ public class DistanceUnitUtils extends UnitUtils {
 
     public String getSpeedString(double speed) {
         return round(getSpeedWithoutUnit(speed), 2);
-    }
-
-    private String getHourText(int hours) {
-        return hours + " " + (hours == 1 ? getString(R.string.timeHourSingular) : getString(R.string.timeHourPlural));
     }
 
     private String getMinuteText(int minutes) {
