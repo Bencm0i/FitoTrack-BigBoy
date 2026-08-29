@@ -26,7 +26,7 @@ import org.greenrobot.eventbus.EventBus
 /**
  * Subclasses recognize repetitions in an indoor exercise. These can be steps, sit-ups, push-ups, etc.
  * When a repetition is recognized they must broadcast a RepetitionRecognizedEvent to the EventBus.
- * The event will then further processed by the IndoorWorkoutRecorder
+ * The event will then be further processed by the IndoorWorkoutRecorder
  */
 abstract class ExerciseRecognizer {
 
