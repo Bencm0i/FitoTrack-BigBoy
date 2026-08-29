@@ -67,6 +67,7 @@ import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.RecordingType
 import de.tadris.fitness.data.WorkoutTypeManager
+import de.tadris.fitness.recording.indoor.exercise.ExerciseRecognizer
 import de.tadris.fitness.util.NotificationHelper
 import de.tadris.fitness.util.unit.UnitUtils
 
@@ -210,6 +211,7 @@ fun IndoorRecordingScreen(
                 intensityColor = intensityColor,
                 frequencyLabel = frequencyLabel,
                 intensityLabel = intensityLabel,
+                workoutTypeId = workoutType?.id,
                 modifier = Modifier.fillMaxSize(),
             )
         },
@@ -226,6 +228,7 @@ private fun IndoorChartContent(
     intensityColor: Int,
     frequencyLabel: String,
     intensityLabel: String,
+    workoutTypeId: String?,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -293,22 +296,24 @@ private fun IndoorChartContent(
             modifier = Modifier.fillMaxSize(),
         )
 
-        Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = repetitions.toString(),
-                fontSize = 120.sp,
-                fontWeight = FontWeight.Light,
-                lineHeight = 120.sp,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = repetitionsLabel,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (ExerciseRecognizer.hasRecognizer(workoutTypeId)) {
+            Column(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = repetitions.toString(),
+                    fontSize = 120.sp,
+                    fontWeight = FontWeight.Light,
+                    lineHeight = 120.sp,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    text = repetitionsLabel,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

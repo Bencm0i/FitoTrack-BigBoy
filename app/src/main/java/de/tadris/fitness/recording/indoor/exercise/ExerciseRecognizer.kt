@@ -42,7 +42,7 @@ abstract class ExerciseRecognizer {
 
     companion object {
 
-        fun findByType(typeId: String): ExerciseRecognizer? {
+        fun findByType(typeId: String?): ExerciseRecognizer? {
             return when (typeId) {
                 WorkoutTypeManager.WORKOUT_TYPE_ID_TREADMILL -> StepRecognizer()
                 WorkoutTypeManager.WORKOUT_TYPE_ID_ROPE_SKIPPING -> JumpRecognizer(maxJumpDuration = 1250)
@@ -56,6 +56,7 @@ abstract class ExerciseRecognizer {
             }
         }
 
+        fun hasRecognizer(typeID: String?): Boolean = if (typeID == null) false else findByType(typeID) != null
     }
 
 }

@@ -22,6 +22,7 @@ package de.tadris.fitness.recording.event
 import de.tadris.fitness.data.RecordingType
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.recording.RecordingState
+import de.tadris.fitness.recording.indoor.exercise.ExerciseRecognizer
 import org.greenrobot.eventbus.EventBus
 
 data class AggregatedRecordingValuesEvent(
@@ -74,6 +75,9 @@ data class AggregatedRecordingValuesEvent(
             if (averageSpeedMotion < 0.001) 0.0
             else (1 / averageSpeedMotion) * 1000 / 60
 
-    val recordedSomething get() = sampleCount >= 2
+    val hasNoRecognizer get() = recordingType == RecordingType.INDOOR && !ExerciseRecognizer.hasRecognizer(workoutType.id)
+
+    // If we have a custom indoor type, with no rep counter configured, don't automatically discard every one!
+    val recordedSomething get() = sampleCount >= 2 || (hasNoRecognizer && activeDuration > 0)
 
 }

@@ -304,14 +304,7 @@ private fun ShowWorkoutContent(
             )
 
             // Distance / Repetitions
-            if (data.repetitionSamples.isEmpty()) {
-                KeyValueRow(
-                    stringResource(R.string.workoutDistance),
-                    distanceUnitUtils.getDistance(workout.distance.toInt()),
-                    stringResource(R.string.workoutPace),
-                    distanceUnitUtils.getPace(workout.averagePaceActive)
-                )
-            } else {
+            if (data.hasRepetitions) {
                 KeyValueRow(
                     stringResource(R.string.workoutRepetitions),
                     workout.repetitions.toString(),
@@ -330,6 +323,13 @@ private fun ShowWorkoutContent(
                         distanceUnitUtils.getSpeed(estimatedSpeed)
                     )
                 }
+            } else if (data.hasRouteData) {
+                KeyValueRow(
+                    stringResource(R.string.workoutDistance),
+                    distanceUnitUtils.getDistance(workout.distance.toInt()),
+                    stringResource(R.string.workoutPace),
+                    distanceUnitUtils.getPace(workout.averagePaceActive)
+                )
             }
 
             // Route map
