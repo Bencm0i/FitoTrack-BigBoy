@@ -125,7 +125,7 @@ fun PreStartBottomSheet(
                     text = workoutType.title,
                     style = MaterialTheme.typography.titleLarge,
                 )
-                val subtitle = if (useAutoPause) "Auto-pause on" else "Auto-pause off"
+                val subtitle = if (useAutoPause) stringResource(R.string.auto_pause_on) else stringResource(R.string.auto_pause_off)
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
@@ -211,7 +211,7 @@ fun PreStartBottomSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Start ${workoutType.title}",
+                        text = stringResource(R.string.start) + " ${workoutType.title}",
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
                     )

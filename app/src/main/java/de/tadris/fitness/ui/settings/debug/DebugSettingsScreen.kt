@@ -115,19 +115,19 @@ fun DebugSettingsScreen(
         },
     ) { padding ->
         LazyColumn(contentPadding = padding) {
-            item { SettingsCategory("Database") }
+            item { SettingsCategory(stringResource(R.string.preferencesBackupTitle)) }
             item {
                 val stats = dbStats
                 ClickableSettingsItem(
-                    title = "Row counts",
-                    supporting = if (stats == null) "Loading…" else
-                        "Workouts: ${stats.workouts} · Route samples: ${stats.routeSamples} · " +
-                        "Repetition samples: ${stats.repetitionSamples} · HR samples: ${stats.heartRateSamples} · " +
-                        "Events: ${stats.workoutEvents} · Pauses: ${stats.workoutPauses}",
+                    title = stringResource(R.string.row_counts),
+                    supporting = if (stats == null) stringResource(R.string.loading) else
+                        stringResource(R.string.workouts) + ": ${stats.workouts} · " + stringResource(R.string.route_samples) + ": ${stats.routeSamples} · " +
+                        stringResource(R.string.repetition_samples) + ": ${stats.repetitionSamples} · " + stringResource(R.string.hr_samples) + ": ${stats.heartRateSamples} · " +
+                        stringResource(R.string.events) + ": ${stats.workoutEvents} · " + stringResource(R.string.pauses) + ": ${stats.workoutPauses}",
                     onClick = {},
                 )
             }
-            item { SettingsCategory("Actions") }
+            item { SettingsCategory(stringResource(R.string.actions)) }
             item {
                 ClickableSettingsItem(
                     title = stringResource(R.string.debugShareLogsTitle),

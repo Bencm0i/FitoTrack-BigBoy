@@ -587,4 +587,14 @@
         <item quantity="other">powtórzeń</item>
     </plurals>
     <string name="autoStartDelayMinutes">Minuty</string>
+    <string name="row_counts">Liczba wierszy</string>
+    <string name="loading">Ładowanie…</string>
+    <string name="route_samples">Próbki tras</string>
+    <string name="repetition_samples">Próbki powtórzeń</string>
+    <string name="hr_samples">Próbki tętna</string>
+    <string name="events">Zdarzenia</string>
+    <string name="pauses">Wstrzymania</string>
+    <string name="actions">Akcje</string>
+    <string name="auto_pause_on">Auto wstrzymywanie włączone</string>
+    <string name="auto_pause_off">Auto wstrzymywanie wyłączone</string>
 </resources>
