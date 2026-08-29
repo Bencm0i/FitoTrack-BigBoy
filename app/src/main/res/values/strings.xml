@@ -366,6 +366,9 @@
     <string name="workoutTypeEditNameError">Please enter a name</string>
     <string name="workoutTypeEditMinDistance">Sample distance</string>
     <string name="workoutTypeEditMET">MET</string>
+    <string name="workoutTypeEditRecordingType">Workout type (not editable after creation)</string>
+    <string name="workoutTypeGps">Outdoor\u00A0(GPS)</string> <!-- Use a non-breaking space, so that the width of the whole label is measured, not just the longest word -->
+    <string name="workoutTypeIndoor">Indoor</string>
     <string name="preferenceCategoryVoiceFeedback">Voice feedback</string>
     <string name="customWorkoutTypesTitle">Custom Workout Types</string>
     <string name="runningMigrations">Running migrations</string>
