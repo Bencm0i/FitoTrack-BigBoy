@@ -532,7 +532,7 @@
     <string name="workoutGPXExportTitle">Export workouts as GPX</string>
     <string name="hintConfigureExportTargets">Add targets to export files to</string>
     <string name="deleteExportTargetConfirmation">Delete this export target\?</string>
-    <string name="autoExportWorkoutsSummary">Export newly recorded workouts</string>
+    <string name="autoExportWorkoutsSummary">Export newly recorded workouts (GPS workouts only)</string>
     <string name="autoExportBackupTitle">Automatic app backups</string>
     <string name="autoExportBackupSummary">Export backups automatically</string>
     <string name="autoExportBackupExplanation">A backup will be saved here at the specified interval:</string>
@@ -547,8 +547,8 @@
     <string name="configureHttpPostRequest">Configure HTTP POST request</string>
     <string name="httpUrl">URL</string>
     <string name="enterValidUrl">Enter a valid HTTP URL</string>
-    <string name="massExportGpxTitle">Export all workouts as GPX</string>
-    <string name="massExportGpxSummary">Create a ZIP file of all workouts as GPX files</string>
+    <string name="massExportGpxTitle">Export all GPS workouts as GPX</string>
+    <string name="massExportGpxSummary">Create a ZIP file of all GPS workouts as GPX files</string>
     <string name="debugShareLogsTitle">Share logs</string>
     <string name="debugShareLogsSummary">Share application logs to debug the workout recorder. Logs do not usually contain location data.</string>
     <string name="debugSensorsTitle">Debug sensors</string>

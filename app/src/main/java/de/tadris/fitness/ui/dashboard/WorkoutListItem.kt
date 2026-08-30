@@ -73,8 +73,10 @@ internal fun WorkoutListItem(
     val distanceText = if (workout.distance == 0.0 && workout.repetitions > 0) {
         val reps = workout.repetitions
         "$reps ${LocalResources.current.getQuantityString(workoutType.getRepeatingExerciseNameOrDefault(), reps)}"
-    } else {
+    } else if (workout.distance > 0) {
         instance.distanceUnitUtils.getDistance(workout.distance.toInt())
+    } else {
+        ""
     }
     val durationText = instance.distanceUnitUtils.getHourMinuteTime(workout.activeDuration)
 
