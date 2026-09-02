@@ -46,6 +46,11 @@ import de.tadris.fitness.ui.settings.RecordingSettingsScreen
 import de.tadris.fitness.ui.settings.SettingsScreen
 import de.tadris.fitness.ui.settings.VoiceAnnouncementsSettingsScreen
 import de.tadris.fitness.ui.settings.debug.DebugSettingsScreen
+import de.tadris.fitness.ui.settings.equipment.EditEquipmentScreen
+import de.tadris.fitness.ui.settings.equipment.EditEquipmentTypeScreen
+import de.tadris.fitness.ui.settings.equipment.ManageEquipmentScreen
+import de.tadris.fitness.ui.settings.equipment.ManageEquipmentTypesScreen
+import de.tadris.fitness.ui.settings.equipment.ShowEquipmentScreen
 import de.tadris.fitness.ui.settings.interval.EditIntervalSetScreen
 import de.tadris.fitness.ui.settings.interval.ManageIntervalSetsScreen
 import de.tadris.fitness.ui.settings.workout_type.EditWorkoutTypeScreen
@@ -119,6 +124,23 @@ sealed interface Route {
     /** typeId == "" means create new workout type */
     @Serializable
     data class EditWorkoutType(val typeId: String = "") : Route
+
+    @Serializable
+    data object ManageEquipment : Route
+
+    /** equipmentId == "" means create new equipment */
+    @Serializable
+    data class EditEquipment(val equipmentId: String = "") : Route
+
+    @Serializable
+    data class ShowEquipment(val equipmentId: String) : Route
+
+    @Serializable
+    data object ManageEquipmentTypes : Route
+
+    /** typeId == "" means create new equipment type */
+    @Serializable
+    data class EditEquipmentType(val typeId: String = "") : Route
 
     @Serializable
     data class RecordGpsWorkout(val workoutTypeId: String, val isLaunchAction: Boolean) : Route
@@ -223,6 +245,12 @@ fun AppNavigation(
                 onNavigateToWorkoutTypes = {
                     navController.navigate(Route.ManageWorkoutTypes)
                 },
+                onNavigateToEquipment = {
+                    navController.navigate(Route.ManageEquipment)
+                },
+                onNavigateToEquipmentTypes = {
+                    navController.navigate(Route.ManageEquipmentTypes)
+                },
                 onNavigateToDebugSettings = {
                     navController.navigate(Route.DebugSettings)
                 },
@@ -299,6 +327,47 @@ fun AppNavigation(
         composable<Route.EditWorkoutType> { backStackEntry ->
             EditWorkoutTypeScreen(
                 typeId = backStackEntry.toRoute<Route.EditWorkoutType>().typeId,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable<Route.ManageEquipment> {
+            ManageEquipmentScreen(
+                onBack = { navController.popBackStack() },
+                onAddEquipment = { navController.navigate(Route.EditEquipment()) },
+                onShowEquipment = { equipmentId ->
+                    navController.navigate(Route.ShowEquipment(equipmentId))
+                },
+            )
+        }
+        composable<Route.EditEquipment> { backStackEntry ->
+            EditEquipmentScreen(
+                equipmentId = backStackEntry.toRoute<Route.EditEquipment>().equipmentId,
+                onBack = { navController.popBackStack() },
+                onDeleted = { navController.popBackStack(Route.ManageEquipment, inclusive = false) },
+            )
+        }
+        composable<Route.ShowEquipment> { backStackEntry ->
+            val equipmentId = backStackEntry.toRoute<Route.ShowEquipment>().equipmentId
+            ShowEquipmentScreen(
+                equipmentId = equipmentId,
+                onBack = { navController.popBackStack() },
+                onEdit = { navController.navigate(Route.EditEquipment(equipmentId)) },
+                onShowWorkout = { workoutId ->
+                    navController.navigate(Route.ShowWorkout(workoutId))
+                },
+            )
+        }
+        composable<Route.ManageEquipmentTypes> {
+            ManageEquipmentTypesScreen(
+                onBack = { navController.popBackStack() },
+                onEditType = { typeId ->
+                    navController.navigate(Route.EditEquipmentType(typeId ?: ""))
+                },
+            )
+        }
+        composable<Route.EditEquipmentType> { backStackEntry ->
+            EditEquipmentTypeScreen(
+                typeId = backStackEntry.toRoute<Route.EditEquipmentType>().typeId,
                 onBack = { navController.popBackStack() },
             )
         }
