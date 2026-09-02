@@ -58,9 +58,10 @@ internal fun KeyValueRow(
     value1: String,
     label2: String? = null,
     value2: String? = null,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

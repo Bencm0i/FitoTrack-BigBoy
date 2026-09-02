@@ -410,6 +410,9 @@ fun AppNavigation(
                 onShareWorkout = { workoutId ->
                     navController.navigate(Route.ShareWorkout(workoutId))
                 },
+                onShowEquipment = { equipmentId ->
+                    navController.navigate(Route.ShowEquipment(equipmentId))
+                },
                 onResumeWorkout = { workout ->
                     Instance.getInstance(context).db.workoutDao().resumeWorkout(workout.id)
                     val workoutType = workout.getWorkoutType(context)

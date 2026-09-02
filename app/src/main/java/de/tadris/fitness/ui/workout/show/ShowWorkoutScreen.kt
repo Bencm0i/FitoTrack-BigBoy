@@ -101,6 +101,7 @@ fun ShowWorkoutScreen(
     onEditStartEnd: (Long) -> Unit = {},
     onEditWorkout: (Long) -> Unit = {},
     onShareWorkout: (Long) -> Unit = {},
+    onShowEquipment: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val vm: ShowWorkoutViewModel = viewModel(
@@ -149,6 +150,7 @@ fun ShowWorkoutScreen(
             onEditStartEnd = { onEditStartEnd(s.workout.id) },
             onEditWorkout = { onEditWorkout(s.workout.id) },
             onShareWorkout = { onShareWorkout(s.workout.id) },
+            onShowEquipment = { s.equipment?.let { onShowEquipment(it.id) } },
         )
     }
 }
@@ -166,6 +168,7 @@ private fun ShowWorkoutContent(
     onEditStartEnd: () -> Unit = {},
     onEditWorkout: () -> Unit = {},
     onShareWorkout: () -> Unit = {},
+    onShowEquipment: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val workout = state.workout
@@ -330,6 +333,15 @@ private fun ShowWorkoutContent(
                         distanceUnitUtils.getSpeed(estimatedSpeed)
                     )
                 }
+            }
+
+            // Equipment
+            state.equipment?.let {
+                KeyValueRow(
+                    stringResource(R.string.equipment),
+                    it.name,
+                    modifier = Modifier.clickable { onShowEquipment() },
+                )
             }
 
             // Route map

@@ -24,6 +24,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.tadris.fitness.Instance
 import de.tadris.fitness.data.CalculatedValues
+import de.tadris.fitness.data.Equipment
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutCalculator
 import de.tadris.fitness.data.WorkoutData
@@ -42,6 +43,7 @@ sealed interface WorkoutUiState {
         val calculatedValues: CalculatedValues,
         val sets: List<WorkoutCalculator.Set>,
         val isLastWorkout: Boolean,
+        val equipment: Equipment? = null,
     ) : WorkoutUiState
 }
 
@@ -69,7 +71,8 @@ class ShowWorkoutViewModel(
                     val calculatedValues = CalculatedValues(data)
                     val sets = WorkoutCalculator.getSetsFromWorkout(data)
                     val isLastWorkout = dao.getLastWorkout()?.id == workout.id
-                    WorkoutUiState.Success(workout, data, calculatedValues, sets, isLastWorkout)
+                    val equipment = instance.db.equipmentDao().findById(workout.equipmentId)
+                    WorkoutUiState.Success(workout, data, calculatedValues, sets, isLastWorkout, equipment)
                 } catch (e: Exception) {
                     WorkoutUiState.Error(e.message ?: "Unknown error")
                 }
