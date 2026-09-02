@@ -18,9 +18,11 @@
  */
 package de.tadris.fitness.data
 
+import android.content.Context
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.fasterxml.jackson.annotation.JsonIgnore
+import de.tadris.fitness.R
 
 /**
  * A piece of equipment owned by the user, e.g. a specific pair of running shoes.
@@ -51,6 +53,21 @@ data class Equipment(
 
     @get:JsonIgnore
     val durabilityUnitDecoded get() = DurabilityUnit.findById(durabilityUnit)
+
+    /**
+     * Warning text if [workout] pushed the total [usage] past 90% or 100% of the expected lifespan, else null
+     */
+    fun wearMessage(context: Context, usage: Double, workout: Workout): String? {
+        val total = durabilityTotal
+        if (!active || total == null) return null
+        val before = usage - durabilityUnitDecoded.usageOf(workout)
+        val warnAt = total * 0.9
+        return when {
+            before < total && usage >= total -> context.getString(R.string.equipmentLifespanReached, name)
+            before < warnAt && usage >= warnAt -> context.getString(R.string.equipmentLifespanWarning, name)
+            else -> null
+        }
+    }
 
 }
 

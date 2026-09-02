@@ -403,6 +403,8 @@
     <string name="equipmentTypeInUse">This equipment type is still in use</string>
     <string name="equipmentTypeError">Please select a type</string>
     <string name="equipmentWornOut">Worn out</string>
+    <string name="equipmentLifespanWarning">%1$s has reached 90%% of its expected lifespan</string>
+    <string name="equipmentLifespanReached">%1$s has reached its expected lifespan</string>
     <string name="equipmentCorrespondingWorkoutTypes">Usable for workout types</string>
     <string name="pref_map_directory">Offline Map Directory</string>
     <string name="pref_render_theme_style">Render Style</string>

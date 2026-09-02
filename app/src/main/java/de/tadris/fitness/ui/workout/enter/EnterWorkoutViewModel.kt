@@ -20,11 +20,13 @@
 package de.tadris.fitness.ui.workout.enter
 
 import android.app.Application
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.CalculatedValues
+import de.tadris.fitness.data.Equipment
 import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.data.WorkoutTypeManager
@@ -47,6 +49,7 @@ data class EnterWorkoutFormState(
     val durationMillis: Long,
     val distanceText: String,
     val comment: String,
+    val equipment: Equipment? = null,
     val isEditMode: Boolean,
     val unitSystem: DistanceUnitSystem,
 )
@@ -56,6 +59,7 @@ sealed interface EnterWorkoutUiState {
     data class Ready(
         val form: EnterWorkoutFormState,
         val allWorkoutTypes: List<WorkoutType>,
+        val equipmentOptions: List<Equipment> = emptyList(),
         val distanceError: Boolean = false,
         val snackbarMessage: String? = null,
     ) : EnterWorkoutUiState
@@ -93,6 +97,7 @@ class EnterWorkoutViewModel(
                         )
                     }
                     val start = Calendar.getInstance().also { it.timeInMillis = workout.start }
+                    val equipment = instance.db.equipmentDao().findById(workout.equipmentId)
                     EnterWorkoutUiState.Ready(
                         form = EnterWorkoutFormState(
                             workoutType = workout.getWorkoutType(getApplication()),
@@ -100,19 +105,30 @@ class EnterWorkoutViewModel(
                             durationMillis = workout.totalDuration,
                             distanceText = formatDistance(workout.distance, unitSystem),
                             comment = workout.comment ?: "",
+                            equipment = equipment,
                             isEditMode = true,
                             unitSystem = unitSystem,
                         ),
                         allWorkoutTypes = allTypes,
+                        equipmentOptions = equipmentOptionsFor(workout.workoutTypeId, equipment),
                     )
                 } else {
+                    val form = defaultForm(unitSystem)
                     EnterWorkoutUiState.Ready(
-                        form = defaultForm(unitSystem),
+                        form = form,
                         allWorkoutTypes = allTypes,
+                        equipmentOptions = equipmentOptionsFor(form.workoutType.id, form.equipment),
                     )
                 }
             }
         }
+    }
+
+    private val equipmentDao get() = Instance.getInstance(getApplication()).db.equipmentDao()
+
+    private fun equipmentOptionsFor(workoutTypeId: String, current: Equipment?): List<Equipment> {
+        val options = equipmentDao.findUsableFor(workoutTypeId)
+        return if (current != null && options.none { it.id == current.id }) options + current else options
     }
 
     private fun defaultForm(unitSystem: DistanceUnitSystem): EnterWorkoutFormState {
@@ -124,6 +140,7 @@ class EnterWorkoutViewModel(
             durationMillis = 1000L * 60 * 10,
             distanceText = formatDistance(500.0, unitSystem),
             comment = "",
+            equipment = equipmentDao.findPreselectedFor(defaultType.id),
             isEditMode = false,
             unitSystem = unitSystem,
         )
@@ -140,7 +157,25 @@ class EnterWorkoutViewModel(
     private fun updateForm(update: (EnterWorkoutFormState) -> EnterWorkoutFormState) =
         updateReady { it.copy(form = update(it.form)) }
 
-    fun setWorkoutType(type: WorkoutType) = updateForm { it.copy(workoutType = type) }
+    fun setWorkoutType(type: WorkoutType) {
+        val current = (_uiState.value as? EnterWorkoutUiState.Ready)?.form?.equipment
+        viewModelScope.launch {
+            val (equipment, options) = withContext(Dispatchers.IO) {
+                val usable = equipmentDao.findUsableFor(type.id)
+                val equipment = current?.takeIf { c -> usable.any { u -> u.id == c.id } }
+                    ?: equipmentDao.findPreselectedFor(type.id)
+                equipment to equipmentOptionsFor(type.id, equipment)
+            }
+            updateReady {
+                it.copy(
+                    form = it.form.copy(workoutType = type, equipment = equipment),
+                    equipmentOptions = options,
+                )
+            }
+        }
+    }
+
+    fun setEquipment(equipment: Equipment?) = updateForm { it.copy(equipment = equipment) }
 
     fun setDate(year: Int, month: Int, day: Int) = updateForm {
         val newStart = it.start.clone() as Calendar
@@ -187,7 +222,7 @@ class EnterWorkoutViewModel(
         }
 
         viewModelScope.launch {
-            withContext(Dispatchers.IO) {
+            val wearMessage = withContext(Dispatchers.IO) {
                 val instance = Instance.getInstance(app)
                 val distanceMeters = form.unitSystem.getMetersFromLongDistance(distanceInLongUnit)
                 val existingWorkout = if (form.isEditMode) {
@@ -219,6 +254,7 @@ class EnterWorkoutViewModel(
                     energy = energy,
                     workoutTypeId = form.workoutType.id,
                     intervalSetUsedId = existingWorkout?.intervalSetUsedId ?: -1,
+                    equipmentId = form.equipment?.id,
                 )
 
                 if (existingWorkout != null) {
@@ -226,9 +262,12 @@ class EnterWorkoutViewModel(
                 } else {
                     instance.db.workoutDao().insertWorkout(workout)
                 }
-
                 _uiState.value = EnterWorkoutUiState.Saved(workout.id)
+                form.equipment?.let { equipment ->
+                    equipment.wearMessage(app, instance.db.workoutDao().getEquipmentUsage(equipment), workout)
+                }
             }
+            wearMessage?.let { Toast.makeText(app, it, Toast.LENGTH_LONG).show() }
         }
     }
 }

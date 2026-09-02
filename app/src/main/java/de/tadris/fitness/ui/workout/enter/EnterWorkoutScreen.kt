@@ -39,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -121,6 +122,7 @@ private fun EnterWorkoutContent(
     val instance = remember { Instance.getInstance(context) }
 
     var showTypeDialog by remember { mutableStateOf(false) }
+    var showEquipmentDialog by remember { mutableStateOf(false) }
     var showDateDialog by remember { mutableStateOf(false) }
     var showTimeDialog by remember { mutableStateOf(false) }
     var showDurationDialog by remember { mutableStateOf(false) }
@@ -189,6 +191,13 @@ private fun EnterWorkoutContent(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
             )
+            if (state.equipmentOptions.isNotEmpty()) {
+                FormListItem(
+                    label = stringResource(R.string.equipment),
+                    value = form.equipment?.name ?: stringResource(R.string.equipmentNone),
+                    onClick = { showEquipmentDialog = true },
+                )
+            }
             FormListItem(
                 label = stringResource(R.string.workoutDate),
                 value = SimpleDateFormat.getDateInstance().format(form.start.time),
@@ -231,6 +240,41 @@ private fun EnterWorkoutContent(
         )
     }
 
+
+    if (showEquipmentDialog) {
+        AlertDialog(
+            onDismissRequest = { showEquipmentDialog = false },
+            title = { Text(stringResource(R.string.equipment)) },
+            text = {
+                Column {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.equipmentNone)) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable {
+                            vm.setEquipment(null)
+                            showEquipmentDialog = false
+                        },
+                    )
+                    state.equipmentOptions.forEach { equipment ->
+                        ListItem(
+                            headlineContent = { Text(equipment.name) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            modifier = Modifier.clickable {
+                                vm.setEquipment(equipment)
+                                showEquipmentDialog = false
+                            },
+                        )
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showEquipmentDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
 
     if (showDateDialog) {
         val start = form.start

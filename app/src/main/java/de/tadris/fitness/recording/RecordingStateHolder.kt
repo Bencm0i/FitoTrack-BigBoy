@@ -71,7 +71,7 @@ class RecordingStateHolder {
     fun initFresh(context: Context, workoutType: WorkoutType) {
         this.workoutType = workoutType
         recordingType = RecordingType.findById(workoutType.recordingType)
-        createFreshWorkout(workoutType).also {
+        createFreshWorkout(context, workoutType).also {
             workoutId = it.id
             Instance.getInstance(context).db.workoutDao().insertWorkout(it)
         }
@@ -84,6 +84,7 @@ class RecordingStateHolder {
     fun initExisting(context: Context) {
         val existingWorkout = Instance.getInstance(context).db.workoutDao().findRunningWorkout()
             ?: createFreshWorkout(
+                context,
                 WorkoutTypeManager.getInstance()
                     .getWorkoutTypeById(context, WorkoutTypeManager.WORKOUT_TYPE_ID_OTHER)
             ).also { Instance.getInstance(context).db.workoutDao().insertWorkout(it) }
@@ -118,7 +119,7 @@ class RecordingStateHolder {
         lastStateChange = System.currentTimeMillis()
     }
 
-    private fun createFreshWorkout(workoutType: WorkoutType) = Workout(
+    private fun createFreshWorkout(context: Context, workoutType: WorkoutType) = Workout(
         id = System.nanoTime(),
         uuid = UUID.randomUUID().toString(),
         start = -1,
@@ -129,7 +130,8 @@ class RecordingStateHolder {
         repetitions = 0,
         energy = 0.0,
         workoutTypeId = workoutType.id,
-        intervalSetUsedId = -1
+        intervalSetUsedId = -1,
+        equipmentId = Instance.getInstance(context).db.equipmentDao().findPreselectedFor(workoutType.id)?.id,
     )
 
 }
