@@ -19,9 +19,13 @@
 
 package de.tadris.fitness.data.backup.model
 
+import de.tadris.fitness.data.Equipment
+import de.tadris.fitness.data.EquipmentType
 import de.tadris.fitness.data.WorkoutType
 
 data class DataContainer(
     val intervalSets: List<IntervalSetContainer>,
     val workoutTypes: List<WorkoutType>,
+    val equipmentTypes: List<EquipmentType> = emptyList(),
+    val equipment: List<Equipment> = emptyList(),
 )

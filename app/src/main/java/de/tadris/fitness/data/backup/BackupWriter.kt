@@ -77,6 +77,8 @@ class BackupWriter(
         val container = DataContainer(
             intervalSets,
             db.workoutTypeDao().findAll().toList(),
+            db.equipmentTypeDao().findAll(),
+            db.equipmentDao().findAll(),
         )
         zipStream.putNextEntry(ZipEntry(FILE_DATA))
         mapper.writeValue(zipStream, container)

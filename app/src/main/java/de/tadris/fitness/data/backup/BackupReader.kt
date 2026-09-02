@@ -198,6 +198,18 @@ class BackupReader(
                 database.workoutTypeDao().insert(type)
             }
         }
+
+        // Restore equipment types and equipment
+        for (type in dataContainer.equipmentTypes) {
+            if (replace || database.equipmentTypeDao().findById(type.id) == null) {
+                database.equipmentTypeDao().insert(type)
+            }
+        }
+        for (equipment in dataContainer.equipment) {
+            if (replace || database.equipmentDao().findById(equipment.id) == null) {
+                database.equipmentDao().insert(equipment)
+            }
+        }
     }
 
     @Throws(IOException::class)

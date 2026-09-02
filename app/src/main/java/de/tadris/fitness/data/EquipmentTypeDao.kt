@@ -21,6 +21,7 @@ package de.tadris.fitness.data
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 
@@ -33,7 +34,7 @@ interface EquipmentTypeDao {
     @Query("SELECT * FROM equipment_type")
     fun findAll(): List<EquipmentType>
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(type: EquipmentType)
 
     @Update
