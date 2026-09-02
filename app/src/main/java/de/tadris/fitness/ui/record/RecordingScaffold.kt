@@ -83,7 +83,7 @@ fun RecordingScaffold(
     val autoStartUiState by vm.autoStartUiState.collectAsState()
     val infoSlots by vm.infoSlots.collectAsState()
     val shouldFinish by vm.shouldFinish.collectAsState()
-    val showCommentDialog by vm.showCommentDialog.collectAsState()
+    val detailsDialog by vm.detailsDialog.collectAsState()
     val showStopConfirmation by vm.showStopConfirmation.collectAsState()
     val showIntervalSetDialog by vm.showIntervalSetDialog.collectAsState()
     val workoutType by vm.currentWorkoutType.collectAsState()
@@ -111,9 +111,11 @@ fun RecordingScaffold(
             onDismiss = { vm.dismissStopConfirmation() }
         )
     }
-    if (showCommentDialog) {
-        CommentDialog(
-            onConfirm = { vm.onCommentEntered(it) },
+    detailsDialog?.let { dialog ->
+        WorkoutDetailsDialog(
+            equipmentOptions = dialog.equipmentOptions,
+            initialEquipment = dialog.equipment,
+            onConfirm = { comment, equipment -> vm.onDetailsEntered(comment, equipment) },
         )
     }
     if (showIntervalSetDialog) {

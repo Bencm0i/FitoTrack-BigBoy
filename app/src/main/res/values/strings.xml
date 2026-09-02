@@ -591,8 +591,8 @@
         <item quantity="one">One satellite</item>
         <item quantity="other">%d satellites</item>
     </plurals>
-    <string name="askForComment">Ask for comment</string>
-    <string name="askForCommentSummary">Ask to enter a comment after stopping recording</string>
+    <string name="askForComment">Ask for details after workout</string>
+    <string name="askForCommentSummary">Ask for a comment and the used equipment after stopping recording</string>
     <string name="language">Language</string>
     <string name="saveChangesQuestion">Save changes?</string>
     <string name="saveChangesQuestionMessage">Do you really want to save the changes?</string>

@@ -33,14 +33,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.tadris.fitness.R
+import de.tadris.fitness.data.Equipment
 import de.tadris.fitness.recording.RecordingState
 import de.tadris.fitness.recording.component.HeartRateComponent
 import de.tadris.fitness.util.unit.DistanceUnitUtils
@@ -226,20 +233,67 @@ fun StopConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CommentDialog(onConfirm: (String) -> Unit, existingComment: String = "") {
-    var comment by rememberSaveable() { mutableStateOf(existingComment) }
+fun WorkoutDetailsDialog(
+    equipmentOptions: List<Equipment>,
+    initialEquipment: Equipment?,
+    onConfirm: (comment: String, equipment: Equipment?) -> Unit,
+) {
+    var comment by rememberSaveable { mutableStateOf("") }
+    var equipmentId by rememberSaveable { mutableStateOf(initialEquipment?.id) }
+    var equipmentExpanded by remember { mutableStateOf(false) }
+    val equipment = equipmentOptions.firstOrNull { it.id == equipmentId }
     AlertDialog(
-        onDismissRequest = { onConfirm(comment) },
-        title = { Text(stringResource(R.string.enterComment)) },
+        onDismissRequest = { onConfirm(comment, equipment) },
+        title = { Text(stringResource(R.string.details)) },
         text = {
-            OutlinedTextField(
-                value = comment,
-                onValueChange = { comment = it },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = comment,
+                    onValueChange = { comment = it },
+                    label = { Text(stringResource(R.string.comment)) },
+                )
+                if (equipmentOptions.isNotEmpty()) {
+                    ExposedDropdownMenuBox(
+                        expanded = equipmentExpanded,
+                        onExpandedChange = { equipmentExpanded = it },
+                    ) {
+                        OutlinedTextField(
+                            value = equipment?.name ?: stringResource(R.string.equipmentNone),
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text(stringResource(R.string.equipment)) },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(equipmentExpanded) },
+                            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                        )
+                        ExposedDropdownMenu(
+                            expanded = equipmentExpanded,
+                            onDismissRequest = { equipmentExpanded = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.equipmentNone)) },
+                                onClick = {
+                                    equipmentId = null
+                                    equipmentExpanded = false
+                                },
+                            )
+                            equipmentOptions.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(option.name) },
+                                    onClick = {
+                                        equipmentId = option.id
+                                        equipmentExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(comment) }) {
+            TextButton(onClick = { onConfirm(comment, equipment) }) {
                 Text(stringResource(R.string.okay))
             }
         },

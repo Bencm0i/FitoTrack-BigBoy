@@ -29,8 +29,10 @@ import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
+import de.tadris.fitness.data.Equipment
 import de.tadris.fitness.data.IntervalSet
 import de.tadris.fitness.data.RecordingType
+import de.tadris.fitness.data.Workout
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.recording.RecorderService
 import de.tadris.fitness.recording.RecordingState
@@ -105,8 +107,8 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
     private val _shouldFinish = MutableStateFlow(false)
     val shouldFinish: StateFlow<Boolean> = _shouldFinish.asStateFlow()
 
-    private val _showCommentDialog = MutableStateFlow(false)
-    val showCommentDialog: StateFlow<Boolean> = _showCommentDialog.asStateFlow()
+    private val _detailsDialog = MutableStateFlow<DetailsDialogState?>(null)
+    val detailsDialog: StateFlow<DetailsDialogState?> = _detailsDialog.asStateFlow()
 
     private val _showStopConfirmation = MutableStateFlow(false)
     val showStopConfirmation: StateFlow<Boolean> = _showStopConfirmation.asStateFlow()
@@ -233,8 +235,9 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
         EventBus.getDefault().post(WorkoutActionStop(reason))
         if (current.recordedSomething) {
             if (instance.userPreferences.askForComment) {
-                _showCommentDialog.value = true
+                showDetailsDialog()
             } else {
+                instance.db.workoutDao().getLastWorkout()?.let { warnAboutWear(it) }
                 finish()
             }
         } else {
@@ -287,13 +290,32 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
         _selectInfoDialogSlot.value = null
     }
 
-    fun onCommentEntered(comment: String) {
+    private fun showDetailsDialog() {
+        val workout = instance.db.workoutDao().getLastWorkout()
+        val equipmentDao = instance.db.equipmentDao()
+        val current = workout?.let { equipmentDao.findById(it.equipmentId) }
+        val options = workout?.let { equipmentDao.findUsableFor(it.workoutTypeId) }.orEmpty()
+        _detailsDialog.value = DetailsDialogState(
+            equipmentOptions = if (current != null && options.none { it.id == current.id }) options + current else options,
+            equipment = current,
+        )
+    }
+
+    fun onDetailsEntered(comment: String, equipment: Equipment?) {
         val workout = instance.db.workoutDao().getLastWorkout()
         if (workout != null) {
-            instance.db.workoutDao().updateWorkout(workout.copy(comment = comment))
+            val updated = workout.copy(comment = comment, equipmentId = equipment?.id)
+            instance.db.workoutDao().updateWorkout(updated)
+            warnAboutWear(updated)
         }
-        _showCommentDialog.value = false
+        _detailsDialog.value = null
         finish()
+    }
+
+    private fun warnAboutWear(workout: Workout) {
+        val equipment = instance.db.equipmentDao().findById(workout.equipmentId) ?: return
+        equipment.wearMessage(getApplication(), instance.db.workoutDao().getEquipmentUsage(equipment), workout)
+            ?.let { showToast(it) }
     }
 
     fun onBtDeviceSelected(device: android.bluetooth.BluetoothDevice) {
@@ -395,9 +417,11 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
 
     // ---- Helper ----
 
-    protected fun showToast(resId: Int) {
+    protected fun showToast(resId: Int) = showToast(getApplication<Application>().getString(resId))
+
+    protected fun showToast(text: String) {
         mainHandler.post {
-            Toast.makeText(getApplication(), resId, Toast.LENGTH_SHORT).show()
+            Toast.makeText(getApplication(), text, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -410,3 +434,8 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
         }
     }
 }
+
+data class DetailsDialogState(
+    val equipmentOptions: List<Equipment>,
+    val equipment: Equipment?,
+)
