@@ -121,6 +121,8 @@
     <string name="workoutTypeSwimming">Swimming</string>
     <string name="workoutTypeOther">Other</string>
     <string name="workoutTypeTreadmill">Treadmill</string>
+    <string name="equipmentTypeShoes">Shoes</string>
+    <string name="equipmentTypeBike">Bike</string>
     <plurals name="workoutStep">
         <item quantity="one">Step</item>
         <item quantity="other">Steps</item>

@@ -121,7 +121,7 @@ class LegacyBackupReader(
     }
 
     private fun resetDatabase() {
-        database.clearAllDataTables()
+        database.clearAllDataTables(context)
     }
 
     private fun restoreGpsWorkouts(): List<Long> {

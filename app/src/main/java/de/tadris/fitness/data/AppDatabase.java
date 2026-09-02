@@ -28,7 +28,10 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(version = 19, entities = {
+import de.tadris.fitness.R;
+import de.tadris.fitness.util.Icon;
+
+@Database(version = 20, entities = {
         Workout.class,
         RouteSample.class,
         WorkoutPause.class,
@@ -39,6 +42,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
         IntervalSet.class,
         WorkoutType.class,
         ExportTargetConfiguration.class,
+        EquipmentType.class,
+        Equipment.class,
 }, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -47,6 +52,10 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract WorkoutDao workoutDao();
 
     public abstract WorkoutTypeDao workoutTypeDao();
+
+    public abstract EquipmentTypeDao equipmentTypeDao();
+
+    public abstract EquipmentDao equipmentDao();
 
     public abstract IntervalDao intervalDao();
 
@@ -61,7 +70,7 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     }
 
-    public void clearAllDataTables() {
+    public void clearAllDataTables(Context context) {
         runInTransaction(() -> {
             SupportSQLiteDatabase db = getOpenHelper().getWritableDatabase();
             db.execSQL("DELETE FROM heart_rate_sample");
@@ -72,8 +81,32 @@ public abstract class AppDatabase extends RoomDatabase {
             db.execSQL("DELETE FROM interval");
             db.execSQL("DELETE FROM interval_set");
             db.execSQL("DELETE FROM workout_type");
+            db.execSQL("DELETE FROM equipment");
+            db.execSQL("DELETE FROM equipment_type");
             db.execSQL("DELETE FROM workout");
+            insertDefaultEquipmentTypes(db, context);
         });
+    }
+
+    private static void insertDefaultEquipmentTypes(SupportSQLiteDatabase db, Context context) {
+        db.execSQL("INSERT INTO equipment_type (id, name, icon, correspondingWorkoutTypeIds) VALUES (?, ?, ?, ?)",
+                new Object[]{
+                        "shoes",
+                        context.getString(R.string.equipmentTypeShoes),
+                        Icon.RUNNING.name,
+                        String.join(",",
+                                WorkoutTypeManager.WORKOUT_TYPE_ID_RUNNING,
+                                WorkoutTypeManager.WORKOUT_TYPE_ID_WALKING,
+                                WorkoutTypeManager.WORKOUT_TYPE_ID_HIKING,
+                                WorkoutTypeManager.WORKOUT_TYPE_ID_TREADMILL),
+                });
+        db.execSQL("INSERT INTO equipment_type (id, name, icon, correspondingWorkoutTypeIds) VALUES (?, ?, ?, ?)",
+                new Object[]{
+                        "bike",
+                        context.getString(R.string.equipmentTypeBike),
+                        Icon.CYCLING.name,
+                        WorkoutTypeManager.WORKOUT_TYPE_ID_CYCLING,
+                });
     }
 
     public static AppDatabase provideDatabase(Context context) {
@@ -640,6 +673,28 @@ public abstract class AppDatabase extends RoomDatabase {
                         } finally {
                             db.endTransaction();
                         }
+                    }
+                }, new Migration(19, 20) {
+                    @Override
+                    public void migrate(@NonNull SupportSQLiteDatabase db) {
+                        try {
+                            db.beginTransaction();
+
+                            db.execSQL("CREATE TABLE equipment_type (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, icon TEXT NOT NULL, correspondingWorkoutTypeIds TEXT NOT NULL)");
+                            db.execSQL("CREATE TABLE equipment (id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, typeId TEXT NOT NULL, durabilityUnit TEXT NOT NULL, durabilityTotal REAL, durabilityUsedInitial REAL NOT NULL, notes TEXT, defaultForWorkoutTypeId TEXT, active INTEGER NOT NULL)");
+                            db.execSQL("ALTER TABLE workout ADD COLUMN equipmentId TEXT");
+                            insertDefaultEquipmentTypes(db, context);
+
+                            db.setTransactionSuccessful();
+                        } finally {
+                            db.endTransaction();
+                        }
+                    }
+                })
+                .addCallback(new Callback() {
+                    @Override
+                    public void onCreate(@NonNull SupportSQLiteDatabase db) {
+                        insertDefaultEquipmentTypes(db, context);
                     }
                 })
                 .allowMainThreadQueries()

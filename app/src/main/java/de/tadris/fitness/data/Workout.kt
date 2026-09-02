@@ -37,6 +37,7 @@ import kotlin.math.min
  * @property distance Distance in meters
  * @property energy Energy in joules
  * @property workoutTypeId Type of workout
+ * @property equipmentId ID of the used equipment, null if none
  */
 @Entity(tableName = "workout")
 data class Workout(
@@ -52,6 +53,7 @@ data class Workout(
     val energy: Double,
     val workoutTypeId: String,
     val intervalSetUsedId: Long,
+    val equipmentId: String? = null,
 ) {
 
     val kcal get() = energy / 4186.8

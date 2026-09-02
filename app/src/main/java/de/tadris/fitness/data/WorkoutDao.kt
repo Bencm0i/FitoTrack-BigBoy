@@ -101,6 +101,18 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout WHERE workoutTypeId = :type ORDER BY start DESC LIMIT 1")
     fun getLastWorkoutByType(type: String): Workout?
 
+    @Query("SELECT * FROM workout WHERE equipmentId = :equipmentId ORDER BY start DESC")
+    fun findByEquipmentId(equipmentId: String): List<Workout>
+
+    @Query("UPDATE workout SET equipmentId = NULL WHERE equipmentId = :equipmentId")
+    fun clearEquipment(equipmentId: String)
+
+    @Query("SELECT COALESCE(SUM(CASE :unit WHEN 'distance' THEN distance WHEN 'duration' THEN activeDuration ELSE repetitions END), 0) FROM workout WHERE equipmentId = :equipmentId")
+    fun getTotalUsageByEquipment(equipmentId: String, unit: String): Double
+
+    fun getEquipmentUsage(equipment: Equipment): Double =
+        equipment.durabilityUsedInitial + getTotalUsageByEquipment(equipment.id, equipment.durabilityUnitDecoded.id)
+
     @Query("SELECT * FROM workout WHERE start = :start")
     fun getWorkoutByStart(start: Long): Workout?
 

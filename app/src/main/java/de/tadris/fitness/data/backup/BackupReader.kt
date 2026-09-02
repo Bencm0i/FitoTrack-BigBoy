@@ -121,7 +121,7 @@ class BackupReader(
         database.runInTransaction {
             if (replace) {
                 listener.onStatusChanged(10, context.getString(R.string.restorePreparing))
-                database.clearAllDataTables()
+                database.clearAllDataTables(context)
             }
 
             var workoutCount = 0
