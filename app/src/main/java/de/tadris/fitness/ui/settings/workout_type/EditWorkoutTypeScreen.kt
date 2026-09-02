@@ -22,12 +22,8 @@ package de.tadris.fitness.ui.settings.workout_type
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -65,6 +61,7 @@ import de.tadris.fitness.R
 import de.tadris.fitness.data.RecordingType
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.data.WorkoutTypeManager
+import de.tadris.fitness.ui.components.IconPickerDialog
 import de.tadris.fitness.util.Icon as WorkoutIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -309,38 +306,3 @@ fun EditWorkoutTypeScreen(
     }
 }
 
-@Composable
-private fun IconPickerDialog(
-    onDismiss: () -> Unit,
-    onSelectIcon: (WorkoutIcon) -> Unit,
-) {
-    val icons = remember { WorkoutIcon.values().toList() }
-    val primary = MaterialTheme.colorScheme.primary
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.workoutTypeEditIcon)) },
-        text = {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(5),
-                contentPadding = PaddingValues(4.dp),
-            ) {
-                items(icons) { icon ->
-                    IconButton(onClick = { onSelectIcon(icon) }) {
-                        Icon(
-                            painter = painterResource(icon.iconRes),
-                            contentDescription = icon.name,
-                            tint = primary,
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
-        },
-    )
-}
