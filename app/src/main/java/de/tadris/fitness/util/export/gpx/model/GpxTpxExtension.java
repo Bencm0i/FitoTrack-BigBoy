@@ -28,6 +28,7 @@ import androidx.annotation.Keep;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GpxTpxExtension {
 
+    @DecimalPlaces(3)
     @JacksonXmlProperty(localName = "speed", namespace = "http://www.garmin.com/xmlschemas/TrackPointExtension/v2")
     private double speed;
 
