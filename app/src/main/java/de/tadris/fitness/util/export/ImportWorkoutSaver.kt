@@ -54,12 +54,14 @@ class ImportWorkoutSaver(context: Context, data: WorkoutData): AbstractWorkoutSa
         val removedSamples = mutableListOf<RouteSample>()
 
         var lastSample = routeSamples.first()
-        for(sample in routeSamples){
+        // First value is skipped, otherwise it would always be removed
+        for (i in 1 until routeSamples.size) {
+            val sample = routeSamples[i]
             val distance = sample.toLatLong().sphericalDistance(lastSample.toLatLong()).absoluteValue
             val timeDiff = (sample.timestamp - lastSample.timestamp).absoluteValue
-            if(distance < minDistance || timeDiff < minTimeDiff){
+            if (distance < minDistance || timeDiff < minTimeDiff) {
                 removedSamples += sample
-            }else{
+            } else {
                 lastSample = sample
             }
         }
