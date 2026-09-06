@@ -23,12 +23,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonPropertyOrder({"name", "desc", "time"})
+@JsonPropertyOrder({"name", "desc", "time", "bounds"})
 public class Metadata {
 
     private String name;
     private String desc;
     private String time;
+    private Bounds bounds;
 
     public Metadata() {
     }
@@ -36,6 +37,13 @@ public class Metadata {
         this.name = name;
         this.desc = desc;
         this.time = time;
+    }
+
+    public Metadata(String name, String desc, String time, Bounds bounds) {
+        this.name = name;
+        this.desc = desc;
+        this.time = time;
+        this.bounds = bounds;
     }
 
     public String getName() {
@@ -60,5 +68,13 @@ public class Metadata {
 
     public void setTime(String time) {
         this.time = time;
+    }
+
+    public Bounds getBounds() {
+        return bounds;
+    }
+
+    public void setBounds(Bounds bounds) {
+        this.bounds = bounds;
     }
 }

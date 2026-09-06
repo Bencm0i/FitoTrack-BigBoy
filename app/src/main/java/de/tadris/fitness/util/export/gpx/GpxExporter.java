@@ -42,6 +42,7 @@ import de.tadris.fitness.data.RouteSample;
 import de.tadris.fitness.data.Workout;
 import de.tadris.fitness.data.WorkoutData;
 import de.tadris.fitness.util.export.IWorkoutExporter;
+import de.tadris.fitness.util.export.gpx.model.Bounds;
 import de.tadris.fitness.util.export.gpx.model.Gpx;
 import de.tadris.fitness.util.export.gpx.model.GpxTpxExtension;
 import de.tadris.fitness.util.export.gpx.model.Metadata;
@@ -80,8 +81,33 @@ public class GpxExporter implements IWorkoutExporter {
         Metadata meta = new Metadata(
                 "FitoTrack Export",
                 "A GPX file exported with FitoTrack. The file contains one workout in the form of one track.",
-                getDateTime(Date.from(Instant.now())));
+                getDateTime(Date.from(Instant.now())),
+                calculateBounds(tracks));
         return new Gpx("1.1", app_name_and_version(), meta, tracks);
+    }
+
+    private Bounds calculateBounds(List<Track> tracks) {
+        double minLat = Double.MAX_VALUE;
+        double minLon = Double.MAX_VALUE;
+        double maxLat = -Double.MAX_VALUE;
+        double maxLon = -Double.MAX_VALUE;
+
+        boolean hasPoints = false;
+        for (Track track : tracks) {
+            if (track.getTrkseg() == null) continue;
+            for (TrackSegment segment : track.getTrkseg()) {
+                if (segment.getTrkpt() == null) continue;
+                for (TrackPoint point : segment.getTrkpt()) {
+                    minLat = Math.min(minLat, point.getLat());
+                    minLon = Math.min(minLon, point.getLon());
+                    maxLat = Math.max(maxLat, point.getLat());
+                    maxLon = Math.max(maxLon, point.getLon());
+                    hasPoints = true;
+                }
+            }
+        }
+
+        return hasPoints ? new Bounds(minLat, minLon, maxLat, maxLon) : null;
     }
 
     private Track getTrackFromWorkout(WorkoutData data, int number) {
