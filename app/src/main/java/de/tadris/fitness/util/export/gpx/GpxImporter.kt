@@ -136,13 +136,7 @@ class GpxImporter : IWorkoutImporter {
 
     private fun Track.getTypeId() = getTypeIdById(getType())
 
-    private fun Track.getComment() = when {
-        name != null -> name
-        desc != null -> desc
-        gpx.metadata?.name != null -> gpx.metadata.name
-        gpx.metadata?.desc != null -> gpx.metadata.desc
-        else -> null
-    }
+    private fun Track.getComment() = cmt
 
     companion object {
 
