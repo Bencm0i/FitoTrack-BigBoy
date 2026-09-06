@@ -20,9 +20,11 @@
 package de.tadris.fitness.util.export.gpx.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonPropertyOrder({"lat", "lon", "ele", "time", "extensions"})
 public class TrackPoint {
 
     @JacksonXmlProperty(isAttribute = true)
