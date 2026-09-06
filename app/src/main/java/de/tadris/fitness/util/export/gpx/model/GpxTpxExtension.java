@@ -26,6 +26,9 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GpxTpxExtension {
 
+    @JacksonXmlProperty(localName = "gpxtpx:speed")
+    private double speed;
+
     @JacksonXmlProperty(localName = "gpxtpx:hr")
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = PositiveIntegerFilter.class)
     private int hr;
@@ -33,8 +36,17 @@ public class GpxTpxExtension {
     public GpxTpxExtension() {
     }
 
-    public GpxTpxExtension(int hr) {
+    public GpxTpxExtension(double speed, int hr) {
+        this.speed = speed;
         this.hr = hr;
+    }
+
+    public double getSpeed() {
+        return speed;
+    }
+
+    public void setSpeed(double speed) {
+        this.speed = speed;
     }
 
     public int getHr() {
