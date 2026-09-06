@@ -117,7 +117,7 @@ class GpxImporter : IWorkoutImporter {
             longitude = point.lon,
             elevation = point.ele,
             elevationMSL = point.ele, // MSL from GPX
-            speed = point.extensions?.speed ?: 0.0,
+            speed = point.extensions?.gpxTpxExtension?.speed ?: 0.0,
             pressure = -1f
         )
     }.toList()

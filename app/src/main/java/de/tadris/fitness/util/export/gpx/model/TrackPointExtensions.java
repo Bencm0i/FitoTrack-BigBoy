@@ -21,36 +21,26 @@ package de.tadris.fitness.util.export.gpx.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import androidx.annotation.Keep;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TrackPointExtensions {
 
-    private double speed;
-
-    @JacksonXmlProperty(namespace = "gpxtxp", localName = "TrackPointExtension")
+    @JacksonXmlProperty(localName = "TrackPointExtension", namespace = "http://www.garmin.com/xmlschemas/TrackPointExtension/v2")
     private GpxTpxExtension gpxTpxExtension;
 
+    /**
+     * No-arg constructor required by Jackson for instantiation via reflection.
+     */
+    @Keep
+    @SuppressWarnings("unused")
     public TrackPointExtensions() {
     }
-
-    public TrackPointExtensions(double speed, GpxTpxExtension gpxTpxExtension) {
-        this.speed = speed;
+    public TrackPointExtensions(GpxTpxExtension gpxTpxExtension) {
         this.gpxTpxExtension = gpxTpxExtension;
-    }
-
-    public double getSpeed() {
-        return speed;
-    }
-
-    public void setSpeed(double speed) {
-        this.speed = speed;
     }
 
     public GpxTpxExtension getGpxTpxExtension() {
         return gpxTpxExtension;
-    }
-
-    public void setGpxTpxExtension(GpxTpxExtension gpxTpxExtension) {
-        this.gpxTpxExtension = gpxTpxExtension;
     }
 }

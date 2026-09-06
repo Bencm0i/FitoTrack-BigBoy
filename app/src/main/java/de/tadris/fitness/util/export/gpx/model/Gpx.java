@@ -45,7 +45,7 @@ public class Gpx {
     String schemaInstance = "http://www.w3.org/2001/XMLSchema-instance";
 
     @JacksonXmlProperty(isAttribute = true, localName = "xmlns:gpxtpx")
-    String tpxSchemaLocation = "http://www.garmin.com/xmlschemas/TrackPointExtension/v1";
+    String tpxSchemaLocation = "http://www.garmin.com/xmlschemas/TrackPointExtension/v2";
 
     @JacksonXmlProperty(isAttribute = true, localName = "xmlns")
     String xmlNamespace = "http://www.topografix.com/GPX/1/1";

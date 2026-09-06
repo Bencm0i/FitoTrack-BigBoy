@@ -93,7 +93,7 @@ public class GpxExporter implements IWorkoutExporter {
                     sample.getLongitude(),
                     sample.getElevationMSL(),
                     getDateTime(sample.getTimestamp()),
-                    new TrackPointExtensions(sample.getSpeed(), new GpxTpxExtension(hr))
+                    new TrackPointExtensions(new GpxTpxExtension(sample.getSpeed(), hr))
             ));
         }
         segment.setTrkpt(trkpt);

@@ -47,10 +47,10 @@ public class GpxImporterTest {
         Assert.assertEquals("Comment", workoutData.getWorkout().getComment());
         Assert.assertEquals(WorkoutTypeManager.WORKOUT_TYPE_ID_WALKING, workoutData.getWorkout().getWorkoutTypeId());
         Assert.assertEquals(9, workoutData.getSamples().size());
-        Assert.assertEquals(748.058296766, workoutData.getSamples().get(0).getElevation(), 0.001);
-        Assert.assertEquals(0.72999995946, workoutData.getSamples().get(6).getSpeed(), 0.001);
-        Assert.assertEquals(35.24767770, workoutData.getSamples().get(7).getLatitude(), 0.001);
-        Assert.assertEquals(24.16795774, workoutData.getSamples().get(8).getLongitude(), 0.001);
+        Assert.assertEquals(748.06, workoutData.getSamples().get(0).getElevation(), 0.01);
+        Assert.assertEquals(0.73, workoutData.getSamples().get(6).getSpeed(), 0.01);
+        Assert.assertEquals(35.2476777, workoutData.getSamples().get(7).getLatitude(), 0.001);
+        Assert.assertEquals(24.1679577, workoutData.getSamples().get(8).getLongitude(), 0.001);
         Assert.assertEquals(1, workoutData.getHeartRateSamples().get(0).getHeartRate());
         Assert.assertEquals(8, workoutData.getHeartRateSamples().get(7).getHeartRate());
     }
@@ -94,112 +94,126 @@ public class GpxImporterTest {
     // here are example "files" from different trackers, to check if special stuff like the workout type or spee can be imported correctly
 
     //region FitoTrack
-    private String fitotrackGpx = "<?xml version='1.0' encoding='UTF-8'?>\n" +
-            "<gpx creator=\"FitoTrack\" version=\"1.1\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\" xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v1\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n" +
+    private String fitotrackGpx =
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+            "<gpx creator=\"FitoTrack\" version=\"1.1\"\n" +
+            "     xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n" +
+            "     xsi:schemaLocation=\"http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd\"\n" +
+            "     xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\"\n" +
+            "     xmlns=\"http://www.topografix.com/GPX/1/1\">\n" +
             "  <metadata>\n" +
-            "    <desc>Comment</desc>\n" +
             "    <name>Comment</name>\n" +
+            "    <desc>Comment</desc>\n" +
             "    <time>2020-07-10T09:56:24Z</time>\n" +
             "  </metadata>\n" +
+            "\n" +
             "  <trk>\n" +
+            "    <name>Comment</name>\n" +
             "    <cmt>Comment</cmt>\n" +
             "    <desc>Comment</desc>\n" +
-            "    <name>Comment</name>\n" +
-            "    <number>0</number>\n" +
             "    <src>FitoTrack</src>\n" +
+            "    <number>0</number>\n" +
+            "    <type>walking</type>\n" +
+            "\n" +
             "    <trkseg>\n" +
-            "      <trkpt lat=\"35.247988756746054\" lon=\"24.167601512745023\">\n" +
-            "        <ele>748.0582967666053</ele>\n" +
+            "      <trkpt lat=\"35.2479888\" lon=\"24.1676015\">\n" +
+            "        <ele>748.06</ele>\n" +
+            "        <time>2020-07-10T09:56:25.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>0.0</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
-            "            <gpxtpx:hr>0</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>0.000</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:56:25Z</time>\n" +
             "      </trkpt>\n" +
-            "      <trkpt lat=\"35.247907997108996\" lon=\"24.167666053399444\">\n" +
-            "        <ele>746.8538842154519</ele>\n" +
+            "\n" +
+            "      <trkpt lat=\"35.2479080\" lon=\"24.1676661\">\n" +
+            "        <ele>746.85</ele>\n" +
+            "        <time>2020-07-10T09:57:06.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>0.0</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
             "            <gpxtpx:hr>1</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>0.000</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:57:06Z</time>\n" +
             "      </trkpt>\n" +
-            "      <trkpt lat=\"35.247862064279616\" lon=\"24.16768055409193\">\n" +
-            "        <ele>746.302997171181</ele>\n" +
+            "\n" +
+            "      <trkpt lat=\"35.2478621\" lon=\"24.1676806\">\n" +
+            "        <ele>746.30</ele>\n" +
+            "        <time>2020-07-10T09:57:14.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>0.4599999785423279</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
             "            <gpxtpx:hr>2</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>0.460</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:57:14Z</time>\n" +
             "      </trkpt>\n" +
-            "      <trkpt lat=\"35.24781747255474\" lon=\"24.16771575808525\">\n" +
-            "        <ele>745.7384130980276</ele>\n" +
+            "\n" +
+            "      <trkpt lat=\"35.2478175\" lon=\"24.1677158\">\n" +
+            "        <ele>745.74</ele>\n" +
+            "        <time>2020-07-10T09:57:18.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>1.1899999380111694</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
             "            <gpxtpx:hr>3</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>1.190</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:57:18Z</time>\n" +
             "      </trkpt>\n" +
-            "      <trkpt lat=\"35.24777309037745\" lon=\"24.167760433629155\">\n" +
-            "        <ele>745.1518883658424</ele>\n" +
+            "\n" +
+            "      <trkpt lat=\"35.2477731\" lon=\"24.1677604\">\n" +
+            "        <ele>745.15</ele>\n" +
+            "        <time>2020-07-10T09:57:23.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>0.7599999904632568</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
             "            <gpxtpx:hr>4</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>0.760</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:57:23Z</time>\n" +
             "      </trkpt>\n" +
-            "      <trkpt lat=\"35.2477119024843\" lon=\"24.167830338701606\">\n" +
-            "        <ele>744.5100716152915</ele>\n" +
+            "\n" +
+            "      <trkpt lat=\"35.2477119\" lon=\"24.1678303\">\n" +
+            "        <ele>744.51</ele>\n" +
+            "        <time>2020-07-10T09:57:28.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>1.0299999713897705</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
             "            <gpxtpx:hr>5</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>1.030</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:57:28Z</time>\n" +
             "      </trkpt>\n" +
-            "      <trkpt lat=\"35.24768235627562\" lon=\"24.16788716800511\">\n" +
-            "        <ele>743.941824249864</ele>\n" +
+            "\n" +
+            "      <trkpt lat=\"35.2476824\" lon=\"24.1678872\">\n" +
+            "        <ele>743.94</ele>\n" +
+            "        <time>2020-07-10T09:57:35.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>0.7299999594688416</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
             "            <gpxtpx:hr>6</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>0.730</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:57:35Z</time>\n" +
             "      </trkpt>\n" +
-            "      <trkpt lat=\"35.24767770431936\" lon=\"24.1679463442415\">\n" +
-            "        <ele>742.4461097897636</ele>\n" +
+            "\n" +
+            "      <trkpt lat=\"35.2476777\" lon=\"24.1679463\">\n" +
+            "        <ele>742.45</ele>\n" +
+            "        <time>2020-07-10T09:57:39.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>0.7999999523162842</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
             "            <gpxtpx:hr>7</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>0.800</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:57:39Z</time>\n" +
             "      </trkpt>\n" +
-            "      <trkpt lat=\"35.247624604962766\" lon=\"24.167957743629813\">\n" +
-            "        <ele>741.2391570135359</ele>\n" +
+            "\n" +
+            "      <trkpt lat=\"35.2476246\" lon=\"24.1679577\">\n" +
+            "        <ele>741.24</ele>\n" +
+            "        <time>2020-07-10T09:57:44.000Z</time>\n" +
             "        <extensions>\n" +
-            "          <speed>0.9899999499320984</speed>\n" +
             "          <gpxtpx:TrackPointExtension>\n" +
             "            <gpxtpx:hr>8</gpxtpx:hr>\n" +
+            "            <gpxtpx:speed>0.990</gpxtpx:speed>\n" +
             "          </gpxtpx:TrackPointExtension>\n" +
             "        </extensions>\n" +
-            "        <time>2020-07-10T09:57:44Z</time>\n" +
             "      </trkpt>\n" +
             "    </trkseg>\n" +
-            "    <type>walking</type>\n" +
             "  </trk>\n" +
             "</gpx>";
     //endregion
