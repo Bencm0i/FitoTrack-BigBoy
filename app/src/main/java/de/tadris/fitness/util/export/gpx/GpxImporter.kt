@@ -72,8 +72,9 @@ class GpxImporter : IWorkoutImporter {
             throw RuntimeException("The GPX file doesn't include timestamps.")
         }
 
-        val lastTime = firstSegment.getTrkpt().last().time
         val start = parseDate(startTime).time
+
+        val lastTime = firstSegment.getTrkpt().last().time
         val end = parseDate(lastTime).time
 
         val routeSamples = track.getRouteSamples()

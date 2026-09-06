@@ -20,6 +20,7 @@
 package de.tadris.fitness.util.export.gpx;
 
 import android.annotation.SuppressLint;
+import android.os.Build;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -29,11 +30,13 @@ import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
 
+import de.tadris.fitness.BuildConfig;
 import de.tadris.fitness.data.HeartRateSample;
 import de.tadris.fitness.data.RouteSample;
 import de.tadris.fitness.data.Workout;
@@ -70,18 +73,26 @@ public class GpxExporter implements IWorkoutExporter {
         Track track = getTrackFromWorkout(data, 0);
         ArrayList<Track> tracks = new ArrayList<>();
         tracks.add(track);
-        Metadata meta = new Metadata(workout.getSafeComment(), workout.getComment(), getDateTime(workout.getStart()));
-        return new Gpx("1.1", "FitoTrack", meta, tracks);
+        // There is a possibility to add the author element, the user could enter their name etc.
+        // in the setting, and it would get exported in the files. Probably unnecessary.
+        // Same for copyright element.
+
+        Metadata meta = new Metadata(
+                "FitoTrack Export",
+                "A GPX file exported with FitoTrack. The file contains one workout in the form of one track.",
+                getDateTime(Date.from(Instant.now())));
+        return new Gpx("1.1", app_name_and_version(), meta, tracks);
     }
 
     private Track getTrackFromWorkout(WorkoutData data, int number) {
         Workout workout = data.getWorkout();
         Track track = new Track();
+
         track.setNumber(number);
-        track.setName(workout.getComment());
+//        track.setName(workout.getComment());
         track.setCmt(workout.getComment());
-        track.setDesc(workout.getComment());
-        track.setSrc("FitoTrack");
+//        track.setDesc(workout.getComment());
+        track.setSrc(Build.MODEL);
         track.setType(workout.getWorkoutTypeId());
 
         TrackSegment segment = new TrackSegment();
@@ -123,11 +134,15 @@ public class GpxExporter implements IWorkoutExporter {
         return getDateTime(new Date(time));
     }
 
-    private String getDateTime(Date date) {
-        // Why adding a 'Z'?
+    private String getDateTime(Date UTC_date) {
+        // Why are we adding a 'Z'?
         // Normally we could use the 'X' char to specify the timezone but this is only available in Android 7+
         // Since this minSdkVersion is 21 (Android 5) we cannot use it
         // Solution: add a 'Z'. This indicates a UTC-timestamp and the 'formatter' always returns UTC-timestamps (see constructor)
-        return formatter.format(date) + "Z";
+        return formatter.format(UTC_date) + "Z";
+    }
+
+    private String app_name_and_version(){
+        return "FitoTrack v" + BuildConfig.VERSION_NAME;
     }
 }
