@@ -21,7 +21,7 @@ package de.tadris.fitness.util.export.gpx.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
-import com.fasterxml.jackson.annotation.JsonCreator;
+import androidx.annotation.Keep;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TrackPointExtensions {
@@ -29,7 +29,10 @@ public class TrackPointExtensions {
     @JacksonXmlProperty(localName = "TrackPointExtension")
     private GpxTpxExtension gpxTpxExtension;
 
-    @JsonCreator
+    /**
+     * No-arg constructor required by Jackson for instantiation via reflection.
+     */
+    @Keep
     public TrackPointExtensions() {
     }
     public TrackPointExtensions(GpxTpxExtension gpxTpxExtension) {
