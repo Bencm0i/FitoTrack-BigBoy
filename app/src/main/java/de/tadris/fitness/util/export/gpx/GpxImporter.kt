@@ -48,7 +48,7 @@ class GpxImporter : IWorkoutImporter {
         ) { "given GPX file does not contain location data" }
 
         val workouts = mutableListOf<WorkoutData>()
-        for (track in gpx.getTrk()) {
+        gpx.getTrk().forEachIndexed { index, track ->
             workouts.add(getWorkoutDataFromTrack(track))
         }
 
@@ -72,8 +72,15 @@ class GpxImporter : IWorkoutImporter {
             throw RuntimeException("The GPX file doesn't include timestamps.")
         }
 
+        // This might handle multiple tracks per file weirdly, but multiple tracks per file are not supported.
+        val metadataTime = gpx.metadata?.time
+        val start = if (!metadataTime.isNullOrEmpty()) {
+            parseDate(metadataTime).time
+        } else {
+            parseDate(startTime).time
+        }
+
         val lastTime = firstSegment.getTrkpt().last().time
-        val start = parseDate(startTime).time
         val end = parseDate(lastTime).time
 
         val routeSamples = track.getRouteSamples()
