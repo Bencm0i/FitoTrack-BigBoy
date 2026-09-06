@@ -19,20 +19,27 @@
 
 package de.tadris.fitness.util.export.gpx.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GpxTpxExtension {
 
     @DecimalPlaces(3)
-    @JacksonXmlProperty(localName = "gpxtpx:speed")
+    @JacksonXmlProperty(localName = "speed")
     private double speed;
 
-    @JacksonXmlProperty(localName = "gpxtpx:hr")
+    @JacksonXmlProperty(localName = "hr")
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = PositiveIntegerFilter.class)
     private int hr;
+
+    @JsonCreator
+    public GpxTpxExtension() {
+    }
 
     public GpxTpxExtension(double speed, int hr) {
         this.speed = speed;

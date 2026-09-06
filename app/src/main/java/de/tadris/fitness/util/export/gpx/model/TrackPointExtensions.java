@@ -26,7 +26,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TrackPointExtensions {
 
-    @JacksonXmlProperty(localName = "gpxtpx:TrackPointExtension")
+    @JacksonXmlProperty(localName = "TrackPointExtension")
     private GpxTpxExtension gpxTpxExtension;
 
     @JsonCreator
