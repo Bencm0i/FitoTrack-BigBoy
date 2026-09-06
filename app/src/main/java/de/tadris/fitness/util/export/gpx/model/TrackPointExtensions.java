@@ -25,9 +25,10 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TrackPointExtensions {
 
+    @JacksonXmlProperty(localName = "gpxtpx:speed")
     private double speed;
 
-    @JacksonXmlProperty(namespace = "gpxtxp", localName = "TrackPointExtension")
+    @JacksonXmlProperty(localName = "gpxtpx:TrackPointExtension")
     private GpxTpxExtension gpxTpxExtension;
 
     public TrackPointExtensions() {

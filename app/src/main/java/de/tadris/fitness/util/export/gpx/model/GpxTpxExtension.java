@@ -26,7 +26,7 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GpxTpxExtension {
 
-    @JacksonXmlProperty(namespace = "gpxtpx", localName = "hr")
+    @JacksonXmlProperty(localName = "gpxtpx:hr")
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = PositiveIntegerFilter.class)
     private int hr;
 
