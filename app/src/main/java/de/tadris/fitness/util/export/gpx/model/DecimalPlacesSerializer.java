@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.ContextualSerializer;
 
+import androidx.annotation.Keep;
+
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -16,7 +18,17 @@ public class DecimalPlacesSerializer
 
     private final int decimalPlaces;
 
-    private DecimalPlacesSerializer(int decimalPlaces) {
+    /**
+     * No-arg constructor required by Jackson for initial instantiation
+     * via reflection before {@link #createContextual} is called.
+     */
+    @Keep
+    @SuppressWarnings("unused")
+    public DecimalPlacesSerializer() {
+        this(0); // Default placeholder
+    }
+
+    public DecimalPlacesSerializer(int decimalPlaces) {
         this.decimalPlaces = decimalPlaces;
     }
 
