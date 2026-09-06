@@ -27,9 +27,11 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 @JsonPropertyOrder({"lat", "lon", "ele", "time", "extensions"})
 public class TrackPoint {
 
+    @DecimalPlaces(7)
     @JacksonXmlProperty(isAttribute = true)
     private double lat;
 
+    @DecimalPlaces(7)
     @JacksonXmlProperty(isAttribute = true)
     private double lon;
 
@@ -38,6 +40,7 @@ public class TrackPoint {
      * according to http://www.topografix.com/GPX/1/1/gpx.xsd
      * "all coordinates are relative to the WGS84 datum"
      */
+    @DecimalPlaces(2)
     private double ele;
 
     private String time;

@@ -26,6 +26,7 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GpxTpxExtension {
 
+    @DecimalPlaces(3)
     @JacksonXmlProperty(localName = "gpxtpx:speed")
     private double speed;
 
