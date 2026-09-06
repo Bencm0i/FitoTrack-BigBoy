@@ -31,6 +31,7 @@ import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.TimeZone;
 
 import de.tadris.fitness.data.HeartRateSample;
@@ -86,8 +87,21 @@ public class GpxExporter implements IWorkoutExporter {
         TrackSegment segment = new TrackSegment();
         ArrayList<TrackPoint> trkpt = new ArrayList<>();
 
+        // Heart rate data and samples are sorted by relative time, no need to backtrack
+        int hrIndex = 0;
+        List<HeartRateSample> hrSamples = data.getHeartRateSamples();
+
         for (RouteSample sample : data.getSamples()) {
-            int hr = getHeartRateAt(data, sample.getTimestamp()); // yes, this is O(n²) - sorry. but you can fix it ;)
+            int hr = 0;
+            while (hrIndex < hrSamples.size()) {
+                HeartRateSample hrSample = hrSamples.get(hrIndex);
+                if (hrSample.getTimestamp() > sample.getTimestamp()) {
+                    hr = hrSample.getHeartRate();
+                    break;
+                }
+                hrIndex++;
+            }
+
             trkpt.add(new TrackPoint(
                     sample.getLatitude(),
                     sample.getLongitude(),
@@ -103,15 +117,6 @@ public class GpxExporter implements IWorkoutExporter {
         track.setTrkseg(segments);
 
         return track;
-    }
-
-    private int getHeartRateAt(WorkoutData data, long time){
-        for(HeartRateSample sample : data.getHeartRateSamples()){
-            if(sample.getTimestamp() > time){ // find first sample whose time is greater than input time
-                return sample.getHeartRate();
-            }
-        }
-        return 0;
     }
 
     private String getDateTime(long time) {
