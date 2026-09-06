@@ -20,8 +20,10 @@
 package de.tadris.fitness.util.export.gpx.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonPropertyOrder({"name", "desc", "time"})
 public class Metadata {
 
     private String name;
