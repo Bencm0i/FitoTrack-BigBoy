@@ -34,6 +34,6 @@ public class PositiveIntegerFilter {
             return true;
         }
         int value = (Integer) other;
-        return value < 0;
+        return value <= 0;
     }
 }
