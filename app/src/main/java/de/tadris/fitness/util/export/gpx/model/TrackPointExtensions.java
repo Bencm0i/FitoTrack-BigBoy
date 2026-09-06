@@ -21,36 +21,22 @@ package de.tadris.fitness.util.export.gpx.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TrackPointExtensions {
 
-    private double speed;
-
-    @JacksonXmlProperty(namespace = "gpxtxp", localName = "TrackPointExtension")
+    @JacksonXmlProperty(localName = "gpxtpx:TrackPointExtension")
     private GpxTpxExtension gpxTpxExtension;
 
+    @JsonCreator
     public TrackPointExtensions() {
     }
-
-    public TrackPointExtensions(double speed, GpxTpxExtension gpxTpxExtension) {
-        this.speed = speed;
+    public TrackPointExtensions(GpxTpxExtension gpxTpxExtension) {
         this.gpxTpxExtension = gpxTpxExtension;
-    }
-
-    public double getSpeed() {
-        return speed;
-    }
-
-    public void setSpeed(double speed) {
-        this.speed = speed;
     }
 
     public GpxTpxExtension getGpxTpxExtension() {
         return gpxTpxExtension;
-    }
-
-    public void setGpxTpxExtension(GpxTpxExtension gpxTpxExtension) {
-        this.gpxTpxExtension = gpxTpxExtension;
     }
 }
