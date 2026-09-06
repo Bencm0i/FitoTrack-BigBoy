@@ -28,7 +28,7 @@ import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(version = 19, entities = {
+@Database(version = 20, entities = {
         Workout.class,
         RouteSample.class,
         WorkoutPause.class,
@@ -635,6 +635,20 @@ public abstract class AppDatabase extends RoomDatabase {
                             db.execSQL("INSERT INTO workout_event (id, timestamp, relativeTime, typeId, workoutId) SELECT id, timestamp, relativeTime, typeId, workoutId FROM workout_event_old");
                             db.execSQL("DROP TABLE workout_event_old");
                             db.execSQL("CREATE INDEX index_workout_event_workoutId ON workout_event (workoutId)");
+
+                            db.setTransactionSuccessful();
+                        } finally {
+                            db.endTransaction();
+                        }
+                    }
+                }, new Migration(19, 20) {
+                    @Override
+                    public void migrate(@NonNull SupportSQLiteDatabase db) {
+                        try {
+                            db.beginTransaction();
+
+                            db.execSQL("ALTER TABLE workout ADD COLUMN name TEXT DEFAULT NULL");
+                            db.execSQL("ALTER TABLE workout ADD COLUMN description TEXT DEFAULT NULL");
 
                             db.setTransactionSuccessful();
                         } finally {

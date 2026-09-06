@@ -44,6 +44,8 @@ public class GpxImporterTest {
         WorkoutData workoutData = importResult.workouts.get(0);
 
         // Main test is that above method runs without error, additionally perform some checks:
+        Assert.assertEquals("Name", workoutData.getWorkout().getName());
+        Assert.assertEquals("Description", workoutData.getWorkout().getDescription());
         Assert.assertEquals("Comment", workoutData.getWorkout().getComment());
         Assert.assertEquals(WorkoutTypeManager.WORKOUT_TYPE_ID_WALKING, workoutData.getWorkout().getWorkoutTypeId());
         Assert.assertEquals(9, workoutData.getSamples().size());
@@ -61,7 +63,8 @@ public class GpxImporterTest {
         WorkoutData workoutData = importResult.workouts.get(0);
 
         // Main test is that above method runs without error, additionally perform some checks:
-        Assert.assertEquals("...", workoutData.getWorkout().getComment());
+        Assert.assertEquals("...", workoutData.getWorkout().getName());
+        Assert.assertEquals("...", workoutData.getWorkout().getDescription());
         Assert.assertEquals(10, workoutData.getSamples().size());
         Assert.assertEquals(152.5, workoutData.getSamples().get(0).getElevation(), 0.001);
         Assert.assertEquals(30.232106, workoutData.getSamples().get(7).getLatitude(), 0.001);
@@ -73,7 +76,7 @@ public class GpxImporterTest {
         IWorkoutImporter.WorkoutImportResult importResult = importer.readWorkouts(new ByteArrayInputStream(runtasticGpx.getBytes()));
         WorkoutData workoutData = importResult.workouts.get(0);
 
-        Assert.assertEquals("runtastic_20160215_0843", workoutData.getWorkout().getComment());
+        Assert.assertEquals("runtastic_20160215_0843", workoutData.getWorkout().getName());
         Assert.assertEquals("", workoutData.getWorkout().getWorkoutTypeId());
         Assert.assertEquals(10, workoutData.getSamples().size());
         //TrackSegment / samples not tested cause its similar to other imports
@@ -84,7 +87,7 @@ public class GpxImporterTest {
         IWorkoutImporter.WorkoutImportResult importResult = importer.readWorkouts(new ByteArrayInputStream(komootGpx.getBytes()));
         WorkoutData workoutData = importResult.workouts.get(0);
 
-        Assert.assertEquals("NameOfTrack", workoutData.getWorkout().getComment());
+        Assert.assertEquals("NameOfTrack", workoutData.getWorkout().getName());
         Assert.assertEquals("", workoutData.getWorkout().getWorkoutTypeId());
         Assert.assertEquals(10, workoutData.getSamples().size());
         //TrackSegment / samples not tested cause its similar to other imports
@@ -102,8 +105,8 @@ public class GpxImporterTest {
             "     xmlns:gpxtpx=\"http://www.garmin.com/xmlschemas/TrackPointExtension/v2\"\n" +
             "     xmlns=\"http://www.topografix.com/GPX/1/1\">\n" +
             "  <metadata>\n" +
-            "    <name>Comment</name>\n" +
-            "    <desc>Comment</desc>\n" +
+            "    <name>Name</name>\n" +
+            "    <desc>Description</desc>\n" +
             "    <time>2020-07-10T09:56:24Z</time>\n" +
             "  </metadata>\n" +
             "\n" +

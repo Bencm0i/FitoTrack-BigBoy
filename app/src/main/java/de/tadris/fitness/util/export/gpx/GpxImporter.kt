@@ -87,7 +87,9 @@ class GpxImporter : IWorkoutImporter {
             start = start,
             end = end,
             activeDuration = end - start,
-            comment = track.getComment(),
+            name = track.name,
+            description = track.desc,
+            comment = track.cmt,
             distance = 0.0,
             repetitions = 0,
             energy = 0.0,
@@ -135,8 +137,6 @@ class GpxImporter : IWorkoutImporter {
     }.toList()
 
     private fun Track.getTypeId() = getTypeIdById(getType())
-
-    private fun Track.getComment() = cmt
 
     companion object {
 

@@ -115,9 +115,9 @@ public class GpxExporter implements IWorkoutExporter {
         Track track = new Track();
 
         track.setNumber(number);
-//        track.setName(workout.getComment());
+        track.setName(workout.getName());
         track.setCmt(workout.getComment());
-//        track.setDesc(workout.getComment());
+        track.setDesc(workout.getDescription());
         track.setSrc(Build.MODEL);
         track.setType(workout.getWorkoutTypeId());
 

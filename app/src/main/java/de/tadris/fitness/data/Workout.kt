@@ -46,6 +46,8 @@ data class Workout(
     val start: Long,
     val end: Long,
     val activeDuration: Long,
+    val name: String? = null,
+    val description: String? = null,
     val comment: String? = null,
     val distance: Double,
     val repetitions: Int,
