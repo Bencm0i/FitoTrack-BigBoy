@@ -466,4 +466,37 @@
     <string name="ttsLongSecondCountdownAnnouncement"> \u0020<xliff:g example="5 sekuntia" id="sek">%1$s</xliff:g> käynnistykseen asti \u0020</string>
     <string name="workoutAvgPauseDuration">Keskimääräinen tauon kesto</string>
     <string name="calendarWeekYear">Kalenteriviikko / vuosi</string>
+    <string name="equipmentTypeShoes">Kengät</string>
+    <string name="equipmentTypeBike">Pyörä</string>
+    <string name="equipment">Varusteet</string>
+    <string name="preferencesEquipmentSummary">Seuraa varusteidesi käyttöä</string>
+    <string name="hintManageEquipment">Napauta plussaa lisätäksesi varusteita.</string>
+    <string name="addEquipment">Lisää varuste</string>
+    <string name="editEquipment">Muokkaa varustetta</string>
+    <string name="deleteEquipment">Poista varuste</string>
+    <string name="deleteEquipmentConfirmation">Haluatko varmasti poistaa tämän varusteen\? Treenit säilytetään.</string>
+    <string name="equipmentDurabilityUnit">Käyttöä mitataan</string>
+    <string name="equipmentDurabilityTotal">Odotettu käyttöikä</string>
+    <string name="equipmentUsedInitial">Käyttö ennen seurantaa</string>
+    <string name="equipmentNotes">Muistiinpanot</string>
+    <string name="equipmentDefaultForWorkoutType">Oletus treenityypille</string>
+    <string name="equipmentActive">Käytössä</string>
+    <string name="equipmentRetired">Poistettu käytöstä</string>
+    <string name="equipmentUsage">Käyttö</string>
+    <string name="equipmentNone">Ei mitään</string>
+    <string name="equipmentTypesTitle">Varustetyypit</string>
+    <string name="hintManageEquipmentTypes">Napauta plussaa lisätäksesi varustetyyppejä.</string>
+    <string name="addEquipmentType">Lisää varustetyyppi</string>
+    <string name="newEquipmentType">Uusi tyyppi…</string>
+    <string name="editEquipmentType">Muokkaa varustetyyppiä</string>
+    <string name="deleteEquipmentType">Poista varustetyyppi</string>
+    <string name="deleteEquipmentTypeConfirmation">Haluatko varmasti poistaa tämän varustetyypin\?</string>
+    <string name="equipmentTypeInUse">Tämä varustetyyppi on vielä käytössä</string>
+    <string name="equipmentTypeError">Valitse tyyppi</string>
+    <string name="equipmentWornOut">Loppuun kulunut</string>
+    <string name="equipmentLifespanWarning">%1$s on saavuttanut 90 %% odotetusta käyttöiästään</string>
+    <string name="equipmentLifespanReached">%1$s on saavuttanut odotetun käyttöikänsä</string>
+    <string name="equipmentCorrespondingWorkoutTypes">Sopii treenityypeille</string>
+    <string name="askForComment">Kysy tietoja treenin jälkeen</string>
+    <string name="askForCommentSummary">Kysy kommenttia ja käytettyjä varusteita tallennuksen lopettamisen jälkeen</string>
 </resources>
