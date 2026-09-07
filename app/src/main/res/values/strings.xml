@@ -397,6 +397,7 @@
     <string name="equipmentTypesTitle">Equipment Types</string>
     <string name="hintManageEquipmentTypes">Click on the plus icon to add equipment types</string>
     <string name="addEquipmentType">Add Equipment Type</string>
+    <string name="newEquipmentType">New type…</string>
     <string name="editEquipmentType">Edit Equipment Type</string>
     <string name="deleteEquipmentType">Delete Equipment Type</string>
     <string name="deleteEquipmentTypeConfirmation">Do you really want to delete this equipment type?</string>

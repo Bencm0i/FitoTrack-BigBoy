@@ -30,6 +30,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -70,12 +73,14 @@ import kotlinx.coroutines.withContext
 fun ManageEquipmentScreen(
     onBack: () -> Unit,
     onAddEquipment: () -> Unit,
+    onManageTypes: () -> Unit,
     onShowEquipment: (equipmentId: String) -> Unit,
 ) {
     val context = LocalContext.current
     var equipmentList by remember { mutableStateOf<List<Equipment>>(emptyList()) }
     var usages by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     var types by remember { mutableStateOf<List<EquipmentType>>(emptyList()) }
+    var showMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -98,6 +103,17 @@ fun ManageEquipmentScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = null)
+                    }
+                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.equipmentTypesTitle)) },
+                            onClick = { showMenu = false; onManageTypes() },
+                        )
                     }
                 },
             )

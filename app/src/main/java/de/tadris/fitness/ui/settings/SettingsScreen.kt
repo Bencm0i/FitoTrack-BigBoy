@@ -41,7 +41,6 @@ fun SettingsScreen(
     onNavigateToBackupSettings: () -> Unit = {},
     onNavigateToWorkoutTypes: () -> Unit = {},
     onNavigateToEquipment: () -> Unit = {},
-    onNavigateToEquipmentTypes: () -> Unit = {},
     onNavigateToDebugSettings: () -> Unit = {},
     onNavigateToAbout: () -> Unit = {},
 ) {
@@ -86,12 +85,6 @@ fun SettingsScreen(
                     title = stringResource(R.string.equipment),
                     supporting = stringResource(R.string.preferencesEquipmentSummary),
                     onClick = onNavigateToEquipment,
-                )
-            }
-            item {
-                ClickableSettingsItem(
-                    title = stringResource(R.string.equipmentTypesTitle),
-                    onClick = onNavigateToEquipmentTypes,
                 )
             }
             item {

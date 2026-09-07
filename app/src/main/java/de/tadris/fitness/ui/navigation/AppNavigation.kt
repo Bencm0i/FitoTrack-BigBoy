@@ -23,6 +23,8 @@ import android.content.Intent
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -64,6 +66,8 @@ import de.tadris.fitness.ui.workout.show.ShowWorkoutFullscreenMapScreen
 import de.tadris.fitness.ui.workout.show.ShowWorkoutMapDiagramScreen
 import de.tadris.fitness.ui.workout.show.ShowWorkoutScreen
 import kotlinx.serialization.Serializable
+
+private const val CREATED_EQUIPMENT_TYPE_ID = "createdEquipmentTypeId"
 
 sealed interface Route {
     @Serializable
@@ -248,9 +252,6 @@ fun AppNavigation(
                 onNavigateToEquipment = {
                     navController.navigate(Route.ManageEquipment)
                 },
-                onNavigateToEquipmentTypes = {
-                    navController.navigate(Route.ManageEquipmentTypes)
-                },
                 onNavigateToDebugSettings = {
                     navController.navigate(Route.DebugSettings)
                 },
@@ -334,15 +335,21 @@ fun AppNavigation(
             ManageEquipmentScreen(
                 onBack = { navController.popBackStack() },
                 onAddEquipment = { navController.navigate(Route.EditEquipment()) },
+                onManageTypes = { navController.navigate(Route.ManageEquipmentTypes) },
                 onShowEquipment = { equipmentId ->
                     navController.navigate(Route.ShowEquipment(equipmentId))
                 },
             )
         }
         composable<Route.EditEquipment> { backStackEntry ->
+            val createdTypeId by backStackEntry.savedStateHandle
+                .getStateFlow(CREATED_EQUIPMENT_TYPE_ID, "")
+                .collectAsState()
             EditEquipmentScreen(
                 equipmentId = backStackEntry.toRoute<Route.EditEquipment>().equipmentId,
+                createdTypeId = createdTypeId,
                 onBack = { navController.popBackStack() },
+                onCreateType = { navController.navigate(Route.EditEquipmentType()) },
                 onDeleted = { navController.popBackStack(Route.ManageEquipment, inclusive = false) },
             )
         }
@@ -369,6 +376,10 @@ fun AppNavigation(
             EditEquipmentTypeScreen(
                 typeId = backStackEntry.toRoute<Route.EditEquipmentType>().typeId,
                 onBack = { navController.popBackStack() },
+                onSaved = { typeId ->
+                    navController.previousBackStackEntry?.savedStateHandle?.set(CREATED_EQUIPMENT_TYPE_ID, typeId)
+                    navController.popBackStack()
+                },
             )
         }
         composable<Route.RecordGpsWorkout> { backStackEntry ->

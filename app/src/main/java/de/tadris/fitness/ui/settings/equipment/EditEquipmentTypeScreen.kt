@@ -70,6 +70,7 @@ import kotlinx.coroutines.withContext
 fun EditEquipmentTypeScreen(
     typeId: String,
     onBack: () -> Unit,
+    onSaved: (typeId: String) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -123,7 +124,7 @@ fun EditEquipmentTypeScreen(
             } else {
                 Instance.getInstance(context).db.equipmentTypeDao().update(type)
             }
-            withContext(Dispatchers.Main) { onBack() }
+            withContext(Dispatchers.Main) { onSaved(type.id) }
         }
     }
 

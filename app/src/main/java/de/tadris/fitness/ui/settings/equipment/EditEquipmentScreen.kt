@@ -35,6 +35,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -51,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -75,22 +77,26 @@ import kotlinx.coroutines.withContext
 @Composable
 fun EditEquipmentScreen(
     equipmentId: String,
+    createdTypeId: String,
     onBack: () -> Unit,
+    onCreateType: () -> Unit,
     onDeleted: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isNew = equipmentId.isEmpty()
-    val id = remember { equipmentId.ifEmpty { UUID.randomUUID().toString() } }
+    val id = rememberSaveable { equipmentId.ifEmpty { UUID.randomUUID().toString() } }
 
-    var name by remember { mutableStateOf("") }
-    var typeId by remember { mutableStateOf("") }
-    var durabilityUnit by remember { mutableStateOf(DurabilityUnit.DISTANCE) }
-    var durabilityTotal by remember { mutableStateOf("") }
-    var usedInitial by remember { mutableStateOf("0") }
-    var notes by remember { mutableStateOf("") }
-    var defaultForWorkoutTypeId by remember { mutableStateOf<String?>(null) }
-    var active by remember { mutableStateOf(true) }
+    var loaded by rememberSaveable { mutableStateOf(false) }
+    var handledTypeId by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var typeId by rememberSaveable { mutableStateOf("") }
+    var durabilityUnit by rememberSaveable { mutableStateOf(DurabilityUnit.DISTANCE) }
+    var durabilityTotal by rememberSaveable { mutableStateOf("") }
+    var usedInitial by rememberSaveable { mutableStateOf("0") }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var defaultForWorkoutTypeId by rememberSaveable { mutableStateOf<String?>(null) }
+    var active by rememberSaveable { mutableStateOf(true) }
 
     var nameError by remember { mutableStateOf<String?>(null) }
     var typeError by remember { mutableStateOf<String?>(null) }
@@ -136,26 +142,41 @@ fun EditEquipmentScreen(
         DurabilityUnit.REPETITIONS -> context.getString(R.string.workoutRepetitions)
     }
 
-    LaunchedEffect(equipmentId) {
+    fun selectType(type: EquipmentType) {
+        typeId = type.id
+        typeError = null
+        if (defaultForWorkoutTypeId !in type.getWorkoutTypeIds()) {
+            defaultForWorkoutTypeId = null
+        }
+    }
+
+    LaunchedEffect(equipmentId, createdTypeId) {
         withContext(Dispatchers.IO) {
             val db = Instance.getInstance(context).db
             val loadedTypes = db.equipmentTypeDao().findAll()
             types = loadedTypes
             workoutTypes = WorkoutTypeManager.getInstance().getAllTypes(context)
-            if (isNew) {
-                typeId = loadedTypes.firstOrNull()?.id ?: ""
-            } else {
-                val equipment = db.equipmentDao().findById(equipmentId)
-                if (equipment != null) {
-                    name = equipment.name
-                    typeId = equipment.typeId
-                    durabilityUnit = equipment.durabilityUnitDecoded
-                    durabilityTotal = equipment.durabilityTotal?.let { displayValue(it, equipment.durabilityUnitDecoded) } ?: ""
-                    usedInitial = displayValue(equipment.durabilityUsedInitial, equipment.durabilityUnitDecoded)
-                    notes = equipment.notes ?: ""
-                    defaultForWorkoutTypeId = equipment.defaultForWorkoutTypeId
-                    active = equipment.active
+            if (!loaded) {
+                loaded = true
+                if (isNew) {
+                    typeId = loadedTypes.firstOrNull()?.id ?: ""
+                } else {
+                    val equipment = db.equipmentDao().findById(equipmentId)
+                    if (equipment != null) {
+                        name = equipment.name
+                        typeId = equipment.typeId
+                        durabilityUnit = equipment.durabilityUnitDecoded
+                        durabilityTotal = equipment.durabilityTotal?.let { displayValue(it, equipment.durabilityUnitDecoded) } ?: ""
+                        usedInitial = displayValue(equipment.durabilityUsedInitial, equipment.durabilityUnitDecoded)
+                        notes = equipment.notes ?: ""
+                        defaultForWorkoutTypeId = equipment.defaultForWorkoutTypeId
+                        active = equipment.active
+                    }
                 }
+            }
+            if (createdTypeId != handledTypeId) {
+                handledTypeId = createdTypeId
+                loadedTypes.firstOrNull { it.id == createdTypeId }?.let { selectType(it) }
             }
         }
     }
@@ -317,15 +338,21 @@ fun EditEquipmentScreen(
                         DropdownMenuItem(
                             text = { Text(type.name) },
                             onClick = {
-                                typeId = type.id
-                                typeError = null
+                                selectType(type)
                                 typeExpanded = false
-                                if (defaultForWorkoutTypeId !in type.getWorkoutTypeIds()) {
-                                    defaultForWorkoutTypeId = null
-                                }
                             },
                         )
                     }
+                    if (types.isNotEmpty()) {
+                        HorizontalDivider()
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.newEquipmentType)) },
+                        onClick = {
+                            typeExpanded = false
+                            onCreateType()
+                        },
+                    )
                 }
             }
             ExposedDropdownMenuBox(
