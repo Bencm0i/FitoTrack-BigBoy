@@ -73,12 +73,16 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import de.tadris.fitness.Instance
 import de.tadris.fitness.R
 import de.tadris.fitness.data.Workout
+import de.tadris.fitness.data.WorkoutEvent
 import de.tadris.fitness.data.WorkoutTypeManager
 import de.tadris.fitness.data.preferences.UserMeasurements
 import de.tadris.fitness.ui.map.WorkoutMap
 import de.tadris.fitness.ui.sections.SectionListModel
 import de.tadris.fitness.ui.sections.SectionListPresenter
 import de.tadris.fitness.ui.sections.SectionListView
+import de.tadris.fitness.recording.pacer.Goal
+import de.tadris.fitness.recording.pacer.GoalResult
+import de.tadris.fitness.recording.pacer.goalResultOf
 import de.tadris.fitness.ui.theme.spacing
 import de.tadris.fitness.ui.workout.diagram.FrequencyConverter
 import de.tadris.fitness.ui.workout.diagram.HeartRateConverter
@@ -90,6 +94,7 @@ import de.tadris.fitness.util.osm.OAuthAuthentication
 import de.tadris.fitness.util.unit.UnitUtils
 import java.util.Date
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 @Composable
 fun ShowWorkoutScreen(
@@ -328,6 +333,44 @@ private fun ShowWorkoutContent(
                         distanceUnitUtils.getDistance(estimatedDistance),
                         stringResource(R.string.approxSymbol) + stringResource(R.string.workoutSpeed),
                         distanceUnitUtils.getSpeed(estimatedSpeed)
+                    )
+                }
+            }
+
+            if (workout.hasGoal) {
+                val goal = Goal(workout.goalDistance, workout.goalDuration)
+                val reachedAt = data.events
+                    .firstOrNull { it.typeId == WorkoutEvent.TYPE_ID_GOAL_REACHED }
+                    ?.relativeTime
+                val result = goalResultOf(goal, workout.distance, reachedAt)
+
+                SectionHeader(stringResource(R.string.goalTitle))
+                KeyValueRow(
+                    stringResource(R.string.goalDistance),
+                    distanceUnitUtils.getDistance(goal.distanceM.roundToInt()),
+                    stringResource(R.string.goalTime),
+                    distanceUnitUtils.getHourMinuteSecondTime(goal.durationMs),
+                )
+                KeyValueRow(
+                    stringResource(R.string.goalPaceLabel),
+                    distanceUnitUtils.getPace((1 / goal.speed) * 1000 / 60),
+                    stringResource(R.string.goalResultLabel),
+                    when (result) {
+                        is GoalResult.Reached -> stringResource(R.string.goalResultReached)
+                        is GoalResult.Missed -> stringResource(R.string.goalResultMissed)
+                    },
+                )
+                when (result) {
+                    is GoalResult.Reached -> KeyValueRow(
+                        stringResource(R.string.goalMargin),
+                        distanceUnitUtils.getMinuteSecondTime(
+                            (result.secondsToSpare * 1000).roundToLong()
+                        ),
+                    )
+
+                    is GoalResult.Missed -> KeyValueRow(
+                        stringResource(R.string.goalShortfall),
+                        distanceUnitUtils.getDistance(result.remainingM.roundToInt()),
                     )
                 }
             }

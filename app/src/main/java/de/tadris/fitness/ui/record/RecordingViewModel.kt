@@ -40,6 +40,7 @@ import de.tadris.fitness.recording.actions.WorkoutActionDiscard
 import de.tadris.fitness.recording.actions.WorkoutActionPause
 import de.tadris.fitness.recording.actions.WorkoutActionResume
 import de.tadris.fitness.recording.actions.WorkoutActionSelectIntervalSet
+import de.tadris.fitness.recording.actions.WorkoutActionSetGoal
 import de.tadris.fitness.recording.actions.WorkoutActionStart
 import de.tadris.fitness.recording.actions.WorkoutActionStop
 import de.tadris.fitness.recording.autostart.AutoStartStateEvent
@@ -54,6 +55,9 @@ import de.tadris.fitness.recording.event.TTSReadyEvent
 import de.tadris.fitness.recording.event.WorkoutAutoStopEvent
 import de.tadris.fitness.recording.information.InformationDisplay
 import de.tadris.fitness.recording.information.RecordingInformation
+import de.tadris.fitness.recording.event.GoalStateEvent
+import de.tadris.fitness.recording.pacer.Goal
+import de.tadris.fitness.recording.pacer.GoalState
 import de.tadris.fitness.util.BluetoothDevicePreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -114,6 +118,12 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
     private val _showIntervalSetDialog = MutableStateFlow(false)
     val showIntervalSetDialog: StateFlow<Boolean> = _showIntervalSetDialog.asStateFlow()
 
+    private val _goalState = MutableStateFlow<GoalState?>(null)
+    val goalState: StateFlow<GoalState?> = _goalState.asStateFlow()
+
+    private val _showGoalDialog = MutableStateFlow(false)
+    val showGoalDialog: StateFlow<Boolean> = _showGoalDialog.asStateFlow()
+
     private val _selectInfoDialogSlot = MutableStateFlow<Int?>(null)
     val selectInfoDialogSlot: StateFlow<Int?> = _selectInfoDialogSlot.asStateFlow()
 
@@ -155,6 +165,7 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
         val currentEvent = AggregatedRecordingValuesEvent.getCurrent()
         _values.value = currentEvent
         _recordingState.value = RecordingStateChangeEvent.getCurrent().newState
+        _goalState.value = GoalStateEvent.getCurrentState()
         refreshInfoSlots(currentEvent)
 
         startService()
@@ -303,6 +314,24 @@ abstract class RecordingViewModel(application: Application) : AndroidViewModel(a
         )
         EventBus.getDefault().post(ReconnectBluetoothDeviceEvent)
         _showChooseBluetoothDevice.value = false
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onGoalStateChanged(event: GoalStateEvent) {
+        _goalState.value = event.state
+    }
+
+    fun requestGoalDialog() {
+        _showGoalDialog.value = true
+    }
+
+    fun dismissGoalDialog() {
+        _showGoalDialog.value = false
+    }
+
+    fun onGoalSet(goal: Goal?) {
+        EventBus.getDefault().post(WorkoutActionSetGoal(goal))
+        _showGoalDialog.value = false
     }
 
     fun requestIntervalSetDialog() {

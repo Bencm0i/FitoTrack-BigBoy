@@ -78,6 +78,7 @@ fun PreStartBottomSheet(
     onAutoStartOnMove: (() -> Unit)? = null,
     onBluetooth: () -> Unit,
     onIntervalSet: () -> Unit,
+    onGoal: () -> Unit,
     onSettings: () -> Unit,
 ) {
     val navBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -170,6 +171,17 @@ fun PreStartBottomSheet(
                     },
                 )
             }
+            AssistChip(
+                onClick = onGoal,
+                label = { Text(stringResource(R.string.goalTitle)) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.outline_timer_24),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))

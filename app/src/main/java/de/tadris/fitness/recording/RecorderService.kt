@@ -41,6 +41,7 @@ import de.tadris.fitness.recording.component.GpsSampleComponent
 import de.tadris.fitness.recording.component.GpsStateComponent
 import de.tadris.fitness.recording.component.HeartRateComponent
 import de.tadris.fitness.recording.component.HeartRateSampleComponent
+import de.tadris.fitness.recording.component.PacerComponent
 import de.tadris.fitness.recording.component.PebbleIntegrationComponent
 import de.tadris.fitness.recording.component.PressureComponent
 import de.tadris.fitness.recording.component.RecorderServiceComponent
@@ -200,6 +201,7 @@ class RecorderService : Service() {
             startComponent(GpsStateComponent())
             startComponent(PressureComponent())
             startComponent(GnssComponent())
+            startComponent(PacerComponent())
         } else {
             startComponent(ExerciseRecognitionComponent())
             startComponent(RepetitionSampleComponent())

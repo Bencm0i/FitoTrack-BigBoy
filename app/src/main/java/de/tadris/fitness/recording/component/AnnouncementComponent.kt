@@ -23,8 +23,10 @@ import de.tadris.fitness.recording.GpsState
 import de.tadris.fitness.recording.RecorderService
 import de.tadris.fitness.recording.RecordingState
 import de.tadris.fitness.recording.actions.WorkoutActionSelectIntervalSet
+import de.tadris.fitness.recording.announcement.GoalAnnouncements
 import de.tadris.fitness.recording.announcement.TTSController
 import de.tadris.fitness.recording.announcement.VoiceAnnouncements
+import de.tadris.fitness.recording.event.GoalAnnouncementEvent
 import de.tadris.fitness.recording.event.RecordingStateChangeEvent
 import de.tadris.fitness.recording.event.WorkoutGPSStateChanged
 import de.tadris.fitness.recording.information.GPSStatus
@@ -43,11 +45,13 @@ class AnnouncementComponent : RecorderServiceComponent {
     private lateinit var service: RecorderService
     private lateinit var mTTSController: TTSController
     private lateinit var announcements: VoiceAnnouncements
+    private lateinit var goalAnnouncements: GoalAnnouncements
 
     override fun register(service: RecorderService) {
         this.service = service
         mTTSController = TTSController(service, TTS_CONTROLLER_ID)
         announcements = VoiceAnnouncements(service, service, mTTSController, ArrayList())
+        goalAnnouncements = GoalAnnouncements(service, mTTSController)
         EventBus.getDefault().register(this)
     }
 
@@ -67,6 +71,13 @@ class AnnouncementComponent : RecorderServiceComponent {
     @Subscribe
     fun onIntervalSetUpdated(e: WorkoutActionSelectIntervalSet){
         announcements.applyIntervals(e.intervals)
+    }
+
+    @Subscribe
+    fun onGoalEvent(event: GoalAnnouncementEvent) {
+        if (RecordingStateChangeEvent.getCurrent().newState == RecordingState.RUNNING) {
+            goalAnnouncements.announce(event.event)
+        }
     }
 
     @Subscribe

@@ -28,6 +28,7 @@ import de.tadris.fitness.BuildConfig
 import de.tadris.fitness.data.RecordingType
 import de.tadris.fitness.data.WorkoutType
 import de.tadris.fitness.data.WorkoutTypeManager
+import de.tadris.fitness.recording.pacer.Goal
 import de.tadris.fitness.stats.aggregation.AggregationSpan
 import java.util.Calendar
 
@@ -123,6 +124,21 @@ class UserPreferences(private val context: Context) : PreferenceProvider {
     var autoTimeout by IntSharedPreference("autoTimeoutPeriod", 20)
 
     var lastAutoStartDelayS by IntSharedPreference("lastAutoStartDelaySeconds", 20)
+
+    var goalEnabled by BooleanSharedPreference("goalEnabled", false)
+
+    var goalDistanceM by IntSharedPreference("goalDistanceMeters", 10_000)
+
+    var goalDurationS by IntSharedPreference("goalDurationSeconds", 3_000)
+
+    var goalToleranceS by IntSharedPreference("goalToleranceSeconds", 15)
+
+    val goal: Goal?
+        get() = if (goalEnabled && goalDistanceM > 0 && goalDurationS > 0) {
+            Goal(goalDistanceM.toDouble(), goalDurationS * 1000L)
+        } else {
+            null
+        }
 
     var useAutoPause by BooleanSharedPreference("autoPause", true)
 

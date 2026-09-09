@@ -52,7 +52,12 @@ data class Workout(
     val energy: Double,
     val workoutTypeId: String,
     val intervalSetUsedId: Long,
+    val goalDistance: Double = 0.0,
+    val goalDuration: Long = 0,
 ) {
+
+    @get:JsonIgnore
+    val hasGoal get() = goalDistance > 0 && goalDuration > 0
 
     val kcal get() = energy / 4186.8
 

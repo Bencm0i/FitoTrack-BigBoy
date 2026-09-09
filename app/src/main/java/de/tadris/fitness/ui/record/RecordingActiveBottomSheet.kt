@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.tadris.fitness.R
 import de.tadris.fitness.recording.RecordingState
+import de.tadris.fitness.recording.pacer.GoalState
 import de.tadris.fitness.util.unit.DistanceUnitUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -80,6 +81,7 @@ import kotlinx.coroutines.launch
 fun RecordingActiveBottomSheet(
     activeDuration: Long,
     infoSlots: List<InfoSlot>,
+    goalState: GoalState? = null,
     recordingState: RecordingState,
     distanceUnitUtils: DistanceUnitUtils,
     onPauseResume: () -> Unit,
@@ -116,6 +118,14 @@ fun RecordingActiveBottomSheet(
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
         // Info slots grid
+        if (goalState != null) {
+            GoalProgressBar(
+                state = goalState,
+                distanceUnitUtils = distanceUnitUtils,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
+
         InfoSlotsGrid(
             slots = infoSlots,
             recordingState = recordingState,

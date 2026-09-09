@@ -98,6 +98,8 @@ private val sections = listOf(
             VoiceAnnouncementPreference("announcement_avgSpeedTotal", R.string.avgSpeedTotalShort),
             VoiceAnnouncementPreference("announcement_avg_pace", R.string.workoutPace),
             VoiceAnnouncementPreference("announcement_ascent", R.string.workoutAscent),
+            VoiceAnnouncementPreference("announcement_goal_gap", R.string.goalTitle),
+            VoiceAnnouncementPreference("announcement_required_pace", R.string.goalRequiredPace),
         ),
     ),
     AnnouncementSection(

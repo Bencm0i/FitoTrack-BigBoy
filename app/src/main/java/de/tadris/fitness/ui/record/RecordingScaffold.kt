@@ -86,6 +86,8 @@ fun RecordingScaffold(
     val showCommentDialog by vm.showCommentDialog.collectAsState()
     val showStopConfirmation by vm.showStopConfirmation.collectAsState()
     val showIntervalSetDialog by vm.showIntervalSetDialog.collectAsState()
+    val showGoalDialog by vm.showGoalDialog.collectAsState()
+    val goalState by vm.goalState.collectAsState()
     val workoutType by vm.currentWorkoutType.collectAsState()
 
     val instance = remember { Instance.getInstance(context) }
@@ -114,6 +116,13 @@ fun RecordingScaffold(
     if (showCommentDialog) {
         CommentDialog(
             onConfirm = { vm.onCommentEntered(it) },
+        )
+    }
+    if (showGoalDialog) {
+        SetGoalDialog(
+            onConfirm = { vm.onGoalSet(it) },
+            onClear = { vm.onGoalSet(null) },
+            onDismiss = { vm.dismissGoalDialog() },
         )
     }
     if (showIntervalSetDialog) {
@@ -178,6 +187,7 @@ fun RecordingScaffold(
                             onAutoStartOnMove = onAutoStartOnMove,
                             onBluetooth = { vm.requestChooseBluetoothDevice() },
                             onIntervalSet = { vm.requestIntervalSetDialog() },
+                            onGoal = { vm.requestGoalDialog() },
                             onSettings = onOpenSettings,
                         )
                     }
@@ -185,6 +195,7 @@ fun RecordingScaffold(
                     RecordingActiveBottomSheet(
                         activeDuration = values.activeDuration,
                         infoSlots = infoSlots,
+                        goalState = goalState,
                         recordingState = recordingState,
                         distanceUnitUtils = instance.distanceUnitUtils,
                         onPauseResume = { vm.toggleManualPause() },

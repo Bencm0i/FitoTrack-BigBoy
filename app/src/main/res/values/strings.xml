@@ -592,4 +592,28 @@
     <string name="recording_gps_accurate">GPS · accurate</string>
     <string name="recording_gps_weak">%d sat · weak</string>
     <string name="recording_gps_searching">%d sat · searching</string>
+    <!-- pace goal: a target distance within a target time -->
+    <string name="goalTitle">Goal</string>
+    <string name="goalRequiredPace">Required pace</string>
+    <string name="goalSpokenAhead">%s ahead of the goal</string>
+    <string name="goalSpokenBehind">%s behind the goal</string>
+    <string name="goalSpokenOnTrack">On track for the goal</string>
+    <string name="goalDialogTitle">Pace goal</string>
+    <string name="goalDistance">Target distance</string>
+    <string name="goalTime">Target time</string>
+    <string name="goalImpliedPace">Required pace</string>
+    <string name="goalImplausible">That distance and time do not make a sensible goal.</string>
+    <string name="goalClear">No goal</string>
+    <string name="goalSpokenNowAhead">You are ahead of the goal</string>
+    <string name="goalSpokenNowBehind">You are falling behind the goal</string>
+    <string name="goalSpokenBackOnTrack">Back on track for the goal</string>
+    <string name="goalSpokenReached">Goal reached, %s to spare</string>
+    <string name="goalSpokenMissed">Goal time is up, %s short</string>
+    <string name="goalTolerance">On-track tolerance</string>
+    <string name="goalResultLabel">Result</string>
+    <string name="goalResultReached">Reached</string>
+    <string name="goalResultMissed">Missed</string>
+    <string name="goalMargin">To spare</string>
+    <string name="goalShortfall">Short by</string>
+    <string name="goalPaceLabel">Goal pace</string>
 </resources>

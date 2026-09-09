@@ -53,6 +53,12 @@ data class WorkoutEvent(
 
         const val TYPE_ID_INTERVAL = "interval"
 
+        const val TYPE_ID_GOAL_AHEAD = "goal_ahead"
+        const val TYPE_ID_GOAL_BEHIND = "goal_behind"
+        const val TYPE_ID_GOAL_ON_TRACK = "goal_on_track"
+        const val TYPE_ID_GOAL_REACHED = "goal_reached"
+        const val TYPE_ID_GOAL_MISSED = "goal_missed"
+
     }
 
 }
