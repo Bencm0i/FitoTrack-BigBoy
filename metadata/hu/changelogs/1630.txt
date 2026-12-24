@@ -1,0 +1,7 @@
+- Térképátszínezés használata a sötét témában
+- Újra hozzáadva a sebességdiagram a kezdés és befejezés szerkesztése képernyőhöz
+- Az automatikus indítás késleltetésének bejelentése csökkenő intervallumokban, nem pedig másodpercenként
+- Kerékválasztó használata az automatikus indítás késleltetésének kiválasztásához
+- 17 egyedi hibajavítás
+
+A további változtatásokért nézze meg a projekt tárolóját a Codebergen

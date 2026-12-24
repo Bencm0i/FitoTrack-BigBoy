@@ -1,0 +1,6 @@
+- Jelentős újratervezés és átalakítás
+- Új rögzítésképernyő nagyobb szüneteltetés és leállítás gombbal
+- Új adatformátum és továbbfejlesztett biztonsági mentési formátum
+- Sok minden más
+
+A további változtatásokért nézze meg a projekt tárolóját a Codebergen

@@ -1,0 +1,4 @@
+- Hozzáadásra került a Pebble-integráció a Pebble órákhoz készült kiegészítő alkalmazással
+- Remélhetőleg javítva lett az előző verzióban bekerült adatbázis-költöztetési hiba
+- Javítva lett a tempó formázása a megosztási képernyőn
+- Javítva lett a pulzuskövetésben előforduló lehetséges hiba (+naplók hozzáadva a későbbi kivizsgáláshoz)

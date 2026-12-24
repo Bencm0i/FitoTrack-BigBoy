@@ -1,0 +1,1 @@
+- Javítva lett az előző verzióban bekerült adatbázis-költöztetési hiba
