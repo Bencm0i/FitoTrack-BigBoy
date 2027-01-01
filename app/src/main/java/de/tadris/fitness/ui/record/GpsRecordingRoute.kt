@@ -18,6 +18,9 @@
  */
 package de.tadris.fitness.ui.record
 
+import de.tadris.fitness.recording.RecordingState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Button
 import android.Manifest
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
@@ -260,6 +263,18 @@ fun GpsRecordingScreen(
         onDispose { MapControllerHolder.controller = null }
     }
 
+    val context = LocalContext.current
+
+    // Compteur grand format : affiché par défaut à vélo pendant l'enregistrement
+    val recordingState by vm.recordingState.collectAsState()
+    val values by vm.values.collectAsState()
+    val currentType by vm.currentWorkoutType.collectAsState()
+    var showSpeedometer by rememberSaveable(currentType?.id) {
+        mutableStateOf(currentType?.id == WorkoutTypeManager.WORKOUT_TYPE_ID_CYCLING)
+    }
+    val isRecording = recordingState != RecordingState.IDLE
+    val speedometerVisible = isRecording && showSpeedometer
+
     RecordingScaffold(
         vm = vm,
         canStart = canStart,
@@ -278,22 +293,42 @@ fun GpsRecordingScreen(
                 controller = mapController,
                 modifier = Modifier.fillMaxSize(),
             )
+            if (speedometerVisible) {
+                val units = Instance.getInstance(context).distanceUnitUtils
+                Speedometer(
+                    speed = units.getSpeedWithoutUnit(values.currentSpeed),
+                    unit = stringResource(units.distanceUnitSystem.speedUnitTitle),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         },
         mapOverlays = {
-            GpsInfoPill(
-                gpsState = gpsState,
-                satelliteCount = satelliteCount,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(12.dp),
-            )
-            MapControlButtons(
-                mapController = mapController,
-                isMapMoved = navigationMode == NavigationMode.Manual,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(12.dp),
-            )
+            if (!speedometerVisible) {
+                GpsInfoPill(
+                    gpsState = gpsState,
+                    satelliteCount = satelliteCount,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(12.dp),
+                )
+                MapControlButtons(
+                    mapController = mapController,
+                    isMapMoved = navigationMode == NavigationMode.Manual,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(12.dp),
+                )
+            }
+            if (isRecording) {
+                Button(
+                    onClick = { showSpeedometer = !showSpeedometer },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 12.dp),
+                ) {
+                    Text(if (showSpeedometer) "Carte" else "Compteur")
+                }
+            }
         },
     )
 }
